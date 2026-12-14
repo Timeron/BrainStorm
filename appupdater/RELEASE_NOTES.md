@@ -6,6 +6,8 @@ i dołącza ten plik do archiwum zip.
 
 ## [Unreleased]
 
+## [1.0.4] – 2026-12-15
+
 ### Nowe
 - **Wygląd relacji (Relationship):** kolor (10 próbek lub dowolny), przezroczystość (10–100 %),
   styl linii (ciągła, przerywana, kropkowana, kreska-kropka), grubość i groty (koniec, oba, początek, brak).
