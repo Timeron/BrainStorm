@@ -1,0 +1,79 @@
+/* BrainStorm – "Blue" theme: overrides on top of space.css */
+
+.root {
+    -fx-base: #17394f;
+    -fx-background: #0f2a3d;
+    -fx-control-inner-background: #0f2d42;
+    -fx-control-inner-background-alt: #12334a;
+    -fx-accent: #2ab3f0;
+    -fx-default-button: #2f6d96;
+    -fx-focus-color: #5fc8f5;
+    -fx-faint-focus-color: #5fc8f533;
+    -fx-selection-bar: #2f6d96;
+    -fx-selection-bar-non-focused: #1e4d6c;
+    -fx-background-color: #0b2536;
+}
+
+.menu-bar { -fx-background-color: #0b2536; -fx-border-color: transparent transparent #1d4560 transparent; }
+.context-menu { -fx-background-color: #10324a; -fx-border-color: #2a5a7a; }
+.menu-item:focused { -fx-background-color: #1f5b80; }
+.menu-item .accelerator-text { -fx-text-fill: #8fb3c8; }
+
+.tool-bar {
+    -fx-background-color: linear-gradient(to bottom, #10324a, #0b2536);
+    -fx-border-color: transparent transparent #1d4560 transparent;
+}
+.tool-bar .button:hover { -fx-background-color: #18405a; }
+.tool-bar .button:pressed { -fx-background-color: #22567a; }
+.tool-separator { -fx-background-color: #24506e; }
+
+.side-panel { -fx-background-color: #0b2536; -fx-border-color: transparent transparent transparent #1d4560; }
+.panel-header { -fx-background-color: linear-gradient(to right, #123c58, #0b2536); }
+.tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: #0b2536; }
+.tab-pane .tab:hover { -fx-background-color: #123850; }
+.tab-pane .tab:selected { -fx-background-color: #17435f; }
+.tab-pane .tab .tab-label { -fx-text-fill: #8fb3c8; }
+.tab-pane > .tab-content-area { -fx-background-color: #0d2b3f; }
+
+.section-title { -fx-text-fill: #85c5da; }
+.hint { -fx-text-fill: #7fa3b8; }
+.text-field, .text-area { -fx-prompt-text-fill: #5f8599; }
+.text-area .content { -fx-background-color: #0f2d42; }
+
+.primary-button { -fx-background-color: linear-gradient(to right, #2f6d96, #2ab3f0); }
+.primary-button:hover { -fx-background-color: linear-gradient(to right, #3b80ad, #5fc8f5); }
+
+.chip { -fx-background-color: #1e4d6c; }
+
+.marker-btn, .sticker-btn { -fx-background-color: #10324a; -fx-border-color: #1d4560; }
+.marker-btn:hover, .sticker-btn:hover { -fx-background-color: #18405a; -fx-border-color: #2ab3f0; }
+.marker-btn.active, .sticker-btn.active { -fx-background-color: #1f5b80; -fx-border-color: #ffb547; }
+
+.image-well { -fx-background-color: #0a2232; -fx-border-color: #1d4560; }
+
+.list-view { -fx-background-color: #0f2d42; -fx-border-color: #1d4560; }
+.list-cell:filled:hover { -fx-background-color: #153d57; }
+.list-cell:filled:selected { -fx-background-color: #1f5b80; }
+.list-cell .hint { -fx-text-fill: #8fb3c8; }
+
+.map-editor { -fx-background-color: #0b2536; -fx-border-color: #ffb547; }
+
+.status-bar { -fx-background-color: #0b2536; -fx-border-color: #1d4560 transparent transparent transparent; }
+.status-bar .label { -fx-text-fill: #8fb3c8; }
+
+.tooltip { -fx-background-color: #10324a; -fx-border-color: #2ab3f0; }
+
+.dialog-pane { -fx-background-color: #0d2b3f; }
+.dialog-pane > .header-panel { -fx-background-color: #123850; }
+
+.choice-box { -fx-background-radius: 7; }
+
+/* ---------- custom window chrome ---------- */
+.window-frame { -fx-border-color: #1d4560; }
+.title-bar { -fx-background-color: linear-gradient(to right, #123c58 0%, #0b2536 45%, #0b2536 70%, #0f3048 100%); }
+.title-text { -fx-text-fill: #c5d8e4; }
+.title-menu .menu:hover, .title-menu .menu:showing { -fx-background-color: #18405a; }
+.window-button .window-glyph { -fx-stroke: #c5d8e4; }
+.window-button:hover { -fx-background-color: #18405a; }
+.window-button:pressed { -fx-background-color: #22567a; }
+.window-button.close:hover { -fx-background-color: #e5484d; }

@@ -1,0 +1,590 @@
+package com.timeron.brainstorm.ui;
+
+import com.timeron.brainstorm.io.IllustrationLibrary;
+import com.timeron.brainstorm.model.Boundary;
+import com.timeron.brainstorm.model.Topic;
+import javafx.collections.transformation.FilteredList;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ChoiceDialog;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputDialog;
+import javafx.scene.control.Tooltip;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.TransferMode;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.TilePane;
+import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
+import javafx.stage.Window;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/** Right-hand inspector: topic properties (notes, labels, link, image), markers, stickers and illustrations. */
+public class SidePanel extends VBox {
+    private final MapCanvas canvas;
+    private final IllustrationLibrary library;
+
+    private final TabPane tabs = new TabPane();
+    private final Tab topicTab = new Tab("Topic");
+    private final Tab markersTab = new Tab("Markers");
+    private final Tab stickersTab = new Tab("Stickers");
+    private final Tab illustrationsTab = new Tab("Illustrations");
+
+    private final Label header = new Label();
+    private final TextField titleField = new TextField();
+    private final TextArea notesArea = new TextArea();
+    private final FlowPane labelChips = new FlowPane(6, 6);
+    private final TextField labelField = new TextField();
+    private final TextField linkField = new TextField();
+    private final Label linkInfo = new Label();
+    private final StackPane imagePreview = new StackPane();
+    private final Label imageName = new Label();
+    private final Button removeImage = new Button("Remove image");
+    private final VBox topicForm = new VBox(8);
+    private final Label noSelection = new Label("Select a topic on the map to edit its notes, labels, link and image.");
+
+    private final Map<String, Button> markerButtons = new HashMap<>();
+    private final Map<String, Button> stickerButtons = new HashMap<>();
+    private final ListView<IllustrationLibrary.Entry> illustrationList = new ListView<>();
+    private final TextField illustrationSearch = new TextField();
+
+    private String currentId;
+    private boolean updating;
+    private boolean titleEdited, notesEdited;
+
+    public SidePanel(MapCanvas canvas, IllustrationLibrary library) {
+        this.canvas = canvas;
+        this.library = library;
+        getStyleClass().add("side-panel");
+        setPrefWidth(330);
+        setMinWidth(280);
+
+        header.getStyleClass().add("panel-header");
+        header.setMaxWidth(Double.MAX_VALUE);
+        header.setWrapText(true);
+
+        for (Tab t : List.of(topicTab, markersTab, stickersTab, illustrationsTab)) t.setClosable(false);
+        topicTab.setContent(scroll(buildTopicTab()));
+        markersTab.setContent(scroll(buildMarkersTab()));
+        stickersTab.setContent(scroll(buildStickersTab()));
+        illustrationsTab.setContent(buildIllustrationsTab());
+        tabs.getTabs().addAll(topicTab, markersTab, stickersTab, illustrationsTab);
+        VBox.setVgrow(tabs, Priority.ALWAYS);
+        getChildren().addAll(header, tabs);
+
+        update();
+    }
+
+    // =====================================================================================  public
+
+    /** Re-reads the selected topic; first commits pending text edits of the previously shown topic. */
+    public void update() {
+        if (updating) return;
+        updating = true;
+        try {
+            commitPending();
+            show(canvas.getPrimaryTopic());
+        } finally {
+            updating = false;
+        }
+    }
+
+    /** Saves text typed into the notes/title fields that has not been committed yet. */
+    public void commitPending() {
+        boolean was = updating;
+        updating = false;
+        try {
+            commitNotes();
+            commitTitle();
+        } finally {
+            updating = was;
+        }
+    }
+
+    /** Opens a section: notes, label, link, markers, stickers or illustrations. */
+    public void focus(String what) {
+        switch (what) {
+            case "notes" -> {
+                tabs.getSelectionModel().select(topicTab);
+                notesArea.requestFocus();
+            }
+            case "label" -> {
+                tabs.getSelectionModel().select(topicTab);
+                labelField.requestFocus();
+            }
+            case "link" -> {
+                tabs.getSelectionModel().select(topicTab);
+                linkField.requestFocus();
+                linkField.selectAll();
+            }
+            case "markers" -> tabs.getSelectionModel().select(markersTab);
+            case "stickers" -> tabs.getSelectionModel().select(stickersTab);
+            case "illustrations" -> tabs.getSelectionModel().select(illustrationsTab);
+            default -> { }
+        }
+    }
+
+    /** "Illustration": choose pictures, scale them to 50 px, add them to the library and to the selected topic. */
+    public void importIllustrations() {
+        tabs.getSelectionModel().select(illustrationsTab);
+        FileChooser fc = new FileChooser();
+        fc.setTitle("Import illustrations");
+        fc.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp", "*.tif", "*.tiff", "*.wbmp"),
+                new FileChooser.ExtensionFilter("All files", "*.*"));
+        List<File> files = fc.showOpenMultipleDialog(window());
+        if (files == null || files.isEmpty()) return;
+        importFiles(files);
+    }
+
+    private void importFiles(List<File> files) {
+        List<String> errors = canvas.importIllustrations(files, true);
+        if (!library.entries().isEmpty()) illustrationList.getSelectionModel().select(0);
+        if (!errors.isEmpty()) {
+            Alert a = SpaceTheme.style(new Alert(Alert.AlertType.WARNING, String.join("\n", errors), ButtonType.OK));
+            a.setHeaderText("Some files could not be imported");
+            a.initOwner(window());
+            a.showAndWait();
+        }
+    }
+
+    // =====================================================================================  topic tab
+
+    private Node buildTopicTab() {
+        titleField.setPromptText("Title");
+        titleField.setOnAction(e -> commitTitle());
+        titleField.textProperty().addListener((o, a, b) -> { if (!updating) titleEdited = true; });
+        titleField.focusedProperty().addListener((o, a, now) -> { if (!now) commitTitle(); });
+
+        notesArea.setPromptText("Write notes for this topic…");
+        notesArea.setWrapText(true);
+        notesArea.setPrefRowCount(8);
+        notesArea.focusedProperty().addListener((o, a, now) -> { if (!now) commitNotes(); });
+        notesArea.textProperty().addListener((o, a, b) -> { if (!updating) notesEdited = true; });
+
+        labelField.setPromptText("Add label and press Enter (comma separates)");
+        labelField.setOnAction(e -> addLabels());
+
+        linkField.setPromptText("https://…  or a file path");
+        linkField.setOnAction(e -> commitLink());
+        Button setLink = small("Set", "Save the link", this::commitLink);
+        Button fileLink = small("File…", "Link to a file on disk", this::chooseFileLink);
+        Button topicLink = small("Topic…", "Link to another topic of this map", this::chooseTopicLink);
+        Button openLink = small("Open", "Open the link", () -> {
+            Topic t = current();
+            if (t != null) canvas.openLink(t);
+        });
+        Button clearLink = small("✕", "Remove the link", () -> {
+            if (currentId != null) canvas.modifyTopic(currentId, t -> t.link = null);
+        });
+        HBox linkButtons = new HBox(6, setLink, fileLink, topicLink, openLink, clearLink);
+        linkInfo.getStyleClass().add("hint");
+        linkInfo.setWrapText(true);
+
+        imagePreview.setMinSize(64, 64);
+        imagePreview.setPrefSize(64, 64);
+        imagePreview.setMaxSize(64, 64);
+        imagePreview.getStyleClass().add("image-well");
+        imageName.setWrapText(true);
+        removeImage.setOnAction(e -> canvas.removeImage());
+        Button pickSticker = small("Sticker…", "Choose a space sticker", () -> focus("stickers"));
+        Button pickIllustration = small("Illustration…", "Choose or import an illustration", () -> focus("illustrations"));
+        VBox imageSide = new VBox(6, imageName, new HBox(6, pickSticker, pickIllustration), removeImage);
+        HBox imageRow = new HBox(12, imagePreview, imageSide);
+        imageRow.setAlignment(Pos.CENTER_LEFT);
+
+        topicForm.getChildren().addAll(
+                section("Title"), titleField,
+                section("Notes"), notesArea,
+                section("Labels"), labelChips, labelField,
+                section("Link"), linkField, linkButtons, linkInfo,
+                section("Image"), imageRow);
+        noSelection.getStyleClass().add("hint");
+        noSelection.setWrapText(true);
+        VBox box = new VBox(8, noSelection, topicForm);
+        box.setPadding(new Insets(12));
+        return box;
+    }
+
+    private void commitTitle() {
+        if (updating || currentId == null || !titleEdited) return;
+        titleEdited = false;
+        Topic t = current();
+        String v = titleField.getText() == null ? "" : titleField.getText().strip();
+        if (t != null && !v.equals(t.title)) canvas.modifyTopic(currentId, x -> x.title = v);
+    }
+
+    private void commitNotes() {
+        if (updating || currentId == null || !notesEdited) return;
+        notesEdited = false;
+        Topic t = current();
+        if (t == null) return;
+        String v = notesArea.getText() == null || notesArea.getText().isBlank() ? null : notesArea.getText();
+        if (!Objects.equals(v, t.hasNotes() ? t.notes : null)) canvas.modifyTopic(currentId, x -> x.notes = v);
+    }
+
+    private void addLabels() {
+        if (currentId == null) return;
+        String text = labelField.getText();
+        if (text == null || text.isBlank()) return;
+        List<String> add = new ArrayList<>();
+        for (String s : text.split(",")) if (!s.isBlank()) add.add(s.strip());
+        labelField.clear();
+        canvas.modifyTopic(currentId, t -> {
+            for (String s : add) if (!t.labels.contains(s)) t.labels.add(s);
+        });
+        labelField.requestFocus();
+    }
+
+    private void commitLink() {
+        if (currentId == null) return;
+        String v = linkField.getText() == null ? "" : linkField.getText().strip();
+        Topic t = current();
+        if (t == null) return;
+        if (v.isEmpty() && t.link != null && t.link.startsWith("topic:")) return; // topic links are shown in the info line
+        String link = v.isEmpty() ? null : v;
+        if (!Objects.equals(link, t.link)) canvas.modifyTopic(currentId, x -> x.link = link);
+    }
+
+    private void chooseFileLink() {
+        if (currentId == null) return;
+        FileChooser fc = new FileChooser();
+        fc.setTitle("Link to file");
+        File f = fc.showOpenDialog(window());
+        if (f != null) canvas.modifyTopic(currentId, t -> t.link = f.toURI().toString());
+    }
+
+    private record TopicChoice(String id, String label) {
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
+    private void chooseTopicLink() {
+        if (currentId == null) return;
+        List<TopicChoice> choices = new ArrayList<>();
+        for (Topic t : canvas.allTopicsInOrder()) {
+            if (t.id.equals(currentId)) continue;
+            String indent = "  ".repeat(Math.min(6, t.depth()));
+            choices.add(new TopicChoice(t.id, indent + (t.title.isBlank() ? "(untitled)" : t.title)));
+        }
+        if (choices.isEmpty()) return;
+        ChoiceDialog<TopicChoice> d = SpaceTheme.style(new ChoiceDialog<>(choices.get(0), choices));
+        d.setTitle("Link to topic");
+        d.setHeaderText("Choose the topic to link to");
+        d.initOwner(window());
+        d.showAndWait().ifPresent(c -> canvas.modifyTopic(currentId, t -> t.link = "topic:" + c.id()));
+    }
+
+    // =====================================================================================  markers tab
+
+    private Node buildMarkersTab() {
+        VBox box = new VBox(8);
+        box.setPadding(new Insets(12));
+        Label hint = new Label("Click to add or remove. One marker per group; picking another replaces it. "
+                + "Click a marker on the map to change it quickly.");
+        hint.getStyleClass().add("hint");
+        hint.setWrapText(true);
+        box.getChildren().add(hint);
+        for (Markers.Category c : Markers.CATEGORIES) {
+            FlowPane row = new FlowPane(6, 6);
+            for (String id : c.ids()) {
+                ImageView iv = new ImageView(Markers.image(id));
+                iv.setFitWidth(24);
+                iv.setFitHeight(24);
+                iv.setSmooth(true);
+                Button b = new Button(null, iv);
+                b.getStyleClass().add("marker-btn");
+                b.setTooltip(new Tooltip(Markers.nameOf(id)));
+                b.setOnAction(e -> canvas.toggleMarker(id));
+                markerButtons.put(id, b);
+                row.getChildren().add(b);
+            }
+            box.getChildren().addAll(section(c.title()), row);
+        }
+        Button clear = new Button("Remove all markers");
+        clear.setOnAction(e -> canvas.clearMarkers());
+        box.getChildren().addAll(new Region(), clear);
+        return box;
+    }
+
+    // =====================================================================================  stickers tab
+
+    private Node buildStickersTab() {
+        TilePane grid = new TilePane(8, 8);
+        grid.setPrefColumns(4);
+        for (Map.Entry<String, String> s : Stickers.ALL.entrySet()) {
+            ImageView iv = new ImageView(Stickers.image(s.getKey()));
+            iv.setFitWidth(52);
+            iv.setFitHeight(52);
+            iv.setSmooth(true);
+            Button b = new Button(null, iv);
+            b.getStyleClass().add("sticker-btn");
+            b.setTooltip(new Tooltip(s.getValue()));
+            b.setOnAction(e -> canvas.applySticker(s.getKey()));
+            stickerButtons.put(s.getKey(), b);
+            grid.getChildren().add(b);
+        }
+        Label hint = new Label("Space stickers: click one to put it on the selected topics or boundary.");
+        hint.getStyleClass().add("hint");
+        hint.setWrapText(true);
+        Button remove = new Button("Remove sticker / image");
+        remove.setOnAction(e -> canvas.removeImage());
+        VBox box = new VBox(10, hint, grid, remove);
+        box.setPadding(new Insets(12));
+        return box;
+    }
+
+    // =====================================================================================  illustrations tab
+
+    private Node buildIllustrationsTab() {
+        Button importBtn = new Button("Import images…");
+        importBtn.getStyleClass().add("primary-button");
+        importBtn.setMaxWidth(Double.MAX_VALUE);
+        importBtn.setOnAction(e -> importIllustrations());
+        Label hint = new Label("Any picture (PNG, JPG, GIF, BMP, TIFF) is scaled down to max "
+                + IllustrationLibrary.MAX_SIZE + " px on its longest side, added to the selected topic and kept in this "
+                + "list for later. You can also drop image files here or onto a topic.");
+        hint.getStyleClass().add("hint");
+        hint.setWrapText(true);
+
+        illustrationSearch.setPromptText("Search…");
+        FilteredList<IllustrationLibrary.Entry> filtered = new FilteredList<>(library.entries(), x -> true);
+        illustrationSearch.textProperty().addListener((o, a, q) -> {
+            String s = q == null ? "" : q.strip().toLowerCase();
+            filtered.setPredicate(en -> s.isEmpty() || en.name.toLowerCase().contains(s));
+        });
+        illustrationList.setItems(filtered);
+        illustrationList.setPlaceholder(new Label("No illustrations yet.\nUse “Import images…”."));
+        illustrationList.setCellFactory(v -> new IllustrationCell());
+        illustrationList.setOnMouseClicked(e -> {
+            if (e.getButton() == MouseButton.PRIMARY && e.getClickCount() == 2) applySelectedIllustration();
+        });
+        illustrationList.setOnDragOver(e -> {
+            if (e.getDragboard().hasFiles()) e.acceptTransferModes(TransferMode.COPY);
+            e.consume();
+        });
+        illustrationList.setOnDragDropped(e -> {
+            boolean ok = e.getDragboard().hasFiles();
+            if (ok) importFiles(e.getDragboard().getFiles());
+            e.setDropCompleted(ok);
+            e.consume();
+        });
+        MenuItem apply = new MenuItem("Add to selected topic / boundary");
+        apply.setOnAction(e -> applySelectedIllustration());
+        MenuItem rename = new MenuItem("Rename…");
+        rename.setOnAction(e -> renameIllustration());
+        MenuItem delete = new MenuItem("Delete from list");
+        delete.setOnAction(e -> deleteIllustration());
+        illustrationList.setContextMenu(new ContextMenu(apply, rename, delete));
+        VBox.setVgrow(illustrationList, Priority.ALWAYS);
+
+        Button applyBtn = new Button("Add to topic");
+        applyBtn.setOnAction(e -> applySelectedIllustration());
+        Button renameBtn = new Button("Rename");
+        renameBtn.setOnAction(e -> renameIllustration());
+        Button deleteBtn = new Button("Delete");
+        deleteBtn.setOnAction(e -> deleteIllustration());
+        HBox actions = new HBox(6, applyBtn, renameBtn, deleteBtn);
+
+        VBox box = new VBox(8, importBtn, hint, illustrationSearch, illustrationList, actions);
+        box.setPadding(new Insets(12));
+        return box;
+    }
+
+    private void applySelectedIllustration() {
+        IllustrationLibrary.Entry e = illustrationList.getSelectionModel().getSelectedItem();
+        if (e != null) canvas.applyIllustration(e);
+    }
+
+    private void renameIllustration() {
+        IllustrationLibrary.Entry e = illustrationList.getSelectionModel().getSelectedItem();
+        if (e == null) return;
+        TextInputDialog d = SpaceTheme.style(new TextInputDialog(e.name));
+        d.setTitle("Rename illustration");
+        d.setHeaderText(null);
+        d.setContentText("Name:");
+        d.initOwner(window());
+        d.showAndWait().map(String::strip).filter(s -> !s.isEmpty()).ifPresent(s -> library.rename(e, s));
+    }
+
+    private void deleteIllustration() {
+        IllustrationLibrary.Entry e = illustrationList.getSelectionModel().getSelectedItem();
+        if (e == null) return;
+        Alert a = SpaceTheme.style(new Alert(Alert.AlertType.CONFIRMATION,
+                "Remove “" + e.name + "” from the illustration list?\nTopics that already use it keep their picture.",
+                ButtonType.OK, ButtonType.CANCEL));
+        a.setHeaderText(null);
+        a.initOwner(window());
+        if (a.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) library.remove(e);
+    }
+
+    private static final class IllustrationCell extends ListCell<IllustrationLibrary.Entry> {
+        private final ImageView image = new ImageView();
+        private final StackPane well = new StackPane(image);
+        private final Label name = new Label();
+        private final Label meta = new Label();
+        private final HBox root = new HBox(10, well, new VBox(2, name, meta));
+
+        IllustrationCell() {
+            well.setMinSize(56, 56);
+            well.setPrefSize(56, 56);
+            well.setMaxSize(56, 56);
+            well.getStyleClass().add("image-well");
+            meta.getStyleClass().add("hint");
+            root.setAlignment(Pos.CENTER_LEFT);
+        }
+
+        @Override
+        protected void updateItem(IllustrationLibrary.Entry item, boolean empty) {
+            super.updateItem(item, empty);
+            if (empty || item == null) {
+                setGraphic(null);
+                setText(null);
+                return;
+            }
+            image.setImage(item.image());
+            name.setText(item.name);
+            meta.setText(item.image() == null ? "" : (int) item.image().getWidth() + " × " + (int) item.image().getHeight() + " px");
+            setText(null);
+            setGraphic(root);
+        }
+    }
+
+    // =====================================================================================  state
+
+    private void show(Topic t) {
+        currentId = t == null ? null : t.id;
+        titleEdited = false;
+        notesEdited = false;
+        boolean has = t != null;
+        topicForm.setVisible(has);
+        topicForm.setManaged(has);
+        noSelection.setVisible(!has);
+        noSelection.setManaged(!has);
+        int count = canvas.getSelectedTopics().size();
+        Boundary boundary = has ? null : canvas.getSelectedBoundary();
+        header.setText(boundary != null ? "Boundary" + (boundary.title.isBlank() ? "" : ": " + boundary.title)
+                : !has ? "Nothing selected"
+                : (count > 1 ? count + " topics selected" : (t.title.isBlank() ? "(untitled)" : t.title)));
+        noSelection.setText(boundary != null
+                ? "Boundary selected: double-click it to edit its description; use the Markers, Stickers and "
+                  + "Illustrations tabs to decorate its tag."
+                : "Select a topic on the map to edit its notes, labels, link and image.");
+
+        List<String> markers = has ? t.markers : boundary != null ? boundary.markers : List.of();
+        String sticker = has ? t.sticker : boundary != null ? boundary.sticker : null;
+        boolean enabled = has || boundary != null;
+        for (Map.Entry<String, Button> e : markerButtons.entrySet()) {
+            setActive(e.getValue(), markers.contains(e.getKey()));
+            e.getValue().setDisable(!enabled);
+        }
+        for (Map.Entry<String, Button> e : stickerButtons.entrySet()) {
+            setActive(e.getValue(), e.getKey().equals(sticker));
+            e.getValue().setDisable(!enabled);
+        }
+        if (!has) return;
+
+        titleField.setText(t.title);
+        notesArea.setText(t.notes == null ? "" : t.notes);
+
+        labelChips.getChildren().clear();
+        for (String l : t.labels) {
+            Label text = new Label(l);
+            Button x = new Button("✕");
+            x.setOnAction(e -> canvas.modifyTopic(currentId, tt -> tt.labels.remove(l)));
+            HBox chip = new HBox(2, text, x);
+            chip.setAlignment(Pos.CENTER_LEFT);
+            chip.getStyleClass().add("chip");
+            labelChips.getChildren().add(chip);
+        }
+
+        if (t.link != null && t.link.startsWith("topic:")) {
+            Topic target = canvas.getMap().find(t.link.substring(6));
+            linkField.setText("");
+            linkInfo.setText("Linked to topic: " + (target == null ? "(missing)" : target.title));
+        } else {
+            linkField.setText(t.link == null ? "" : t.link);
+            linkInfo.setText(t.hasLink() ? "Click the link icon on the topic to open it." : "");
+        }
+
+        imagePreview.getChildren().clear();
+        if (t.sticker != null) {
+            ImageView iv = new ImageView(Stickers.image(t.sticker));
+            iv.setFitWidth(52);
+            iv.setFitHeight(52);
+            imagePreview.getChildren().add(iv);
+            imageName.setText("Sticker: " + Stickers.nameOf(t.sticker));
+        } else if (t.illustration != null) {
+            var ill = canvas.getMap().illustrations.get(t.illustration);
+            var img = Images.illustration(t.illustration, ill);
+            if (img != null) imagePreview.getChildren().add(new ImageView(img));
+            imageName.setText("Illustration: " + (ill == null ? t.illustration : ill.name));
+        } else {
+            imageName.setText("No image");
+        }
+        removeImage.setDisable(t.sticker == null && t.illustration == null);
+    }
+
+    private Topic current() {
+        return currentId == null || canvas.getMap() == null ? null : canvas.getMap().find(currentId);
+    }
+
+    private static void setActive(Button b, boolean active) {
+        if (active) {
+            if (!b.getStyleClass().contains("active")) b.getStyleClass().add("active");
+        } else {
+            b.getStyleClass().remove("active");
+        }
+    }
+
+    private static Label section(String text) {
+        Label l = new Label(text.toUpperCase());
+        l.getStyleClass().add("section-title");
+        return l;
+    }
+
+    private static Button small(String text, String tip, Runnable action) {
+        Button b = new Button(text);
+        b.getStyleClass().add("small-button");
+        b.setTooltip(new Tooltip(tip));
+        b.setOnAction(e -> action.run());
+        return b;
+    }
+
+    private static ScrollPane scroll(Node n) {
+        ScrollPane sp = new ScrollPane(n);
+        sp.setFitToWidth(true);
+        sp.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        return sp;
+    }
+
+    private Window window() {
+        return getScene() == null ? null : getScene().getWindow();
+    }
+}

@@ -1,0 +1,74 @@
+package com.timeron.brainstorm.model;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+/** A single node of the map: central topic, main topic, subtopic, floating topic or summary topic. */
+public class Topic {
+    public String id = Ids.next();
+    public String title = "";
+    public List<Topic> children = new ArrayList<>();
+
+    /** Free-form notes (plain text). */
+    public String notes;
+    /** Short tags shown under the title. */
+    public List<String> labels = new ArrayList<>();
+    /** Web/file URL, or "topic:&lt;id&gt;" for a link to another topic. */
+    public String link;
+    /** Built-in sticker id (see ui.Stickers). Mutually exclusive with {@link #illustration}. */
+    public String sticker;
+    /** Imported illustration id (key in {@link MindMap#illustrations}). */
+    public String illustration;
+    /** Marker ids, at most one per marker category. */
+    public List<String> markers = new ArrayList<>();
+    /** Centre position, used only for floating topics. */
+    public Double x, y;
+
+    public transient Topic parent;
+
+    public Topic() {
+    }
+
+    public Topic(String title) {
+        this.title = title;
+    }
+
+    public Topic addChild(Topic child) {
+        child.parent = this;
+        children.add(child);
+        return child;
+    }
+
+    public Topic addChild(int index, Topic child) {
+        child.parent = this;
+        children.add(Math.max(0, Math.min(index, children.size())), child);
+        return child;
+    }
+
+    public boolean isAncestorOf(Topic other) {
+        for (Topic p = other == null ? null : other.parent; p != null; p = p.parent) {
+            if (p == this) return true;
+        }
+        return false;
+    }
+
+    public void forEach(Consumer<Topic> action) {
+        action.accept(this);
+        for (Topic c : children) c.forEach(action);
+    }
+
+    public boolean hasNotes() {
+        return notes != null && !notes.isBlank();
+    }
+
+    public boolean hasLink() {
+        return link != null && !link.isBlank();
+    }
+
+    public int depth() {
+        int d = 0;
+        for (Topic p = parent; p != null; p = p.parent) d++;
+        return d;
+    }
+}

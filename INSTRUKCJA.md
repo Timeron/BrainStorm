@@ -1,0 +1,422 @@
+# BrainStorm – instrukcja użytkownika
+
+BrainStorm to program do tworzenia map myśli (mind map) w stylu XMind, z motywem kosmicznym.
+Pozwala budować drzewo tematów, opisywać je notatkami, etykietami, linkami, markerami, naklejkami
+i ilustracjami, łączyć je relacjami, grupować ramkami i podsumowaniami, a także wymieniać mapy
+z programem XMind.
+
+Spis treści
+
+1. [Instalacja i uruchomienie](#1-instalacja-i-uruchomienie)
+2. [Okno programu](#2-okno-programu)
+3. [Tematy](#3-tematy)
+4. [Zaznaczanie i nawigacja](#4-zaznaczanie-i-nawigacja)
+5. [Elementy tematu: Notes, Label, Link](#5-elementy-tematu-notes-label-link)
+6. [Markers](#6-markers)
+7. [Stickers](#7-stickers)
+8. [Illustrations](#8-illustrations)
+9. [Relationship](#9-relationship)
+10. [Summary](#10-summary)
+11. [Boundary](#11-boundary)
+12. [Widok i motywy](#12-widok-i-motywy)
+13. [Pliki: zapis, PNG, XMind](#13-pliki-zapis-png-xmind)
+14. [Cofanie zmian](#14-cofanie-zmian)
+15. [Menu kontekstowe](#15-menu-kontekstowe)
+16. [Skróty klawiszowe](#16-skróty-klawiszowe)
+17. [Dla programisty: budowanie i wydania](#17-dla-programisty-budowanie-i-wydania)
+18. [Rozwiązywanie problemów](#18-rozwiązywanie-problemów)
+
+---
+
+## 1. Instalacja i uruchomienie
+
+### Wersja gotowa (zip)
+1. Pobierz archiwum `BrainStorm-<wersja>.zip` (wydania trafiają do `C:\__Programowanie\__Projekty\__Releases`).
+2. Rozpakuj je w dowolnym miejscu, np. `C:\Programy\BrainStorm`.
+3. Uruchom `BrainStorm\BrainStorm.exe`.
+
+Program nie wymaga instalacji ani zainstalowanej Javy – środowisko uruchomieniowe jest w katalogu
+`runtime`. Aby usunąć program, wystarczy skasować katalog.
+Po uruchomieniu w Menedżerze zadań widoczne są dwa procesy `BrainStorm` – to normalne działanie launchera.
+
+### Ze źródeł
+Wymagania: JDK 21 lub nowszy, Maven. W katalogu projektu:
+
+```
+mvn javafx:run
+```
+
+---
+
+## 2. Okno programu
+
+| Obszar | Opis |
+|---|---|
+| **Pasek tytułu** | ikona, menu (File, Edit, Insert, View, Help), nazwa pliku z wersją programu, przyciski minimalizacji / maksymalizacji / zamknięcia. Kropka `•` przed nazwą oznacza niezapisane zmiany. Dwuklik na pasku maksymalizuje / przywraca okno, przeciąganie przesuwa okno (dociągnięcie do górnej krawędzi ekranu maksymalizuje), krawędzie okna służą do zmiany rozmiaru. |
+| **Pasek narzędzi** | Topic, Sub-Topic, Floating, Relationship, Summary, Boundary, Notes, Label, Link, Markers, Stickers, Illustration, Cofnij/Ponów, Zoom, Dopasuj (Fit map), wybór motywu (Theme). |
+| **Płótno mapy** | obszar roboczy z mapą. |
+| **Panel boczny** | nagłówek z nazwą zaznaczonego elementu i zakładki **Topic**, **Markers**, **Stickers**, **Illustrations**. |
+| **Pasek stanu** | podpowiedzi i komunikaty (lewa strona), aktualne powiększenie (prawa strona). |
+
+Nowa mapa zawiera temat centralny i cztery tematy główne. Przykładową, rozbudowaną mapę
+otworzysz przez **Help → Open demo map**.
+
+---
+
+## 3. Tematy
+
+### Rodzaje tematów
+- **Central Topic** – temat centralny, korzeń mapy. Nie można go usunąć.
+- **Main Topic** – tematy główne, rozmieszczane naprzemiennie po prawej i lewej stronie tematu
+  centralnego. Każda gałąź dostaje własny kolor.
+- **Sub-Topic** – podtematy dowolnego poziomu.
+- **Floating Topic** – temat swobodny, niepołączony z drzewem; może mieć własne podtematy.
+
+### Dodawanie
+| Czynność | Sposób |
+|---|---|
+| Temat na tym samym poziomie (za zaznaczonym) | **Enter**, przycisk *Topic*, *Insert → Topic* |
+| Temat na tym samym poziomie (przed zaznaczonym) | **Shift+Enter** |
+| Podtemat | **Tab** lub **Insert**, przycisk *Sub-Topic* |
+| Temat swobodny | dwuklik na pustym tle (w miejscu kliknięcia), przycisk *Floating*, menu kontekstowe tła *New floating topic* |
+
+Gdy zaznaczony jest temat centralny, *Topic* dodaje nowy temat główny.
+Nowy temat od razu otwiera pole edycji tytułu.
+
+### Edycja tytułu
+- **F2**, dwuklik na temacie lub po prostu zacznij pisać, gdy temat jest zaznaczony.
+- **Enter** lub **Tab** zatwierdza, **Esc** anuluje.
+- Tytuł można też zmienić w panelu bocznym (zakładka *Topic → Title*).
+
+### Przenoszenie
+- Przeciągnij temat na inny temat – stanie się jego podtematem (cel jest podświetlany).
+- Przeciągnij temat daleko na puste tło – zostanie odłączony jako temat swobodny.
+  Krótkie, przypadkowe przeciągnięcie na tło nic nie zmienia (temat wraca na miejsce).
+- Temat swobodny przeciągnięty na inny temat zostaje do niego dołączony.
+
+### Usuwanie
+**Delete** lub **Backspace** usuwa zaznaczone tematy wraz z podtematami.
+Usuwane są też relacje, podsumowania i ramki, które ich dotyczyły.
+
+---
+
+## 4. Zaznaczanie i nawigacja
+
+- **Klik** – zaznacza temat (lub relację, ramkę, podsumowanie).
+- **Ctrl+klik** – dodaje / usuwa temat z zaznaczenia (potrzebne np. do Summary i Boundary dla kilku tematów).
+- **Klik w puste tło** lub **Esc** – czyści zaznaczenie.
+- **Strzałki** – przechodzenie między tematami (rodzic, dzieci, rodzeństwo).
+
+---
+
+## 5. Elementy tematu: Notes, Label, Link
+
+Wszystkie edytujesz w panelu bocznym, zakładka **Topic**.
+
+### Notes – notatki
+- **Ctrl+Shift+N**, przycisk *Notes* lub menu kontekstowe *Notes…*.
+- Wpisz tekst w polu *Notes*; zapis następuje automatycznie po opuszczeniu pola.
+- Temat z notatką ma ikonę notatki – kliknięcie jej otwiera notatkę w panelu.
+
+### Label – etykiety
+- **Ctrl+L**, przycisk *Label*.
+- Wpisz etykietę i naciśnij **Enter**; kilka etykiet naraz rozdziel przecinkami.
+- Etykiety wyświetlane są pod tytułem tematu. Usuwa się je krzyżykiem `✕` w panelu.
+
+### Link – odnośnik
+- **Ctrl+K**, przycisk *Link*.
+- Możliwości:
+  - adres www (np. `example.com` – brakujące `https://` zostanie dodane), przycisk **Set**,
+  - plik na dysku – przycisk **File…**,
+  - inny temat tej samej mapy – przycisk **Topic…**.
+- Temat z linkiem ma ikonę łącza – kliknięcie otwiera stronę / plik albo przechodzi do wskazanego tematu.
+- **Open** otwiera link, **✕** go usuwa.
+
+---
+
+## 6. Markers
+
+Markery to małe ikony przed tytułem tematu.
+
+- **Ctrl+Shift+M**, przycisk *Markers* lub zakładka **Markers** w panelu bocznym.
+- Kliknięcie markera dodaje go do zaznaczonych tematów; ponowne kliknięcie usuwa.
+- Z każdej kategorii temat może mieć jeden marker – wybranie innego z tej samej kategorii zastępuje poprzedni.
+- **Remove all markers** usuwa wszystkie markery.
+- Kliknięcie markera na mapie otwiera menu: zamiana na inny z tej samej kategorii lub *Remove marker*.
+
+| Kategoria | Markery |
+|---|---|
+| Priority | priorytet 1–6 |
+| Task progress | 0%, 25%, 50%, 75%, 100% |
+| Flag | flagi: czerwona, pomarańczowa, żółta, zielona, niebieska, fioletowa |
+| Star | gwiazdki w tych samych kolorach |
+| Symbol | ✓, ✗, ?, !, i, serce |
+
+---
+
+## 7. Stickers
+
+Naklejki to kosmiczne obrazki wyświetlane nad tytułem tematu.
+
+- **Ctrl+Shift+T**, przycisk *Stickers* lub zakładka **Stickers**.
+- Kliknij naklejkę, aby umieścić ją na zaznaczonych tematach (lub zaznaczonej ramce).
+- Dostępne: Rocket, Ringed planet, Earth, Moon, Sun, Star, Comet, Galaxy, UFO, Astronaut,
+  Satellite, Black hole, Constellation, Alien.
+- Temat może mieć jeden obrazek: naklejka zastępuje ilustrację i odwrotnie.
+- **Remove sticker / image** (zakładka *Stickers*) lub **Remove image** (zakładka *Topic*) usuwa naklejkę.
+
+---
+
+## 8. Illustrations
+
+Ilustracje to Twoje własne obrazki dołączane do tematów.
+
+### Import
+- **Ctrl+Shift+I**, przycisk *Illustration*, albo zakładka **Illustrations → Import images…**.
+- Obsługiwane formaty: PNG, JPG, GIF, BMP, TIFF.
+- Każdy obraz jest **zmniejszany do 50 px na dłuższym boku** (proporcje zachowane) i zapisywany
+  jako PNG. Mniejsze obrazy nie są powiększane.
+- Jeśli zaznaczony jest temat lub ramka, ostatni zaimportowany obraz zostaje od razu do nich dodany.
+- Pliki obrazów można też **przeciągnąć z Eksploratora** prosto na mapę.
+
+### Lista ilustracji
+- Zaimportowane obrazy trafiają na stałą listę (zakładka **Illustrations**), dostępną we wszystkich mapach.
+- **Dwuklik** na pozycji lub **Add to topic** – dodaje ilustrację do zaznaczonego tematu / ramki.
+- **Rename** – zmiana nazwy, **Delete** – usunięcie z listy (mapy, które jej używają, zachowują swoją kopię).
+- Lista przechowywana jest w katalogu `%USERPROFILE%\.brainstorm\illustrations`.
+
+Ilustracje są zapisywane wewnątrz pliku mapy, więc mapa otwarta na innym komputerze wygląda tak samo.
+
+---
+
+## 9. Relationship
+
+Relacja to przerywana strzałka łącząca dowolne dwa elementy: tematy z różnych gałęzi, tematy
+swobodne, a także ramki **Boundary**.
+
+### Tworzenie
+- Zaznacz **dwa tematy** (Ctrl+klik) i naciśnij **Ctrl+Shift+R** (lub przycisk *Relationship*), albo
+- zaznacz **jeden temat lub ramkę**, naciśnij **Ctrl+Shift+R**, a następnie kliknij temat lub ramkę docelową.
+  Do momentu kliknięcia za kursorem rysowana jest linia podglądu; **Esc** lub klik w tło anuluje.
+- Z ramki można też wybrać *Relationship from here* w menu kontekstowym.
+
+### Opis
+- Po utworzeniu relacji od razu otwiera się pole opisu (**Enter** zatwierdza, **Esc** pomija).
+- Później: **dwuklik** na strzałce lub *Edit label* w menu kontekstowym.
+- Opis wyświetla się w środku krzywej; dłuższy tekst zawija się do kilku linii.
+
+### Kształt krzywej
+- Kliknij strzałkę, aby ją zaznaczyć – pojawią się **dwa uchwyty (wektory)**: jeden przy początku,
+  drugi przy końcu strzałki, połączone z nimi cienką linią.
+- Przeciągnij uchwyt, aby zmienić kierunek i siłę wygięcia przy danym końcu – można uzyskać łuki,
+  kształt litery S, pętle omijające inne tematy.
+- Wektory są zapisywane względem tematów, więc po przesunięciu tematu kształt jest zachowany.
+- Menu kontekstowe: **Reverse direction** (odwraca kierunek strzałki), **Reset curve** (przywraca
+  automatyczny łuk), **Delete**.
+
+---
+
+## 10. Summary
+
+Podsumowanie to klamra obejmująca kilka sąsiednich tematów z jednego poziomu i dodatkowy temat podsumowujący.
+
+1. Zaznacz jeden lub kilka tematów-rodzeństwa (Ctrl+klik). Muszą mieć wspólnego rodzica.
+2. Naciśnij **Ctrl+]** lub przycisk *Summary*.
+3. Wpisz tytuł tematu podsumowującego.
+
+Temat podsumowujący można edytować jak zwykły temat (tytuł, notatki, markery…).
+Menu kontekstowe klamry: *Edit summary*, *Delete summary*.
+
+---
+
+## 11. Boundary
+
+Ramka (Boundary) obejmuje temat lub kilka sąsiednich tematów-rodzeństwa wraz z ich podtematami.
+
+### Tworzenie
+1. Zaznacz temat albo kilka tematów-rodzeństwa (Ctrl+klik). Temat swobodny może być objęty ramką tylko pojedynczo.
+2. Naciśnij **Ctrl+B** lub przycisk *Boundary*.
+3. Od razu otwiera się pole opisu – wpisz go i naciśnij **Enter** (albo **Esc**, aby pominąć).
+
+### Opis ramki
+- Opis wyświetla się w **lewym górnym rogu** ramki; etykieta przesłania linię ramki w połowie wysokości tekstu.
+- Edycja: **dwuklik** na ramce lub *Edit description* w menu kontekstowym.
+
+### Markers, Stickers, Illustrations na ramce
+- Zaznacz ramkę (klik na jej krawędzi / tle albo na etykiecie). Panel boczny pokaże „Boundary: <opis>”.
+- Użyj zakładek **Markers**, **Stickers**, **Illustrations** (lub przycisków na pasku narzędzi) tak
+  samo jak dla tematu. Elementy pojawią się w etykiecie: obrazek, markery, opis.
+- Menu kontekstowe ramki: *Markers…*, *Sticker…*, *Illustration…*, *Clear markers*, *Remove image*,
+  *Relationship from here*, *Delete boundary*.
+
+### Relacje
+Ramka może być początkiem lub końcem relacji (zob. [Relationship](#9-relationship)).
+Usunięcie ramki usuwa także jej relacje.
+
+---
+
+## 12. Widok i motywy
+
+| Czynność | Sposób |
+|---|---|
+| Przesuwanie mapy | przeciąganie pustego tła, kółko myszy, środkowy przycisk myszy |
+| Powiększenie | **Ctrl+kółko** (względem kursora), **Ctrl+=** / **Ctrl+-** |
+| Rzeczywisty rozmiar | **Ctrl+0** |
+| Dopasuj całą mapę | **Ctrl+9**, przycisk *Fit map* |
+| Wyśrodkuj temat centralny | **Ctrl+H** |
+
+### Motywy
+Wybór: lista **Theme** na pasku narzędzi lub **View → Theme**. Motyw jest zapisywany razem z mapą.
+
+- **Space** – ciemne, gwiaździste tło z mgławicami, świecące, kolorowe gałęzie, zaokrąglone tematy.
+- **Blue** – płaskie, granatowo-morskie tło, temat centralny z cyjanową obwódką, niebieskie tematy
+  główne, ciemnoniebieskie podtematy połączone łamanymi liniami, niebieskie relacje.
+
+---
+
+## 13. Pliki: zapis, PNG, XMind
+
+| Czynność | Skrót | Uwagi |
+|---|---|---|
+| Nowa mapa | **Ctrl+N** | |
+| Otwórz | **Ctrl+O** | pliki `.bstorm` |
+| Zapisz | **Ctrl+S** | |
+| Zapisz jako | **Ctrl+Shift+S** | |
+| Eksport PNG | **Ctrl+E** | obraz całej mapy (dłuższy bok do 7600 px), z tłem motywu |
+| Import z XMind | **Ctrl+Shift+O** | pliki `.xmind` |
+| Eksport do XMind | **Ctrl+Shift+E** | |
+| Zamknij | **Alt+F4** | |
+
+Przy zamykaniu programu, otwieraniu innej mapy lub tworzeniu nowej program pyta o zapisanie niezapisanych zmian.
+
+### Format `.bstorm`
+Własny format programu (JSON). Zachowuje wszystko: tematy, notatki, etykiety, linki, markery,
+naklejki, ilustracje (osadzone w pliku), relacje z opisami i kształtem krzywej, ramki z opisami
+i dekoracjami, podsumowania, pozycje tematów swobodnych i motyw.
+
+### XMind
+- **Import** obsługuje nowy format XMind (`content.json`, XMind Zen / 2020+) oraz XMind 8 (`content.xml`).
+  Wczytywany jest pierwszy arkusz. Markery XMind są zamieniane na najbliższe odpowiedniki.
+- **Eksport** tworzy plik `.xmind` otwierany w XMind wraz z motywem kolorów, obrazkami, relacjami
+  (z opisem i kształtem krzywej), ramkami i podsumowaniami.
+- Ograniczenia: markery, naklejki i ilustracje na **ramkach** nie są przenoszone do XMind
+  (zostaje opis ramki) – pozostają tylko w `.bstorm`.
+
+---
+
+## 14. Cofanie zmian
+
+- **Ctrl+Z** – cofnij, **Ctrl+Y** – ponów (także przyciski na pasku narzędzi).
+- Cofać można każdą zmianę mapy: dodawanie i usuwanie elementów, edycję tekstów, przenoszenie,
+  zmianę kształtu relacji, dekoracje, zmianę motywu.
+
+---
+
+## 15. Menu kontekstowe
+
+Prawy przycisk myszy otwiera menu zależne od miejsca kliknięcia:
+
+| Miejsce | Pozycje |
+|---|---|
+| Puste tło | New floating topic, Fit map, Center central topic |
+| Temat | Topic (sibling) / Add main topic, Sub-Topic, Edit title, Notes…, Label…, Link…, Open link, Markers…, Sticker…, Illustration…, Remove image, Relationship, Boundary, Summary, Delete |
+| Relacja | Edit label, Reverse direction, Reset curve, Delete |
+| Ramka | Edit description, Relationship from here, Markers…, Sticker…, Illustration…, Clear markers, Remove image, Delete boundary |
+| Podsumowanie | Edit summary, Delete summary |
+| Marker na temacie (lewy klik) | zamiana na inny marker z kategorii, Remove marker |
+
+---
+
+## 16. Skróty klawiszowe
+
+| Skrót | Działanie |
+|---|---|
+| Enter / Shift+Enter | nowy temat za / przed zaznaczonym |
+| Tab, Insert | podtemat |
+| F2, pisanie | edycja tytułu |
+| Delete, Backspace | usuń zaznaczenie |
+| Strzałki | nawigacja |
+| Esc | anuluj / wyczyść zaznaczenie |
+| Ctrl+klik | zaznaczenie wielu tematów |
+| Ctrl+Shift+R | Relationship |
+| Ctrl+] | Summary |
+| Ctrl+B | Boundary |
+| Ctrl+Shift+N | Notes |
+| Ctrl+L | Label |
+| Ctrl+K | Link |
+| Ctrl+Shift+M | Markers |
+| Ctrl+Shift+T | Stickers |
+| Ctrl+Shift+I | Illustration (import) |
+| Ctrl+Z / Ctrl+Y | cofnij / ponów |
+| Ctrl+= / Ctrl+- / Ctrl+0 | powiększ / pomniejsz / 100% |
+| Ctrl+9 | dopasuj mapę |
+| Ctrl+H | wyśrodkuj temat centralny |
+| Ctrl+N / Ctrl+O / Ctrl+S / Ctrl+Shift+S | nowa / otwórz / zapisz / zapisz jako |
+| Ctrl+E | eksport PNG |
+| Ctrl+Shift+O / Ctrl+Shift+E | import / eksport XMind |
+| Alt+F4 | zamknij program |
+
+Lista skrótów jest też dostępna w programie: **Help → Keyboard shortcuts**.
+
+---
+
+## 17. Dla programisty: budowanie i wydania
+
+### Struktura projektu
+| Ścieżka | Zawartość |
+|---|---|
+| `src/main/java/com/timeron/brainstorm/model` | model mapy (Topic, Relationship, Boundary, Summary, MindMap…) |
+| `src/main/java/com/timeron/brainstorm/io` | zapis `.bstorm`, format XMind, biblioteka ilustracji, obróbka obrazów |
+| `src/main/java/com/timeron/brainstorm/ui` | płótno mapy, panel boczny, motywy, markery, naklejki, pasek tytułu |
+| `src/main/resources/com/timeron/brainstorm` | style CSS motywów, ikona, `version.properties` |
+| `appupdater/` | ikona (`brainstorm.ico`, `brainstorm.png`), krótka instrukcja, `RELEASE_NOTES.md` |
+| `scripts/` | `deploy.py` / `deploy.bat`, `make_icon.py` |
+
+### Uruchomienie deweloperskie
+```
+mvn javafx:run
+```
+
+### Wersja
+Wersja programu (`MAJOR.MINOR.PATCH`) jest zapisana w `pom.xml` (`<version>`). Program odczytuje ją
+w czasie budowania i pokazuje w tytule okna oraz w *Help → About*.
+
+### Wydanie (deploy)
+```
+python scripts\deploy.py            podbija PATCH (1.0.2 -> 1.0.3) i buduje paczkę
+python scripts\deploy.py --minor    1.0.7 -> 1.1.0
+python scripts\deploy.py --major    1.4.2 -> 2.0.0
+python scripts\deploy.py --no-bump  przebudowa bieżącej wersji
+python scripts\deploy.py --offline  Maven bez dostępu do internetu
+```
+lub dwuklik na `scripts\deploy.bat`.
+
+Skrypt:
+1. podbija wersję w `pom.xml`,
+2. zamienia sekcję **[Unreleased]** w `appupdater/RELEASE_NOTES.md` na `[wersja] – data`,
+3. buduje aplikację Mavenem (w osobnym katalogu `target/deploy`, nie przeszkadza uruchomionej wersji deweloperskiej),
+4. tworzy przez `jpackage` katalog z `BrainStorm.exe` i wbudowaną Javą (bez instalatora),
+5. dołącza krótką instrukcję, tę instrukcję (`INSTRUKCJA_SZCZEGOLOWA.md`) i `RELEASE_NOTES.md`,
+6. pakuje całość do `C:\__Programowanie\__Projekty\__Releases\BrainStorm-<wersja>.zip`.
+
+W razie błędu wersja i notatki wydania są przywracane.
+
+### Release notes
+Każdą zmianę dopisuj w `appupdater/RELEASE_NOTES.md` w sekcji **[Unreleased]**
+(podsekcje: *Nowe*, *Zmiany*, *Poprawki*, *Uwagi*). Numer wersji i datę wstawia skrypt deploy.
+
+### Ikona
+`python scripts\make_icon.py` generuje ikonę od nowa (`appupdater/brainstorm.ico`, `brainstorm.png`
+oraz ikonę okna w zasobach). Wymaga biblioteki Pillow.
+
+---
+
+## 18. Rozwiązywanie problemów
+
+| Problem | Rozwiązanie |
+|---|---|
+| Program antywirusowy (np. AVG) zgłasza `BrainStorm.exe` | Plik nie jest podpisany cyfrowo, co bywa przyczyną fałszywych alarmów. Zgłoś plik do producenta antywirusa jako fałszywy alarm albo dodaj wyjątek. |
+| Nie mogę dodać podsumowania / ramki dla kilku tematów | Tematy muszą być rodzeństwem (wspólny rodzic). Temat centralny nie może być objęty. |
+| Temat odłączył się od drzewa | Został przeciągnięty daleko na tło. Przeciągnij go z powrotem na temat-rodzica albo cofnij (**Ctrl+Z**). |
+| Nie widzę mapy | **Ctrl+9** dopasowuje widok do całej mapy, **Ctrl+H** wyśrodkowuje temat centralny. |
+| Po imporcie z XMind brakuje arkuszy | Importowany jest tylko pierwszy arkusz pliku XMind. |

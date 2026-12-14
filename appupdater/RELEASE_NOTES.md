@@ -1,0 +1,54 @@
+# BrainStorm – Release Notes
+
+Zmiany przygotowane do kolejnego wydania wpisuj w sekcji **[Unreleased]**.
+Skrypt `scripts/deploy.py` przy budowaniu paczki zamienia ją na sekcję z numerem wersji i datą
+i dołącza ten plik do archiwum zip.
+
+## [Unreleased]
+
+### Nowe
+- Szczegółowa instrukcja użytkownika `INSTRUKCJA.md` w katalogu głównym projektu, dołączana do paczki jako `INSTRUKCJA_SZCZEGOLOWA.md`.
+
+## [1.0.2] – 2026-12-14
+
+### Nowe
+- **Boundary – opis w lewym górnym rogu.** Etykieta przesłania linię ramki w połowie wysokości tekstu.
+  Po utworzeniu ramki od razu otwiera się pole opisu; edycja dwuklikiem lub *Edit description*.
+- **Boundary – Markers, Stickers i Illustrations.** Zaznaczona ramka przyjmuje markery, naklejkę
+  albo ilustrację (panel boczny, pasek narzędzi, menu prawego przycisku: *Markers…*, *Sticker…*,
+  *Illustration…*, *Clear markers*, *Remove image*).
+- **Relationship do i z Boundary.** Relacja może łączyć temat z ramką, ramkę z tematem
+  oraz dwie ramki (*Relationship from here* w menu ramki).
+
+### Zmiany
+- Ramka z wyższą etykietą (obrazek, kilka linii) zostawia więcej miejsca nad tematami.
+- Strzałki relacji kończą się na krawędzi etykiety ramki zamiast na niej.
+- Panel boczny pokazuje „Boundary: <opis>” i aktywne markery/naklejkę zaznaczonej ramki.
+
+### Uwagi
+- Eksport XMind zachowuje opis ramki; markery i obrazki ramek zapisywane są tylko w `.bstorm`.
+
+## [1.0.1] – 2026-12-14
+
+Pierwsze wydanie.
+
+### Mapa myśli
+- Topic, Sub-Topic, tematy swobodne (Floating), przeciąganie i przenoszenie tematów.
+- Notes, Label, Link (www, plik, inny temat), Markers (priorytet, postęp, flagi, gwiazdki…),
+  Stickers (kosmiczne naklejki).
+- Illustration: import dowolnego obrazu, zmniejszanie do 50 px na dłuższym boku, biblioteka ilustracji.
+- Summary i Boundary.
+- Relationship: przerywana strzałka z opisem (dwuklik) i krzywą sterowaną dwoma wektorami
+  na początku i końcu; *Reverse direction*, *Reset curve*.
+
+### Wygląd
+- Motywy **Space** i **Blue** (przełącznik *Theme*).
+- Własny pasek tytułu okna dopasowany do motywu.
+- Ikona aplikacji; numer wersji w tytule okna i w *Help → About*.
+
+### Pliki
+- Format `.bstorm`, eksport PNG, import i eksport **XMind** (`.xmind`, także XMind 8 `content.xml`).
+- Cofnij / ponów (Ctrl+Z / Ctrl+Y).
+
+### Dystrybucja
+- `BrainStorm.exe` bez instalatora, z wbudowaną Javą, w archiwum `BrainStorm-<wersja>.zip`.

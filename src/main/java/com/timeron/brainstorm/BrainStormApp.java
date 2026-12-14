@@ -1,0 +1,497 @@
+package com.timeron.brainstorm;
+
+import com.timeron.brainstorm.io.IllustrationLibrary;
+import com.timeron.brainstorm.io.MapStorage;
+import com.timeron.brainstorm.io.XMindFormat;
+import com.timeron.brainstorm.model.Illustration;
+import com.timeron.brainstorm.model.MindMap;
+import com.timeron.brainstorm.ui.DemoMap;
+import com.timeron.brainstorm.ui.MapCanvas;
+import com.timeron.brainstorm.ui.MapTheme;
+import com.timeron.brainstorm.ui.SidePanel;
+import com.timeron.brainstorm.ui.SpaceTheme;
+import com.timeron.brainstorm.ui.Stickers;
+import com.timeron.brainstorm.ui.WindowChrome;
+import javafx.stage.StageStyle;
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuBar;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.control.ToolBar;
+import javafx.scene.control.Tooltip;
+import javafx.scene.input.KeyCombination;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.SVGPath;
+import javafx.scene.shape.StrokeLineCap;
+import javafx.scene.shape.StrokeLineJoin;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.Map;
+
+public class BrainStormApp extends Application {
+    private static final String HELP = "Tab: sub-topic · Enter: topic · F2 / type: edit · Del: delete · "
+            + "Ctrl+click: multi-select · drag topic: move · drag background: pan · Ctrl+wheel: zoom · double-click background: floating topic";
+
+    private Stage stage;
+    private MapCanvas canvas;
+    private SidePanel side;
+    private IllustrationLibrary library;
+    private Path currentFile;
+    private final Label status = new Label(HELP);
+    private final Label zoomLabel = new Label("100%");
+    private final javafx.scene.control.ChoiceBox<MapTheme> themeChoice = new javafx.scene.control.ChoiceBox<>();
+    private final javafx.scene.control.ToggleGroup themeGroup = new javafx.scene.control.ToggleGroup();
+    private MapTheme appliedTheme;
+    private boolean syncingTheme;
+
+    @Override
+    public void start(Stage stage) {
+        this.stage = stage;
+        library = new IllustrationLibrary(IllustrationLibrary.defaultDir());
+        library.load();
+
+        canvas = new MapCanvas(library);
+        side = new SidePanel(canvas, library);
+
+        stage.initStyle(StageStyle.UNDECORATED);
+        WindowChrome chrome = new WindowChrome(stage, buildMenu(), this::requestExit);
+        BorderPane root = new BorderPane();
+        root.getStyleClass().add("window-frame");
+        root.setTop(new VBox(chrome.bar(), buildToolbar()));
+        root.setCenter(canvas);
+        root.setRight(side);
+        root.setBottom(buildStatusBar());
+
+        Scene scene = new Scene(root, 1440, 880, SpaceTheme.BG);
+        scene.getStylesheets().setAll(SpaceTheme.stylesheets());
+        stage.setScene(scene);
+        chrome.installResize(scene);
+        stage.setMinWidth(900);
+        stage.setMinHeight(560);
+        stage.getIcons().add(AppInfo.icon() != null ? AppInfo.icon() : Stickers.image("rocket"));
+
+        canvas.setOnSelectionChanged(side::update);
+        canvas.setOnModelChanged(() -> {
+            updateTitle();
+            syncTheme();
+        });
+        canvas.setPanelRequest(side::focus);
+        canvas.setStatusSink(this::showStatus);
+        canvas.setUrlOpener(url -> getHostServices().showDocument(url));
+        canvas.zoomProperty().addListener((o, a, z) -> zoomLabel.setText(Math.round(z.doubleValue() * 100) + "%"));
+        canvas.setMap(MindMap.createDefault());
+
+        stage.setOnCloseRequest(e -> {
+            if (!confirmDiscard()) e.consume();
+        });
+        stage.show();
+        canvas.requestFocus();
+        updateTitle();
+    }
+
+    // =====================================================================================  UI
+
+    private MenuBar buildMenu() {
+        Menu file = new Menu("File");
+        file.getItems().addAll(
+                mi("New", "Shortcut+N", this::newMap),
+                mi("Open…", "Shortcut+O", this::openMap),
+                new SeparatorMenuItem(),
+                mi("Save", "Shortcut+S", this::save),
+                mi("Save As…", "Shortcut+Shift+S", this::saveAs),
+                mi("Export as PNG…", "Shortcut+E", this::exportPng),
+                new SeparatorMenuItem(),
+                mi("Import from XMind…", "Shortcut+Shift+O", this::importXMind),
+                mi("Export to XMind…", "Shortcut+Shift+E", this::exportXMind),
+                new SeparatorMenuItem(),
+                mi("Exit", "Alt+F4", this::requestExit));
+
+        Menu edit = new Menu("Edit");
+        edit.getItems().addAll(
+                mi("Undo", "Shortcut+Z", canvas::undo),
+                mi("Redo", "Shortcut+Y", canvas::redo),
+                new SeparatorMenuItem(),
+                mi("Edit title\tF2", null, canvas::editSelected),
+                mi("Delete\tDel", null, canvas::deleteSelection));
+
+        Menu insert = new Menu("Insert");
+        insert.getItems().addAll(
+                mi("Topic\tEnter", null, canvas::addTopic),
+                mi("Sub-Topic\tTab", null, canvas::addSubTopic),
+                mi("Floating Topic", null, canvas::addFloatingTopic),
+                new SeparatorMenuItem(),
+                mi("Relationship", "Shortcut+Shift+R", canvas::startRelationship),
+                mi("Summary", "Shortcut+]", canvas::addSummary),
+                mi("Boundary", "Shortcut+B", canvas::addBoundary),
+                new SeparatorMenuItem(),
+                mi("Notes", "Shortcut+Shift+N", () -> canvas.requestPanel("notes")),
+                mi("Label", "Shortcut+L", () -> canvas.requestPanel("label")),
+                mi("Link", "Shortcut+K", () -> canvas.requestPanel("link")),
+                mi("Markers", "Shortcut+Shift+M", () -> canvas.requestPanel("markers")),
+                mi("Sticker", "Shortcut+Shift+T", () -> canvas.requestPanel("stickers")),
+                mi("Illustration…", "Shortcut+Shift+I", side::importIllustrations));
+
+        Menu theme = new Menu("Theme");
+        for (MapTheme t : MapTheme.ALL) {
+            javafx.scene.control.RadioMenuItem item = new javafx.scene.control.RadioMenuItem(t.name);
+            item.setUserData(t);
+            item.setToggleGroup(themeGroup);
+            item.setOnAction(e -> {
+                if (!syncingTheme) canvas.setTheme(t);
+            });
+            theme.getItems().add(item);
+        }
+        Menu view = new Menu("View");
+        view.getItems().addAll(theme, new SeparatorMenuItem(),
+                mi("Zoom in", "Shortcut+EQUALS", canvas::zoomIn),
+                mi("Zoom out", "Shortcut+MINUS", canvas::zoomOut),
+                mi("Actual size", "Shortcut+DIGIT0", canvas::zoomReset),
+                mi("Fit map", "Shortcut+DIGIT9", canvas::fitToView),
+                mi("Center central topic", "Shortcut+H", canvas::centerOnRoot));
+
+        Menu help = new Menu("Help");
+        help.getItems().addAll(
+                mi("Open demo map", null, () -> {
+                    if (!confirmDiscard()) return;
+                    currentFile = null;
+                    canvas.setMap(DemoMap.create());
+                    canvas.fitToView();
+                }),
+                mi("Keyboard shortcuts", null, this::showShortcuts),
+                new SeparatorMenuItem(),
+                mi("About " + AppInfo.NAME, null, this::showAbout));
+
+        return new MenuBar(file, edit, insert, view, help);
+    }
+
+    private ToolBar buildToolbar() {
+        return new ToolBar(
+                tool("Topic", "M2 5.5h12v6H2z", "Topic – add a sibling (Enter)", canvas::addTopic),
+                tool("Sub-Topic", "M1 2.5h7v4H1z M8 4.5h2v8h1.5 M11.5 10.5h3.5v4h-3.5z", "Sub-Topic – add a child (Tab)", canvas::addSubTopic),
+                tool("Floating", "M3 4.5h10v7H3z M5 2.5h1 M8 2.5h1 M11 2.5h1", "Floating Topic (or double-click the background)", canvas::addFloatingTopic),
+                sep(),
+                tool("Relationship", "M2 13 C2 4 13 3 14 10 M11.5 8l2.5 2.3 1.5-3", "Relationship – connect two topics", canvas::startRelationship),
+                tool("Summary", "M3 2 Q7 2 7 5.5 Q7 8 10 8 Q7 8 7 10.5 Q7 14 3 14 M11.5 8h3.5", "Summary – brace over selected siblings", canvas::addSummary),
+                tool("Boundary", "M2 3h12v10H2z", "Boundary – frame selected siblings", canvas::addBoundary),
+                sep(),
+                tool("Notes", "M4 1.5h6l3 3v10H4z M10 1.5v3h3 M6 7.5h5 M6 10h5 M6 12.5h3", "Notes", () -> canvas.requestPanel("notes")),
+                tool("Label", "M1.5 3h7.5l5 5-5 5H1.5z M5 8h0.01", "Label", () -> canvas.requestPanel("label")),
+                tool("Link", "M6.5 9.5l3-3 M8 4.5l1.5-1.5a2.5 2.5 0 0 1 3.5 3.5L11.5 8 M8 11.5L6.5 13a2.5 2.5 0 0 1-3.5-3.5L4.5 8", "Link", () -> canvas.requestPanel("link")),
+                tool("Markers", "M3.5 14.5V1.5 M3.5 2h9l-2.2 3.2 2.2 3.3h-9", "Markers", () -> canvas.requestPanel("markers")),
+                tool("Stickers", "M8 1.5l2 4.2 4.5.6-3.3 3.1.8 4.5L8 11.7 4 13.9l.8-4.5L1.5 6.3l4.5-.6z", "Stickers", () -> canvas.requestPanel("stickers")),
+                tool("Illustration", "M1.5 3h13v10h-13z M1.5 11l4-4 3 3 2-2 4 4 M11 6h0.01", "Illustration – import a picture (scaled to 50 px)", side::importIllustrations),
+                sep(),
+                tool(null, "M5.5 3.5 2.5 6.5l3 3 M2.5 6.5h7a4 4 0 0 1 0 8h-2", "Undo (Ctrl+Z)", canvas::undo),
+                tool(null, "M10.5 3.5l3 3-3 3 M13.5 6.5h-7a4 4 0 0 0 0 8h2", "Redo (Ctrl+Y)", canvas::redo),
+                sep(),
+                tool(null, "M7 2.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9 M10.3 10.3L14 14 M5 7h4", "Zoom out", canvas::zoomOut),
+                tool(null, "M7 2.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9 M10.3 10.3L14 14 M5 7h4 M7 5v4", "Zoom in", canvas::zoomIn),
+                tool(null, "M2 5.5V2h3.5 M10.5 2H14v3.5 M14 10.5V14h-3.5 M5.5 14H2v-3.5", "Fit map", canvas::fitToView),
+                sep(),
+                themeSelector());
+    }
+
+    private Node themeSelector() {
+        themeChoice.getItems().setAll(MapTheme.ALL);
+        themeChoice.setTooltip(new Tooltip("Map theme"));
+        themeChoice.setFocusTraversable(false);
+        themeChoice.valueProperty().addListener((o, a, t) -> {
+            if (t != null && !syncingTheme) {
+                canvas.setTheme(t);
+                canvas.requestFocus();
+            }
+        });
+        Label l = new Label("Theme");
+        l.setStyle("-fx-text-fill: #9fb0d0;");
+        HBox box = new HBox(6, l, themeChoice);
+        box.setAlignment(Pos.CENTER);
+        return box;
+    }
+
+    /** Reflects the map's theme in the selectors and the window chrome (stylesheets). */
+    private void syncTheme() {
+        MapTheme t = canvas.getTheme();
+        syncingTheme = true;
+        try {
+            themeChoice.setValue(t);
+            for (javafx.scene.control.Toggle tg : themeGroup.getToggles()) tg.setSelected(tg.getUserData() == t);
+        } finally {
+            syncingTheme = false;
+        }
+        if (t == appliedTheme) return;
+        appliedTheme = t;
+        SpaceTheme.setExtraStylesheet(t.stylesheet());
+        if (stage.getScene() != null) {
+            stage.getScene().getStylesheets().setAll(SpaceTheme.stylesheets());
+            stage.getScene().setFill(t.background());
+        }
+    }
+
+    private HBox buildStatusBar() {
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        status.setMinWidth(0);
+        HBox bar = new HBox(12, status, spacer, zoomLabel);
+        bar.setAlignment(Pos.CENTER_LEFT);
+        bar.getStyleClass().add("status-bar");
+        return bar;
+    }
+
+    private static MenuItem mi(String text, String accel, Runnable action) {
+        MenuItem m = new MenuItem(text);
+        if (accel != null) m.setAccelerator(KeyCombination.keyCombination(accel));
+        m.setOnAction(e -> action.run());
+        return m;
+    }
+
+    private Button tool(String text, String svg, String tip, Runnable action) {
+        SVGPath icon = new SVGPath();
+        icon.setContent(svg);
+        icon.setFill(null);
+        icon.setStroke(Color.web("#cbd6ff"));
+        icon.setStrokeWidth(1.4);
+        icon.setStrokeLineCap(StrokeLineCap.ROUND);
+        icon.setStrokeLineJoin(StrokeLineJoin.ROUND);
+        Button b = new Button(text, icon);
+        b.setTooltip(new Tooltip(tip));
+        b.setFocusTraversable(false);
+        b.setOnAction(e -> {
+            action.run();
+            Node focus = b.getScene() == null ? null : b.getScene().getFocusOwner();
+            if (!(focus instanceof javafx.scene.control.TextInputControl)) canvas.requestFocus();
+        });
+        return b;
+    }
+
+    private static Node sep() {
+        Region r = new Region();
+        r.getStyleClass().add("tool-separator");
+        return r;
+    }
+
+    private void requestExit() {
+        if (confirmDiscard()) Platform.exit();
+    }
+
+    private void showStatus(String text) {
+        status.setText(text);
+    }
+
+    private void updateTitle() {
+        String name = currentFile == null ? "Untitled" : currentFile.getFileName().toString();
+        stage.setTitle((canvas.isDirty() ? "• " : "") + name + " — " + AppInfo.NAME + " " + AppInfo.VERSION);
+    }
+
+    // =====================================================================================  files
+
+    private void newMap() {
+        if (!confirmDiscard()) return;
+        currentFile = null;
+        canvas.setMap(MindMap.createDefault());
+        showStatus(HELP);
+    }
+
+    private void openMap() {
+        if (!confirmDiscard()) return;
+        FileChooser fc = chooser("Open map");
+        File f = fc.showOpenDialog(stage);
+        if (f == null) return;
+        try {
+            MindMap m = MapStorage.load(f.toPath());
+            registerIllustrations(m);
+            currentFile = f.toPath();
+            canvas.setMap(m);
+            showStatus("Opened " + f.getName());
+        } catch (IOException ex) {
+            error("Cannot open " + f.getName(), ex.getMessage());
+        }
+    }
+
+    /** Makes the pictures embedded in a map available in the illustration list. */
+    private void registerIllustrations(MindMap m) {
+        for (Map.Entry<String, Illustration> e : m.illustrations.entrySet()) {
+            if (e.getValue().png == null) continue;
+            try {
+                library.add(Base64.getDecoder().decode(e.getValue().png), e.getValue().name);
+            } catch (IllegalArgumentException | IOException ignored) {
+                // a broken embedded picture should not block opening the map
+            }
+        }
+    }
+
+    private void importXMind() {
+        if (!confirmDiscard()) return;
+        FileChooser fc = new FileChooser();
+        fc.setTitle("Import from XMind");
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("XMind file (*.xmind)", "*.xmind"));
+        File f = fc.showOpenDialog(stage);
+        if (f == null) return;
+        try {
+            MindMap m = XMindFormat.importFile(f.toPath(), IllustrationLibrary.MAX_SIZE, Stickers.ALL.keySet());
+            registerIllustrations(m);
+            currentFile = null;
+            canvas.setMap(m);
+            canvas.fitToView();
+            updateTitle();
+            showStatus("Imported " + f.getName() + " from XMind. Use Save to keep it as a BrainStorm map.");
+        } catch (IOException | RuntimeException ex) {
+            error("Cannot import " + f.getName(), ex.getMessage());
+        }
+    }
+
+    private void exportXMind() {
+        canvas.cancelEditor(true);
+        side.commitPending();
+        FileChooser fc = new FileChooser();
+        fc.setTitle("Export to XMind");
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("XMind file (*.xmind)", "*.xmind"));
+        String base = currentFile == null ? "map" : currentFile.getFileName().toString().replaceFirst("\\.[^.]+$", "");
+        fc.setInitialFileName(base + "." + XMindFormat.EXTENSION);
+        File f = fc.showSaveDialog(stage);
+        if (f == null) return;
+        Path p = f.toPath();
+        if (!p.getFileName().toString().toLowerCase().endsWith("." + XMindFormat.EXTENSION)) {
+            p = p.resolveSibling(p.getFileName() + "." + XMindFormat.EXTENSION);
+        }
+        try {
+            XMindFormat.export(canvas.getMap(), p, Stickers::png, canvas.renderMap(600));
+            showStatus("Exported " + p.getFileName() + " (XMind 2020 or newer).");
+        } catch (IOException | RuntimeException ex) {
+            error("Cannot export to XMind", ex.getMessage());
+        }
+    }
+
+    private boolean save() {
+        if (currentFile == null) return saveAs();
+        return writeTo(currentFile);
+    }
+
+    private boolean saveAs() {
+        FileChooser fc = chooser("Save map");
+        fc.setInitialFileName(currentFile == null ? "map." + MapStorage.EXTENSION : currentFile.getFileName().toString());
+        File f = fc.showSaveDialog(stage);
+        if (f == null) return false;
+        Path p = f.toPath();
+        if (!p.getFileName().toString().toLowerCase().endsWith("." + MapStorage.EXTENSION)) {
+            p = p.resolveSibling(p.getFileName() + "." + MapStorage.EXTENSION);
+        }
+        return writeTo(p);
+    }
+
+    private boolean writeTo(Path p) {
+        canvas.cancelEditor(true);
+        side.commitPending();
+        try {
+            MapStorage.save(canvas.getMap(), p);
+            currentFile = p;
+            canvas.markSaved();
+            showStatus("Saved " + p.getFileName());
+            return true;
+        } catch (IOException ex) {
+            error("Cannot save", ex.getMessage());
+            return false;
+        }
+    }
+
+    private void exportPng() {
+        FileChooser fc = new FileChooser();
+        fc.setTitle("Export as PNG");
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("PNG image", "*.png"));
+        String base = currentFile == null ? "map" : currentFile.getFileName().toString().replaceFirst("\\.[^.]+$", "");
+        fc.setInitialFileName(base + ".png");
+        File f = fc.showSaveDialog(stage);
+        if (f == null) return;
+        try {
+            canvas.exportPng(f);
+            showStatus("Exported " + f.getName());
+        } catch (IOException | RuntimeException ex) {
+            error("Cannot export", ex.getMessage());
+        }
+    }
+
+    private FileChooser chooser(String title) {
+        FileChooser fc = new FileChooser();
+        fc.setTitle(title);
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("BrainStorm map (*." + MapStorage.EXTENSION + ")",
+                "*." + MapStorage.EXTENSION));
+        if (currentFile != null && currentFile.getParent() != null) fc.setInitialDirectory(currentFile.getParent().toFile());
+        return fc;
+    }
+
+    private boolean confirmDiscard() {
+        canvas.cancelEditor(true);
+        side.commitPending();
+        if (!canvas.isDirty()) return true;
+        ButtonType saveBtn = new ButtonType("Save");
+        ButtonType discard = new ButtonType("Don't save");
+        Alert a = SpaceTheme.style(new Alert(Alert.AlertType.CONFIRMATION, "Save changes to the current map?",
+                saveBtn, discard, ButtonType.CANCEL));
+        a.setHeaderText(null);
+        a.initOwner(stage);
+        ButtonType r = a.showAndWait().orElse(ButtonType.CANCEL);
+        if (r == saveBtn) return save();
+        return r == discard;
+    }
+
+    private void error(String header, String text) {
+        Alert a = SpaceTheme.style(new Alert(Alert.AlertType.ERROR, text, ButtonType.OK));
+        a.setHeaderText(header);
+        a.initOwner(stage);
+        a.showAndWait();
+    }
+
+    private void showAbout() {
+        Alert a = SpaceTheme.style(new Alert(Alert.AlertType.INFORMATION,
+                "Mind-mapping tool with a space theme.\nImport / export: .bstorm, XMind, PNG.", ButtonType.OK));
+        a.setTitle("About");
+        a.setHeaderText(AppInfo.NAME + "  " + AppInfo.VERSION);
+        if (AppInfo.icon() != null) {
+            javafx.scene.image.ImageView iv = new javafx.scene.image.ImageView(AppInfo.icon());
+            iv.setFitWidth(64);
+            iv.setFitHeight(64);
+            a.setGraphic(iv);
+        }
+        a.initOwner(stage);
+        a.showAndWait();
+    }
+
+    private void showShortcuts() {
+        Alert a = SpaceTheme.style(new Alert(Alert.AlertType.INFORMATION, String.join("\n",
+                "Enter – Topic (sibling)          Shift+Enter – sibling before",
+                "Tab / Insert – Sub-Topic",
+                "F2 or just start typing – edit title",
+                "Delete – delete topic / relationship / boundary / summary",
+                "Arrows – move selection",
+                "Ctrl+click – multi-select (siblings for Summary / Boundary)",
+                "Ctrl+Shift+R – Relationship (select 2 topics, or click target)",
+                "Ctrl+] – Summary        Ctrl+B – Boundary",
+                "Ctrl+Shift+N – Notes    Ctrl+L – Label    Ctrl+K – Link",
+                "Ctrl+Shift+M – Markers  Ctrl+Shift+T – Sticker  Ctrl+Shift+I – Illustration",
+                "Ctrl+Z / Ctrl+Y – Undo / Redo",
+                "Ctrl+wheel – zoom, wheel / drag background – pan",
+                "Drag a topic onto another – move it; far onto empty space – make it floating",
+                "Drop image files onto a topic – import as illustration"), ButtonType.OK));
+        a.setHeaderText("Keyboard & mouse");
+        a.initOwner(stage);
+        a.showAndWait();
+    }
+}
