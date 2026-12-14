@@ -8,6 +8,9 @@ Every run:
   4. zips it as  <AppName>-<Version>.zip  and puts it into the releases folder
   5. stamps the [Unreleased] section of appupdater/RELEASE_NOTES.md with the version and date
      (a fresh empty [Unreleased] section is added on top); the notes are included in the zip
+  6. follows the AppUpdater contract: appupdater.properties (name, version, exe, icon, manual, preserve)
+     and appupdater/icon.png + appupdater/instrukcja.md inside the app folder, plus
+     <AppName>-<Version>.txt with this version's changes next to the zip
 
 If anything fails, pom.xml and RELEASE_NOTES.md are restored.
 
@@ -97,6 +100,19 @@ def stamp_notes(text, version):
     return text[:m.start()] + section + text[m.end():], True
 
 
+def version_notes(text, version):
+    """Plain-text changes of one version (for AppUpdater's <AppName>-<Version>.txt)."""
+    m = re.search(r"^## \[" + re.escape(version) + r"\][^\n]*\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
+    if not m:
+        return ""
+    lines = []
+    for line in m.group(1).strip().splitlines():
+        line = re.sub(r"^#+\s*", "", line)          # '### Nowe' -> 'Nowe'
+        line = line.replace("**", "").replace("`", "").replace("*", "")
+        lines.append(line)
+    return f"{version}\n\n" + "\n".join(lines).strip() + "\n"
+
+
 def zip_dir(src: Path, dest: Path):
     tmp = dest.with_suffix(".zip.part")
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
@@ -165,7 +181,15 @@ def main():
         exe = app / f"{name}.exe"
         if not exe.exists():
             raise RuntimeError(f"jpackage did not produce {exe}")
-        shutil.copy2(ROOT / "appupdater" / "INSTRUKCJA.md", app / "INSTRUKCJA.md")
+        # AppUpdater: list icon + user manual in appupdater/, descriptor in the app root
+        au = app / "appupdater"
+        au.mkdir(exist_ok=True)
+        shutil.copy2(ROOT / "appupdater" / "icon.png", au / "icon.png")
+        shutil.copy2(ROOT / "appupdater" / "instrukcja.md", au / "instrukcja.md")
+        (app / "appupdater.properties").write_text(
+            f"name={name}\nversion={version}\nexe={name}.exe\n"
+            "icon=appupdater/icon.png\nmanual=appupdater/instrukcja.md\n"
+            "preserve=\n", encoding="utf-8")
         if NOTES.exists():
             shutil.copy2(NOTES, app / "RELEASE_NOTES.md")
         if (ROOT / "INSTRUKCJA.md").exists():
@@ -176,6 +200,9 @@ def main():
         out = RELEASES / f"{name}-{version}.zip"
         log(f"packing {out}")
         zip_dir(app, out)
+        changes = version_notes(NOTES.read_text(encoding="utf-8"), version) if NOTES.exists() else ""
+        if changes:
+            (RELEASES / f"{name}-{version}.txt").write_text(changes, encoding="utf-8")
     except (Exception, SystemExit, KeyboardInterrupt) as ex:
         POM.write_text(original, encoding="utf-8")
         if notes_original is not None:

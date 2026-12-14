@@ -3,6 +3,7 @@
 Outputs:
   appupdater/brainstorm.ico  – multi-size Windows icon (16…256 px), used for the .exe
   appupdater/brainstorm.png  – 512 px preview
+  appupdater/icon.png        – 256 px icon shown by AppUpdater
   src/main/resources/com/timeron/brainstorm/icon.png – 256 px window/taskbar icon
 
 Usage:  python scripts/make_icon.py
@@ -131,6 +132,8 @@ def main():
     out_dir = ROOT / "appupdater"
     out_dir.mkdir(exist_ok=True)
     final.resize((512, 512), Image.LANCZOS).save(out_dir / "brainstorm.png")
+    # AppUpdater list icon: 256x256 PNG with transparent corners (appupdater.properties: icon=appupdater/icon.png)
+    final.resize((256, 256), Image.LANCZOS).save(out_dir / "icon.png")
     sizes = [(16, 16), (20, 20), (24, 24), (32, 32), (40, 40), (48, 48), (64, 64), (128, 128), (256, 256)]
     final.resize((256, 256), Image.LANCZOS).save(out_dir / "brainstorm.ico", sizes=sizes)
     res = ROOT / "src" / "main" / "resources" / "com" / "timeron" / "brainstorm"

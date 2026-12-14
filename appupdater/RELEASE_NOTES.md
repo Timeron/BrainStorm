@@ -9,6 +9,12 @@ i dołącza ten plik do archiwum zip.
 ### Nowe
 - Szczegółowa instrukcja użytkownika `INSTRUKCJA.md` w katalogu głównym projektu, dołączana do paczki jako `INSTRUKCJA_SZCZEGOLOWA.md`.
 
+### Zmiany
+- Paczka spełnia wymagania **AppUpdatera**: `appupdater.properties`, ikona `appupdater/icon.png`
+  (ikona widoczna na liście aplikacji) i instrukcja `appupdater/instrukcja.md`; obok zipa powstaje
+  `BrainStorm-<wersja>.txt` z opisem zmian.
+- Krótka instrukcja uzupełniona o pierwsze uruchomienie, miejsce danych i typowe problemy.
+
 ## [1.0.2] – 2026-12-14
 
 ### Nowe

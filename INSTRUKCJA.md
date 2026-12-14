@@ -369,7 +369,7 @@ Lista skrótów jest też dostępna w programie: **Help → Keyboard shortcuts**
 | `src/main/java/com/timeron/brainstorm/io` | zapis `.bstorm`, format XMind, biblioteka ilustracji, obróbka obrazów |
 | `src/main/java/com/timeron/brainstorm/ui` | płótno mapy, panel boczny, motywy, markery, naklejki, pasek tytułu |
 | `src/main/resources/com/timeron/brainstorm` | style CSS motywów, ikona, `version.properties` |
-| `appupdater/` | ikona (`brainstorm.ico`, `brainstorm.png`), krótka instrukcja, `RELEASE_NOTES.md` |
+| `appupdater/` | ikony (`brainstorm.ico` dla .exe, `icon.png` dla AppUpdatera, `brainstorm.png`), krótka instrukcja `instrukcja.md`, `RELEASE_NOTES.md` |
 | `scripts/` | `deploy.py` / `deploy.bat`, `make_icon.py` |
 
 ### Uruchomienie deweloperskie
@@ -396,8 +396,11 @@ Skrypt:
 2. zamienia sekcję **[Unreleased]** w `appupdater/RELEASE_NOTES.md` na `[wersja] – data`,
 3. buduje aplikację Mavenem (w osobnym katalogu `target/deploy`, nie przeszkadza uruchomionej wersji deweloperskiej),
 4. tworzy przez `jpackage` katalog z `BrainStorm.exe` i wbudowaną Javą (bez instalatora),
-5. dołącza krótką instrukcję, tę instrukcję (`INSTRUKCJA_SZCZEGOLOWA.md`) i `RELEASE_NOTES.md`,
-6. pakuje całość do `C:\__Programowanie\__Projekty\__Releases\BrainStorm-<wersja>.zip`.
+5. dołącza tę instrukcję (`INSTRUKCJA_SZCZEGOLOWA.md`) i `RELEASE_NOTES.md`,
+6. dodaje pliki dla **AppUpdatera**: `appupdater.properties` (name, version, exe, icon, manual, preserve),
+   `appupdater/icon.png` (ikona na liście) i `appupdater/instrukcja.md` (instrukcja wyświetlana w AppUpdaterze),
+7. pakuje całość do `C:\__Programowanie\__Projekty\__Releases\BrainStorm-<wersja>.zip`, a obok zapisuje
+   `BrainStorm-<wersja>.txt` z opisem zmian tej wersji (pokazywany przez AppUpdater).
 
 W razie błędu wersja i notatki wydania są przywracane.
 
@@ -406,7 +409,7 @@ Każdą zmianę dopisuj w `appupdater/RELEASE_NOTES.md` w sekcji **[Unreleased]*
 (podsekcje: *Nowe*, *Zmiany*, *Poprawki*, *Uwagi*). Numer wersji i datę wstawia skrypt deploy.
 
 ### Ikona
-`python scripts\make_icon.py` generuje ikonę od nowa (`appupdater/brainstorm.ico`, `brainstorm.png`
+`python scripts\make_icon.py` generuje ikonę od nowa (`appupdater/brainstorm.ico`, `brainstorm.png`, `icon.png`
 oraz ikonę okna w zasobach). Wymaga biblioteki Pillow.
 
 ---

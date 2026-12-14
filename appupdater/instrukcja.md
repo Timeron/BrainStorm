@@ -1,7 +1,12 @@
 # BrainStorm – krótka instrukcja
 
 BrainStorm to narzędzie do tworzenia map myśli z motywem kosmicznym („Space”) lub niebieskim („Blue”).
-Uruchomienie: rozpakuj archiwum `BrainStorm-<wersja>.zip` i uruchom `BrainStorm.exe` (Java nie jest wymagana).
+Wymienia mapy z programem XMind.
+
+## Pierwsze uruchomienie
+Uruchom `BrainStorm.exe` z folderu aplikacji (Java nie jest wymagana, jest wbudowana).
+Otworzy się nowa mapa z tematem centralnym i czterema tematami głównymi.
+Przykładową mapę pokazuje *Help → Open demo map*.
 
 ## Tematy (węzły)
 | Czynność | Jak |
@@ -46,3 +51,17 @@ Uruchomienie: rozpakuj archiwum `BrainStorm-<wersja>.zip` i uruchom `BrainStorm.
 - **Ctrl+Z / Ctrl+Y** – cofnij / ponów.
 
 Pełna lista skrótów: *Help → Keyboard shortcuts*. Wersja programu: *Help → About*.
+
+## Gdzie są dane
+- **Mapy** (`.bstorm`) zapisujesz tam, gdzie wskażesz w oknie *Save*. Ilustracje są zapisywane wewnątrz pliku mapy.
+- **Lista ilustracji** (biblioteka zaimportowanych obrazów) leży w `%USERPROFILE%\.brainstorm\illustrations`.
+- Program nie zapisuje niczego w swoim folderze, więc aktualizacja nie usuwa Twoich danych.
+
+## Typowe problemy
+| Problem | Rozwiązanie |
+|---|---|
+| Nie widać mapy | **Ctrl+9** dopasowuje widok, **Ctrl+H** wyśrodkowuje temat centralny. |
+| Temat odłączył się od drzewa | Przeciągnij go z powrotem na temat-rodzica albo cofnij (**Ctrl+Z**). |
+| Nie da się dodać Summary / Boundary dla kilku tematów | Tematy muszą mieć wspólnego rodzica (Ctrl+klik na rodzeństwie). |
+| Antywirus zgłasza `BrainStorm.exe` | Plik nie jest podpisany cyfrowo; zgłoś fałszywy alarm albo dodaj wyjątek. |
+| Brakuje arkuszy po imporcie z XMind | Importowany jest tylko pierwszy arkusz. |
