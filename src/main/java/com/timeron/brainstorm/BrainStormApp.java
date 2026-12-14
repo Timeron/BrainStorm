@@ -16,6 +16,7 @@ import javafx.stage.StageStyle;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -52,6 +53,7 @@ public class BrainStormApp extends Application {
             + "Ctrl+click: multi-select · drag topic: move · drag background: pan · Ctrl+wheel: zoom · double-click background: floating topic";
 
     private Stage stage;
+    private WindowChrome chrome;
     private MapCanvas canvas;
     private SidePanel side;
     private IllustrationLibrary library;
@@ -62,6 +64,11 @@ public class BrainStormApp extends Application {
     private final javafx.scene.control.ToggleGroup themeGroup = new javafx.scene.control.ToggleGroup();
     private MapTheme appliedTheme;
     private boolean syncingTheme;
+    /** Toolbar buttons that have a text label (shown only when {@link #toolLabels} is on). */
+    private final java.util.List<Button> labeledTools = new java.util.ArrayList<>();
+    private final Label themeLabel = new Label("Theme");
+    private final javafx.scene.control.ToggleButton labelsToggle = new javafx.scene.control.ToggleButton();
+    private static final String TOOL_LABELS_KEY = "toolbar.labels";
 
     @Override
     public void start(Stage stage) {
@@ -73,7 +80,7 @@ public class BrainStormApp extends Application {
         side = new SidePanel(canvas, library);
 
         stage.initStyle(StageStyle.UNDECORATED);
-        WindowChrome chrome = new WindowChrome(stage, buildMenu(), this::requestExit);
+        chrome = new WindowChrome(stage, buildMenu(), this::requestExit);
         BorderPane root = new BorderPane();
         root.getStyleClass().add("window-frame");
         root.setTop(new VBox(chrome.bar(), buildToolbar()));
@@ -81,12 +88,14 @@ public class BrainStormApp extends Application {
         root.setRight(side);
         root.setBottom(buildStatusBar());
 
-        Scene scene = new Scene(root, 1440, 880, SpaceTheme.BG);
+        Rectangle2D vb = javafx.stage.Screen.getPrimary().getVisualBounds();
+        Scene scene = new Scene(root, Math.min(1440, vb.getWidth() * 0.9), Math.min(880, vb.getHeight() * 0.9), SpaceTheme.BG);
         scene.getStylesheets().setAll(SpaceTheme.stylesheets());
         stage.setScene(scene);
         chrome.installResize(scene);
-        stage.setMinWidth(900);
-        stage.setMinHeight(560);
+        stage.setMinWidth(Math.min(900, vb.getWidth()));
+        stage.setMinHeight(Math.min(560, vb.getHeight()));
+        placeWindow(vb);
         stage.getIcons().add(AppInfo.icon() != null ? AppInfo.icon() : Stickers.image("rocket"));
 
         canvas.setOnSelectionChanged(side::update);
@@ -106,6 +115,48 @@ public class BrainStormApp extends Application {
         stage.show();
         canvas.requestFocus();
         updateTitle();
+    }
+
+    /**
+     * Puts the window where it was at the last exit if that still fits on a screen, otherwise centres it on
+     * the primary screen; the size never exceeds the usable screen area (the title bar always stays visible).
+     */
+    private void placeWindow(Rectangle2D primary) {
+        double x = AppSettings.getDouble("window.x", Double.NaN), y = AppSettings.getDouble("window.y", Double.NaN);
+        double w = AppSettings.getDouble("window.width", Double.NaN), h = AppSettings.getDouble("window.height", Double.NaN);
+        Rectangle2D saved = Double.isNaN(x + y + w + h) ? null : new Rectangle2D(x, y, w, h);
+        javafx.stage.Screen screen = null;
+        if (saved != null) {
+            for (javafx.stage.Screen s : javafx.stage.Screen.getScreens()) {
+                Rectangle2D v = s.getVisualBounds();
+                if (v.contains(x + 40, y + 10)) screen = s; // title bar reachable on this screen
+            }
+        }
+        Rectangle2D vb = screen == null ? primary : screen.getVisualBounds();
+        double ww = Math.min(saved != null && screen != null ? w : stage.getScene().getWidth(), vb.getWidth());
+        double hh = Math.min(saved != null && screen != null ? h : stage.getScene().getHeight(), vb.getHeight());
+        double xx = saved != null && screen != null ? Math.min(Math.max(x, vb.getMinX()), vb.getMaxX() - ww) : vb.getMinX() + (vb.getWidth() - ww) / 2;
+        double yy = saved != null && screen != null ? Math.min(Math.max(y, vb.getMinY()), vb.getMaxY() - hh) : vb.getMinY() + (vb.getHeight() - hh) / 2;
+        stage.setWidth(ww);
+        stage.setHeight(hh);
+        stage.setX(xx);
+        stage.setY(yy);
+        if (AppSettings.getBoolean("window.maximized", false)) {
+            stage.setOnShown(e -> chrome.maximize(new Rectangle2D(xx, yy, ww, hh)));
+        }
+    }
+
+    @Override
+    public void stop() {
+        if (stage == null || chrome == null) return;
+        Rectangle2D b = chrome.normalBounds();
+        java.util.Map<String, Object> v = new java.util.LinkedHashMap<>();
+        v.put("window.x", Math.round(b.getMinX()));
+        v.put("window.y", Math.round(b.getMinY()));
+        v.put("window.width", Math.round(b.getWidth()));
+        v.put("window.height", Math.round(b.getHeight()));
+        v.put("window.maximized", chrome.isMaximized());
+        AppSettings.putAll(v);
     }
 
     // =====================================================================================  UI
@@ -207,7 +258,41 @@ public class BrainStormApp extends Application {
                 tool(null, "M7 2.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9 M10.3 10.3L14 14 M5 7h4 M7 5v4", "Zoom in", canvas::zoomIn),
                 tool(null, "M2 5.5V2h3.5 M10.5 2H14v3.5 M14 10.5V14h-3.5 M5.5 14H2v-3.5", "Fit map", canvas::fitToView),
                 sep(),
-                themeSelector());
+                themeSelector(),
+                toolbarSpacer(),
+                labelsToggle());
+    }
+
+    private static Node toolbarSpacer() {
+        Region r = new Region();
+        HBox.setHgrow(r, Priority.ALWAYS);
+        r.setMinWidth(8);
+        return r;
+    }
+
+    /** Right-most toolbar button: shows or hides the button descriptions (remembered between runs). */
+    private Node labelsToggle() {
+        SVGPath icon = icon("M2 4h2 M6 4h8 M2 8h2 M6 8h6 M2 12h2 M6 12h7");
+        labelsToggle.setGraphic(icon);
+        labelsToggle.getStyleClass().add("labels-toggle");
+        labelsToggle.setFocusTraversable(false);
+        labelsToggle.selectedProperty().addListener((o, a, on) -> {
+            applyToolLabels(on);
+            AppSettings.setBoolean(TOOL_LABELS_KEY, on);
+            canvas.requestFocus();
+        });
+        labelsToggle.setSelected(AppSettings.getBoolean(TOOL_LABELS_KEY, false));
+        applyToolLabels(labelsToggle.isSelected());
+        return labelsToggle;
+    }
+
+    private void applyToolLabels(boolean on) {
+        javafx.scene.control.ContentDisplay d = on ? javafx.scene.control.ContentDisplay.LEFT
+                : javafx.scene.control.ContentDisplay.GRAPHIC_ONLY;
+        for (Button b : labeledTools) b.setContentDisplay(d);
+        themeLabel.setVisible(on);
+        themeLabel.setManaged(on);
+        labelsToggle.setTooltip(new Tooltip(on ? "Hide button descriptions" : "Show button descriptions"));
     }
 
     private Node themeSelector() {
@@ -220,9 +305,8 @@ public class BrainStormApp extends Application {
                 canvas.requestFocus();
             }
         });
-        Label l = new Label("Theme");
-        l.setStyle("-fx-text-fill: #9fb0d0;");
-        HBox box = new HBox(6, l, themeChoice);
+        themeLabel.setStyle("-fx-text-fill: #9fb0d0;");
+        HBox box = new HBox(6, themeLabel, themeChoice);
         box.setAlignment(Pos.CENTER);
         return box;
     }
@@ -263,7 +347,7 @@ public class BrainStormApp extends Application {
         return m;
     }
 
-    private Button tool(String text, String svg, String tip, Runnable action) {
+    private static SVGPath icon(String svg) {
         SVGPath icon = new SVGPath();
         icon.setContent(svg);
         icon.setFill(null);
@@ -271,8 +355,16 @@ public class BrainStormApp extends Application {
         icon.setStrokeWidth(1.4);
         icon.setStrokeLineCap(StrokeLineCap.ROUND);
         icon.setStrokeLineJoin(StrokeLineJoin.ROUND);
-        Button b = new Button(text, icon);
-        b.setTooltip(new Tooltip(tip));
+        return icon;
+    }
+
+    private Button tool(String text, String svg, String tip, Runnable action) {
+        Button b = new Button(text, icon(svg));
+        if (text != null) {
+            labeledTools.add(b);
+            b.setContentDisplay(javafx.scene.control.ContentDisplay.GRAPHIC_ONLY);
+        }
+        b.setTooltip(new Tooltip(text == null || tip.startsWith(text) ? tip : text + " – " + tip));
         b.setFocusTraversable(false);
         b.setOnAction(e -> {
             action.run();
@@ -445,6 +537,7 @@ public class BrainStormApp extends Application {
         ButtonType discard = new ButtonType("Don't save");
         Alert a = SpaceTheme.style(new Alert(Alert.AlertType.CONFIRMATION, "Save changes to the current map?",
                 saveBtn, discard, ButtonType.CANCEL));
+        a.setTitle("Unsaved changes");
         a.setHeaderText(null);
         a.initOwner(stage);
         ButtonType r = a.showAndWait().orElse(ButtonType.CANCEL);

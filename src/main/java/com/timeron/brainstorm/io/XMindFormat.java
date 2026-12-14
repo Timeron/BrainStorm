@@ -127,6 +127,70 @@ public final class XMindFormat {
      * @param stickerPng renders a BrainStorm sticker id to PNG bytes (stickers become pictures in XMind)
      * @param thumbnail  optional preview image shown by XMind's file browser
      */
+    private static final String OPACITY_PROP = "brainstorm-line-opacity";
+
+    /** XMind style of a relationship (only the properties that differ from the default), or null. */
+    private static JsonObject relationshipStyle(Relationship r) {
+        JsonObject p = new JsonObject();
+        if (r.color != null) p.addProperty("line-color", r.color.toUpperCase());
+        if (r.pattern != null) {
+            p.addProperty("line-pattern", switch (r.patternOrDefault()) {
+                case Relationship.SOLID -> "solid";
+                case Relationship.DOTTED -> "dot";
+                case Relationship.DASH_DOT -> "dash-dot";
+                default -> "dash";
+            });
+        }
+        if (r.width != null) p.addProperty("line-width", fmt(r.widthOrDefault()) + "pt");
+        if (r.arrows != null) {
+            p.addProperty("arrow-begin-class", r.arrowAtStart() ? "org.xmind.arrowShape.triangle" : "org.xmind.arrowShape.none");
+            p.addProperty("arrow-end-class", r.arrowAtEnd() ? "org.xmind.arrowShape.triangle" : "org.xmind.arrowShape.none");
+        }
+        if (r.opacity != null) p.addProperty(OPACITY_PROP, fmt(r.opacityOrDefault()));
+        if (p.size() == 0) return null;
+        JsonObject style = new JsonObject();
+        style.addProperty("id", "style-" + r.id);
+        style.add("properties", p);
+        return style;
+    }
+
+    private static String fmt(double v) {
+        return v == Math.rint(v) ? Long.toString((long) v) : Double.toString(Math.round(v * 100) / 100.0);
+    }
+
+    private static void readRelationshipStyle(Relationship rel, JsonObject style) {
+        JsonObject p = style.has("properties") && style.get("properties").isJsonObject() ? style.getAsJsonObject("properties") : null;
+        if (p == null) return;
+        String color = str(p, "line-color");
+        if (color != null && color.matches("#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")) rel.color = color.substring(0, 7).toLowerCase();
+        String pattern = str(p, "line-pattern");
+        if (pattern != null) {
+            rel.pattern = switch (pattern) {
+                case "solid" -> Relationship.SOLID;
+                case "dot", "round-dot", "square-dot" -> Relationship.DOTTED;
+                case "dash-dot", "dash-dot-dot" -> Relationship.DASH_DOT;
+                default -> null;
+            };
+        }
+        String width = str(p, "line-width");
+        if (width != null) {
+            double w = parseDouble(width.replaceAll("[^0-9.]", ""), -1);
+            if (w > 0) rel.width = Math.abs(w - Relationship.DEFAULT_WIDTH) < 0.01 ? null : w;
+        }
+        String begin = str(p, "arrow-begin-class"), end = str(p, "arrow-end-class");
+        if (begin != null || end != null) {
+            boolean b = begin != null && !begin.endsWith(".none");
+            boolean e = end == null || !end.endsWith(".none");
+            rel.arrows = b && e ? Relationship.ARROW_BOTH : b ? Relationship.ARROW_START
+                    : e ? null : Relationship.ARROW_NONE;
+        }
+        String opacity = str(p, OPACITY_PROP);
+        if (opacity != null) {
+            double o = parseDouble(opacity, 1);
+            rel.opacity = o >= 0.995 ? null : Math.max(0.1, o);
+        }
+    }
+
     public static void export(MindMap map, Path file, Function<String, byte[]> stickerPng, BufferedImage thumbnail) throws IOException {
         map.cleanup();
         Exporter ex = new Exporter(map, stickerPng);
@@ -149,6 +213,8 @@ public final class XMindFormat {
                 cp.add("1", point(r.c2x, r.c2y));
                 o.add("controlPoints", cp);
             }
+            JsonObject style = relationshipStyle(r);
+            if (style != null) o.add("style", style);
             rels.add(o);
         }
         if (!rels.isEmpty()) sheet.add("relationships", rels);
@@ -504,6 +570,7 @@ public final class XMindFormat {
                         rel.c2y = p1[1];
                     }
                 }
+                if (r.has("style") && r.get("style").isJsonObject()) readRelationshipStyle(rel, r.getAsJsonObject("style"));
                 map.relationships.add(rel);
             }
             return map;

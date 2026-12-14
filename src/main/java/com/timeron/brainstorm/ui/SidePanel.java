@@ -2,6 +2,7 @@ package com.timeron.brainstorm.ui;
 
 import com.timeron.brainstorm.io.IllustrationLibrary;
 import com.timeron.brainstorm.model.Boundary;
+import com.timeron.brainstorm.model.Relationship;
 import com.timeron.brainstorm.model.Topic;
 import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
@@ -74,6 +75,17 @@ public class SidePanel extends VBox {
     private final TextField illustrationSearch = new TextField();
 
     private String currentId;
+
+    // ---- relationship style ----
+    private final VBox relationForm = new VBox(8);
+    private final Map<String, Button> relColorButtons = new java.util.LinkedHashMap<>();
+    private final javafx.scene.control.ColorPicker relColorPicker = new javafx.scene.control.ColorPicker();
+    private final javafx.scene.control.Slider relOpacity = new javafx.scene.control.Slider(10, 100, 100);
+    private final Label relOpacityValue = new Label("100 %");
+    private final Map<String, Button> relPatternButtons = new java.util.LinkedHashMap<>();
+    private final Map<Double, Button> relWidthButtons = new java.util.LinkedHashMap<>();
+    private final Map<String, Button> relArrowButtons = new java.util.LinkedHashMap<>();
+    private boolean opacityNewStep = true;
     private boolean updating;
     private boolean titleEdited, notesEdited;
 
@@ -141,6 +153,11 @@ public class SidePanel extends VBox {
                 tabs.getSelectionModel().select(topicTab);
                 linkField.requestFocus();
                 linkField.selectAll();
+            }
+            case "relationship" -> {
+                tabs.getSelectionModel().select(topicTab);
+                relColorPicker.requestFocus();
+                relColorPicker.show();
             }
             case "markers" -> tabs.getSelectionModel().select(markersTab);
             case "stickers" -> tabs.getSelectionModel().select(stickersTab);
@@ -239,9 +256,140 @@ public class SidePanel extends VBox {
                 section("Image"), imageRow);
         noSelection.getStyleClass().add("hint");
         noSelection.setWrapText(true);
-        VBox box = new VBox(8, noSelection, topicForm);
+        buildRelationForm();
+        VBox box = new VBox(8, noSelection, topicForm, relationForm);
         box.setPadding(new Insets(12));
         return box;
+    }
+
+    /** Colour, opacity, line style, width and arrow heads of the selected relationship. */
+    private void buildRelationForm() {
+        FlowPane colors = new FlowPane(6, 6);
+        Button auto = new Button("Auto");
+        auto.getStyleClass().addAll("small-button", "rel-swatch-auto");
+        auto.setTooltip(new Tooltip("Theme colour"));
+        auto.setOnAction(e -> canvas.modifyRelationship(r -> r.color = null, true));
+        relColorButtons.put("", auto);
+        colors.getChildren().add(auto);
+        for (String[] c : MapCanvas.RELATIONSHIP_COLORS) {
+            Button b = new Button();
+            b.getStyleClass().add("rel-swatch");
+            b.setStyle("-fx-background-color: " + c[1] + ";");
+            b.setTooltip(new Tooltip(c[0]));
+            b.setOnAction(e -> canvas.modifyRelationship(r -> r.color = c[1], true));
+            relColorButtons.put(c[1].toLowerCase(), b);
+            colors.getChildren().add(b);
+        }
+        relColorPicker.getStyleClass().add("rel-color-picker");
+        relColorPicker.setTooltip(new Tooltip("Any colour"));
+        relColorPicker.setOnAction(e -> {
+            if (updating) return;
+            javafx.scene.paint.Color c = relColorPicker.getValue();
+            if (c != null) canvas.modifyRelationship(r -> r.color = SpaceTheme.css(c), true);
+        });
+        HBox customColor = new HBox(8, new Label("Custom:"), relColorPicker);
+        customColor.setAlignment(Pos.CENTER_LEFT);
+
+        relOpacity.setMajorTickUnit(10);
+        relOpacity.setBlockIncrement(10);
+        HBox.setHgrow(relOpacity, Priority.ALWAYS);
+        relOpacityValue.setMinWidth(44);
+        relOpacity.valueProperty().addListener((o, a, v) -> {
+            relOpacityValue.setText(Math.round(v.doubleValue()) + " %");
+            if (updating) return;
+            double val = Math.round(v.doubleValue()) / 100.0;
+            canvas.modifyRelationship(r -> r.opacity = val >= 0.995 ? null : val, opacityNewStep);
+            opacityNewStep = !relOpacity.isValueChanging(); // one undo step per drag
+        });
+        relOpacity.valueChangingProperty().addListener((o, a, ch) -> {
+            if (!ch) opacityNewStep = true;
+        });
+        HBox opacityRow = new HBox(8, relOpacity, relOpacityValue);
+        opacityRow.setAlignment(Pos.CENTER_LEFT);
+
+        HBox patterns = new HBox(6);
+        for (String p : Relationship.PATTERNS) {
+            Button b = styleButton(linePreview(p, 2.0), MapCanvas.patternName(p),
+                    () -> canvas.modifyRelationship(r -> r.pattern = Relationship.DASHED.equals(p) ? null : p, true));
+            relPatternButtons.put(p, b);
+            patterns.getChildren().add(b);
+        }
+        HBox widths = new HBox(6);
+        for (int i = 0; i < MapCanvas.RELATIONSHIP_WIDTHS.length; i++) {
+            double w = MapCanvas.RELATIONSHIP_WIDTHS[i];
+            Button b = styleButton(linePreview(Relationship.SOLID, w), MapCanvas.RELATIONSHIP_WIDTH_NAMES[i],
+                    () -> canvas.modifyRelationship(r -> r.width = w == Relationship.DEFAULT_WIDTH ? null : w, true));
+            relWidthButtons.put(w, b);
+            widths.getChildren().add(b);
+        }
+        HBox arrows = new HBox(6);
+        for (String a : Relationship.ARROWS) {
+            String name = MapCanvas.arrowName(a);
+            Label glyph = new Label(name.substring(0, 1));
+            glyph.getStyleClass().add("rel-arrow-glyph");
+            Button b = styleButton(glyph, name.substring(2),
+                    () -> canvas.modifyRelationship(r -> r.arrows = Relationship.ARROW_END.equals(a) ? null : a, true));
+            relArrowButtons.put(a, b);
+            arrows.getChildren().add(b);
+        }
+        Button reset = small("Reset style", "Theme colour, full opacity, dashed, normal width, arrow at the end",
+                () -> canvas.modifyRelationship(MapCanvas::resetStyle, true));
+        Label hint = new Label("Double-click the relationship to edit its description; drag the two vector handles "
+                + "to shape the curve. Right-click for more.");
+        hint.getStyleClass().add("hint");
+        hint.setWrapText(true);
+        relationForm.getChildren().addAll(
+                section("Color"), colors, customColor,
+                section("Opacity"), opacityRow,
+                section("Line style"), patterns,
+                section("Width"), widths,
+                section("Arrows"), arrows,
+                reset, hint);
+    }
+
+    private static Button styleButton(Node graphic, String tip, Runnable action) {
+        Button b = new Button(null, graphic);
+        b.getStyleClass().addAll("marker-btn", "rel-style-btn");
+        b.setTooltip(new Tooltip(tip));
+        b.setFocusTraversable(false);
+        b.setOnAction(e -> action.run());
+        return b;
+    }
+
+    private static Node linePreview(String pattern, double w) {
+        javafx.scene.shape.Line l = new javafx.scene.shape.Line(0, 0, 34, 0);
+        l.setStroke(javafx.scene.paint.Color.web("#cbd6ff"));
+        l.setStrokeWidth(w);
+        switch (pattern) {
+            case Relationship.DASHED -> l.getStrokeDashArray().addAll(6.0, 4.0);
+            case Relationship.DOTTED -> {
+                l.setStrokeLineCap(javafx.scene.shape.StrokeLineCap.ROUND);
+                l.getStrokeDashArray().addAll(0.1, 5.0);
+            }
+            case Relationship.DASH_DOT -> {
+                l.setStrokeLineCap(javafx.scene.shape.StrokeLineCap.ROUND);
+                l.getStrokeDashArray().addAll(8.0, 4.0, 0.1, 4.0);
+            }
+            default -> { }
+        }
+        StackPane p = new StackPane(l);
+        p.setMinSize(36, 14);
+        return p;
+    }
+
+    private void showRelationship(Relationship rel) {
+        String color = rel.color == null ? "" : rel.color.toLowerCase();
+        for (Map.Entry<String, Button> e : relColorButtons.entrySet()) setActive(e.getValue(), e.getKey().equals(color));
+        try {
+            relColorPicker.setValue(rel.color == null ? canvas.getTheme().relationshipColor() : javafx.scene.paint.Color.web(rel.color));
+        } catch (IllegalArgumentException ignored) {
+            // keep the previous value
+        }
+        if (!relOpacity.isValueChanging()) relOpacity.setValue(Math.round(rel.opacityOrDefault() * 100));
+        relOpacityValue.setText(Math.round(rel.opacityOrDefault() * 100) + " %");
+        for (Map.Entry<String, Button> e : relPatternButtons.entrySet()) setActive(e.getValue(), e.getKey().equals(rel.patternOrDefault()));
+        for (Map.Entry<Double, Button> e : relWidthButtons.entrySet()) setActive(e.getValue(), Math.abs(e.getKey() - rel.widthOrDefault()) < 0.01);
+        for (Map.Entry<String, Button> e : relArrowButtons.entrySet()) setActive(e.getValue(), e.getKey().equals(rel.arrowsOrDefault()));
     }
 
     private void commitTitle() {
@@ -506,7 +654,16 @@ public class SidePanel extends VBox {
         noSelection.setManaged(!has);
         int count = canvas.getSelectedTopics().size();
         Boundary boundary = has ? null : canvas.getSelectedBoundary();
-        header.setText(boundary != null ? "Boundary" + (boundary.title.isBlank() ? "" : ": " + boundary.title)
+        Relationship rel = has || boundary != null ? null : canvas.getSelectedRelationship();
+        relationForm.setVisible(rel != null);
+        relationForm.setManaged(rel != null);
+        if (rel != null) {
+            noSelection.setVisible(false);
+            noSelection.setManaged(false);
+            showRelationship(rel);
+        }
+        header.setText(rel != null ? "Relationship" + (rel.title == null || rel.title.isBlank() ? "" : ": " + rel.title)
+                : boundary != null ? "Boundary" + (boundary.title.isBlank() ? "" : ": " + boundary.title)
                 : !has ? "Nothing selected"
                 : (count > 1 ? count + " topics selected" : (t.title.isBlank() ? "(untitled)" : t.title)));
         noSelection.setText(boundary != null

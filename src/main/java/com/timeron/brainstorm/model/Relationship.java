@@ -1,6 +1,6 @@
 package com.timeron.brainstorm.model;
 
-/** A free connection (curved dashed arrow) between any two topics. */
+/** A free connection (curved arrow) between two topics or boundaries, with its own look. */
 public class Relationship {
     public String id = Ids.next();
     public String fromId;
@@ -13,6 +13,50 @@ public class Relationship {
      * (c2x, c2y) relative to the centre of the end topic. Null = automatic curve.
      */
     public Double c1x, c1y, c2x, c2y;
+
+    // ---- appearance (null = default) ----
+    /** Line colour as #RRGGBB; null = the theme's relationship colour. */
+    public String color;
+    /** 0.1 – 1.0; null = 1. */
+    public Double opacity;
+    /** Line pattern: one of {@link #PATTERNS}; null = dashed. */
+    public String pattern;
+    /** Stroke width in px; null = {@link #DEFAULT_WIDTH}. */
+    public Double width;
+    /** Arrow heads: one of {@link #ARROWS}; null = end. */
+    public String arrows;
+
+    public static final String SOLID = "solid", DASHED = "dashed", DOTTED = "dotted", DASH_DOT = "dash-dot";
+    public static final java.util.List<String> PATTERNS = java.util.List.of(SOLID, DASHED, DOTTED, DASH_DOT);
+    public static final String ARROW_END = "end", ARROW_START = "start", ARROW_BOTH = "both", ARROW_NONE = "none";
+    public static final java.util.List<String> ARROWS = java.util.List.of(ARROW_END, ARROW_BOTH, ARROW_START, ARROW_NONE);
+    public static final double DEFAULT_WIDTH = 1.8;
+
+    public double opacityOrDefault() {
+        return opacity == null ? 1.0 : Math.max(0.1, Math.min(1.0, opacity));
+    }
+
+    public String patternOrDefault() {
+        return pattern != null && PATTERNS.contains(pattern) ? pattern : DASHED;
+    }
+
+    public double widthOrDefault() {
+        return width == null ? DEFAULT_WIDTH : Math.max(0.5, Math.min(10, width));
+    }
+
+    public String arrowsOrDefault() {
+        return arrows != null && ARROWS.contains(arrows) ? arrows : ARROW_END;
+    }
+
+    public boolean arrowAtEnd() {
+        String a = arrowsOrDefault();
+        return a.equals(ARROW_END) || a.equals(ARROW_BOTH);
+    }
+
+    public boolean arrowAtStart() {
+        String a = arrowsOrDefault();
+        return a.equals(ARROW_START) || a.equals(ARROW_BOTH);
+    }
 
     public boolean hasControls() {
         return c1x != null && c1y != null && c2x != null && c2y != null;

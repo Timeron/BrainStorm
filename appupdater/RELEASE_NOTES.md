@@ -6,6 +6,27 @@ i dołącza ten plik do archiwum zip.
 
 ## [Unreleased]
 
+### Nowe
+- **Wygląd relacji (Relationship):** kolor (10 próbek lub dowolny), przezroczystość (10–100 %),
+  styl linii (ciągła, przerywana, kropkowana, kreska-kropka), grubość i groty (koniec, oba, początek, brak).
+  Ustawienia w panelu bocznym po zaznaczeniu relacji oraz w menu prawego przycisku. Zapis w `.bstorm`
+  i eksport/import XMind. Zaznaczona relacja zachowuje kolor i jest wyróżniona poświatą.
+
+### Poprawki
+- **Okno mieści się na ekranie laptopa.** Przy starcie okno zajmuje najwyżej 90 % użytecznej powierzchni ekranu
+  (z uwzględnieniem skalowania Windows i paska zadań) i jest wyśrodkowane, więc górny pasek jest zawsze widoczny.
+  Wcześniej miało stałe 1440 × 880 px i na ekranach o mniejszej wysokości wychodziło poza ekran.
+- Program zapamiętuje położenie, rozmiar i maksymalizację okna; jeśli zapamiętane miejsce nie mieści się
+  na żadnym monitorze (np. po odłączeniu monitora), okno wraca na środek ekranu głównego.
+
+### Zmiany
+- **Okna dialogowe w stylu aplikacji** – pytanie o zapis przy zamykaniu, *About*, skróty, błędy, zmiana nazwy
+  i usuwanie ilustracji oraz wybór tematu dla linku mają własny pasek tytułu w kolorach górnego paska
+  (ikona, tytuł, przycisk zamknięcia, przeciąganie za pasek) zamiast systemowego.
+- **Pasek narzędzi pokazuje same ikony** – opis przycisku jest w podpowiedzi po najechaniu myszą.
+  Przycisk po prawej stronie paska włącza i wyłącza opisy przycisków; wybór jest zapamiętywany
+  (`~/.brainstorm/settings.properties`).
+
 ## [1.0.3] – 2026-12-14
 
 ### Nowe

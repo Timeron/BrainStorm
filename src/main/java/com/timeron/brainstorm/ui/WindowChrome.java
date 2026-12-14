@@ -205,6 +205,22 @@ public final class WindowChrome {
         else if (stage.getY() < vb.getMinY()) stage.setY(vb.getMinY()); // never hide the title bar
     }
 
+    public boolean isMaximized() {
+        return maximized;
+    }
+
+    /** Window bounds to remember: the restored size when maximized. */
+    public Rectangle2D normalBounds() {
+        return maximized && restoreBounds != null ? restoreBounds
+                : new Rectangle2D(stage.getX(), stage.getY(), stage.getWidth(), stage.getHeight());
+    }
+
+    /** Maximizes the window (used when the window was maximized at the last exit). */
+    public void maximize(Rectangle2D restoreTo) {
+        setMaximized(true);
+        if (restoreTo != null) restoreBounds = restoreTo;
+    }
+
     public void toggleMaximize() {
         setMaximized(!maximized);
     }
@@ -236,7 +252,7 @@ public final class WindowChrome {
 
     // ------------------------------------------------------------------ widgets
 
-    private static SVGPath glyph(String d) {
+    static SVGPath glyph(String d) {
         SVGPath p = new SVGPath();
         p.setContent(d);
         p.setFill(null);
@@ -246,7 +262,7 @@ public final class WindowChrome {
         return p;
     }
 
-    private static Button windowButton(SVGPath glyph, String tip, Runnable action) {
+    static Button windowButton(SVGPath glyph, String tip, Runnable action) {
         Button b = new Button(null, glyph);
         b.getStyleClass().add("window-button");
         b.setFocusTraversable(false);

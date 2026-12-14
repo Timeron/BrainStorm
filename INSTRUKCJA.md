@@ -52,8 +52,8 @@ mvn javafx:run
 
 | Obszar | Opis |
 |---|---|
-| **Pasek tytułu** | ikona, menu (File, Edit, Insert, View, Help), nazwa pliku z wersją programu, przyciski minimalizacji / maksymalizacji / zamknięcia. Kropka `•` przed nazwą oznacza niezapisane zmiany. Dwuklik na pasku maksymalizuje / przywraca okno, przeciąganie przesuwa okno (dociągnięcie do górnej krawędzi ekranu maksymalizuje), krawędzie okna służą do zmiany rozmiaru. |
-| **Pasek narzędzi** | Topic, Sub-Topic, Floating, Relationship, Summary, Boundary, Notes, Label, Link, Markers, Stickers, Illustration, Cofnij/Ponów, Zoom, Dopasuj (Fit map), wybór motywu (Theme). |
+| **Pasek tytułu** | ikona, menu (File, Edit, Insert, View, Help), nazwa pliku z wersją programu, przyciski minimalizacji / maksymalizacji / zamknięcia. Kropka `•` przed nazwą oznacza niezapisane zmiany. Dwuklik na pasku maksymalizuje / przywraca okno, przeciąganie przesuwa okno (dociągnięcie do górnej krawędzi ekranu maksymalizuje), krawędzie okna służą do zmiany rozmiaru. Przy starcie okno dopasowuje się do ekranu (najwyżej 90 % jego powierzchni) albo wraca na miejsce i do rozmiaru z ostatniego uruchomienia. |
+| **Pasek narzędzi** | Topic, Sub-Topic, Floating, Relationship, Summary, Boundary, Notes, Label, Link, Markers, Stickers, Illustration, Cofnij/Ponów, Zoom, Dopasuj (Fit map), wybór motywu (Theme). Domyślnie widać same ikony – nazwa przycisku pojawia się w podpowiedzi po najechaniu myszą. Przycisk z liniami na **prawym końcu paska** włącza / wyłącza opisy przycisków; ustawienie jest zapamiętywane między uruchomieniami. |
 | **Płótno mapy** | obszar roboczy z mapą. |
 | **Panel boczny** | nagłówek z nazwą zaznaczonego elementu i zakładki **Topic**, **Markers**, **Stickers**, **Illustrations**. |
 | **Pasek stanu** | podpowiedzi i komunikaty (lewa strona), aktualne powiększenie (prawa strona). |
@@ -209,7 +209,7 @@ Ilustracje są zapisywane wewnątrz pliku mapy, więc mapa otwarta na innym komp
 
 ## 9. Relationship
 
-Relacja to przerywana strzałka łącząca dowolne dwa elementy: tematy z różnych gałęzi, tematy
+Relacja to strzałka (domyślnie przerywana) łącząca dowolne dwa elementy: tematy z różnych gałęzi, tematy
 swobodne, a także ramki **Boundary**.
 
 ### Tworzenie
@@ -231,6 +231,21 @@ swobodne, a także ramki **Boundary**.
 - Wektory są zapisywane względem tematów, więc po przesunięciu tematu kształt jest zachowany.
 - Menu kontekstowe: **Reverse direction** (odwraca kierunek strzałki), **Reset curve** (przywraca
   automatyczny łuk), **Delete**.
+
+### Wygląd: kolor, przezroczystość, styl
+Po zaznaczeniu relacji panel boczny (zakładka *Topic*) pokazuje jej ustawienia:
+- **Color** – *Auto* (kolor motywu), jedna z 10 próbek albo dowolny kolor w polu *Custom*.
+- **Opacity** – suwak 10–100 %. Opis relacji pozostaje czytelny (nie spada poniżej 55 %).
+  Całe przeciągnięcie suwaka to jeden krok cofania.
+- **Line style** – ciągła, przerywana (domyślna), kropkowana, kreska-kropka.
+- **Width** – cienka, normalna, średnia, gruba.
+- **Arrows** – grot na końcu (domyślnie), na obu końcach, tylko na początku albo bez grotów.
+- **Reset style** – przywraca wygląd domyślny.
+
+To samo jest w menu prawego przycisku na relacji: *Color*, *Opacity*, *Line style* (z grubością), *Arrows*,
+*Reset style*. Zaznaczona relacja zachowuje swój kolor – wyróżnia ją poświata pod linią.
+Wygląd zapisuje się w pliku `.bstorm` i w eksporcie XMind (kolor, wzór i grubość linii, groty;
+przezroczystości XMind nie obsługuje – BrainStorm odczytuje ją z własnego pliku `.xmind`).
 
 ---
 
@@ -338,7 +353,7 @@ Prawy przycisk myszy otwiera menu zależne od miejsca kliknięcia:
 |---|---|
 | Puste tło | New floating topic, Fit map, Center central topic |
 | Temat | Topic (sibling) / Add main topic, Sub-Topic, Edit title, Notes…, Labels…, Link…, Open link, Markers…, Sticker…, Illustration…, Remove image, Relationship, Boundary, Summary, Delete |
-| Relacja | Edit label, Reverse direction, Reset curve, Delete |
+| Relacja | Edit label, Reverse direction, Reset curve, Color, Opacity, Line style, Arrows, Reset style, Delete |
 | Ramka | Edit description, Relationship from here, Markers…, Sticker…, Illustration…, Clear markers, Remove image, Delete boundary |
 | Podsumowanie | Edit summary, Delete summary |
 | Marker na temacie (lewy klik) | zamiana na inny marker z kategorii, Remove marker |

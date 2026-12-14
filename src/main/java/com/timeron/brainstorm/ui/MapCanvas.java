@@ -286,6 +286,41 @@ public class MapCanvas extends Pane {
         changed();
     }
 
+    /** The relationship currently selected on the map, or null. */
+    public Relationship getSelectedRelationship() {
+        if (map == null || selectedObject == null) return null;
+        for (Relationship r : map.relationships) if (r.id.equals(selectedObject)) return r;
+        return null;
+    }
+
+    /**
+     * Changes the look of the selected relationship. {@code newStep} starts a new undo step; a slider that is
+     * being dragged passes false after its first change so the whole drag is undone at once.
+     */
+    public void modifyRelationship(Consumer<Relationship> change, boolean newStep) {
+        Relationship r = getSelectedRelationship();
+        if (r == null) return;
+        if (newStep) checkpoint();
+        change.accept(r);
+        changed();
+    }
+
+    /** Sets the look of a relationship from its context menu (one undo step). */
+    private void styleRelationship(String id, Consumer<Relationship> change) {
+        findRelationship(id).ifPresent(r -> {
+            checkpoint();
+            change.accept(r);
+            changed();
+        });
+    }
+
+    /** Swatches offered for relationships: name and colour. */
+    public static final List<String[]> RELATIONSHIP_COLORS = List.of(
+            new String[]{"Cyan", "#5ee7ff"}, new String[]{"Blue", "#4d8dff"}, new String[]{"Violet", "#9b7bff"},
+            new String[]{"Pink", "#ff5fa8"}, new String[]{"Red", "#ff5a5a"}, new String[]{"Orange", "#ff9a3c"},
+            new String[]{"Yellow", "#ffd84d"}, new String[]{"Green", "#5be37d"}, new String[]{"White", "#f2f5ff"},
+            new String[]{"Grey", "#8a94b8"});
+
     /** The boundary currently selected on the map, or null. */
     public Boundary getSelectedBoundary() {
         if (map == null || selectedObject == null) return null;
@@ -1236,14 +1271,28 @@ public class MapCanvas extends Pane {
             Point2D s = outOfTag(r.fromId, clipToRect(a, a.contains(c1) ? (a.contains(c2) ? cb : c2) : c1), c1);
             Point2D e = outOfTag(r.toId, clipToRect(b, b.contains(c2) ? (b.contains(c1) ? ca : c1) : c2), c2);
             boolean sel = r.id.equals(selectedObject);
-            Color c = sel ? theme.selection : theme.relationship;
+            Color c = relationshipColor(r);
+            double w = r.widthOrDefault();
+            Group look = new Group(); // the drawn relationship; its opacity is the relationship's opacity
+            look.setOpacity(r.opacityOrDefault());
+            look.setMouseTransparent(true);
+
+            if (sel) { // selection halo under the line, so the line keeps its own colour
+                CubicCurve halo = new CubicCurve(s.getX(), s.getY(), c1.getX(), c1.getY(), c2.getX(), c2.getY(), e.getX(), e.getY());
+                halo.setFill(null);
+                halo.setStroke(theme.selection.deriveColor(0, 1, 1, 0.45));
+                halo.setStrokeWidth(w + 7);
+                halo.setStrokeLineCap(StrokeLineCap.ROUND);
+                halo.setMouseTransparent(true);
+                relationshipLayer.getChildren().add(halo);
+            }
 
             CubicCurve q = new CubicCurve(s.getX(), s.getY(), c1.getX(), c1.getY(), c2.getX(), c2.getY(), e.getX(), e.getY());
             q.setFill(null);
             q.setStroke(c);
-            q.setStrokeWidth(sel ? 2.4 : 1.8);
-            q.getStrokeDashArray().addAll(7.0, 5.0);
-            q.setMouseTransparent(true);
+            q.setStrokeWidth(w);
+            applyPattern(q, r.patternOrDefault(), w);
+            look.getChildren().add(q);
 
             CubicCurve hit = new CubicCurve(s.getX(), s.getY(), c1.getX(), c1.getY(), c2.getX(), c2.getY(), e.getX(), e.getY());
             hit.setFill(null);
@@ -1252,23 +1301,17 @@ public class MapCanvas extends Pane {
             hit.setUserData(new Hit(Hit.Kind.RELATIONSHIP, r.id));
             hit.setCursor(Cursor.HAND);
 
-            Point2D dir = e.subtract(c2).normalize();
-            if (Double.isNaN(dir.getX()) || e.distance(c2) < 1) dir = e.subtract(c1).normalize();
-            if (Double.isNaN(dir.getX())) dir = e.subtract(s).normalize();
-            Point2D perp = new Point2D(-dir.getY(), dir.getX());
-            Point2D base = e.subtract(dir.multiply(12));
-            Polygon arrow = new Polygon(e.getX(), e.getY(),
-                    base.getX() + perp.getX() * 5.5, base.getY() + perp.getY() * 5.5,
-                    base.getX() - perp.getX() * 5.5, base.getY() - perp.getY() * 5.5);
-            arrow.setFill(c);
-            arrow.setMouseTransparent(true);
-            relationshipLayer.getChildren().addAll(q, arrow, hit);
+            if (r.arrowAtEnd()) look.getChildren().add(arrowHead(e, c2, c1, s, c, w));
+            if (r.arrowAtStart()) look.getChildren().add(arrowHead(s, c1, c2, e, c, w));
+            relationshipLayer.getChildren().addAll(look, hit);
 
             Point2D mid = s.multiply(0.125).add(c1.multiply(0.375)).add(c2.multiply(0.375)).add(e.multiply(0.125));
             relationshipMids.put(r.id, mid);
             if (r.title != null && !r.title.isBlank()) {
                 Label label = pill(r.title, c);
                 label.setUserData(new Hit(Hit.Kind.RELATIONSHIP, r.id));
+                label.setOpacity(Math.max(0.55, r.opacityOrDefault())); // the description stays readable
+                if (sel) label.setEffect(new javafx.scene.effect.DropShadow(10, theme.selection));
                 relationshipLayer.getChildren().add(label);
                 label.applyCss();
                 double lw = Math.min(label.prefWidth(-1), label.getMaxWidth()), lh = label.prefHeight(lw);
@@ -1282,6 +1325,53 @@ public class MapCanvas extends Pane {
                         vectorHandle(c2, r.id + "|2", "End vector – drag to shape the curve"));
             }
         }
+    }
+
+    /** The relationship's line colour (its own, or the theme's). */
+    private Color relationshipColor(Relationship r) {
+        if (r.color != null) {
+            try {
+                return Color.web(r.color);
+            } catch (IllegalArgumentException ignored) {
+                // fall back to the theme
+            }
+        }
+        return theme.relationship;
+    }
+
+    /** Dash pattern scaled with the stroke width. */
+    private static void applyPattern(javafx.scene.shape.Shape q, String pattern, double w) {
+        double k = Math.max(1, w / Relationship.DEFAULT_WIDTH);
+        q.getStrokeDashArray().clear();
+        q.setStrokeLineCap(StrokeLineCap.BUTT);
+        switch (pattern) {
+            case Relationship.SOLID -> q.setStrokeLineCap(StrokeLineCap.ROUND);
+            case Relationship.DOTTED -> {
+                q.setStrokeLineCap(StrokeLineCap.ROUND);
+                q.getStrokeDashArray().addAll(0.1, 3.2 * k + w);
+            }
+            case Relationship.DASH_DOT -> {
+                q.setStrokeLineCap(StrokeLineCap.ROUND);
+                q.getStrokeDashArray().addAll(9.0 * k, 3.5 * k + w, 0.1, 3.5 * k + w);
+            }
+            default -> q.getStrokeDashArray().addAll(7.0 * k, 5.0 * k);
+        }
+    }
+
+    /** Arrow head at {@code tip}, pointing away from the nearest usable curve point. */
+    private static Polygon arrowHead(Point2D tip, Point2D near, Point2D far, Point2D other, Color c, double w) {
+        Point2D dir = tip.subtract(near).normalize();
+        if (Double.isNaN(dir.getX()) || tip.distance(near) < 1) dir = tip.subtract(far).normalize();
+        if (Double.isNaN(dir.getX())) dir = tip.subtract(other).normalize();
+        double len = 10 + 1.2 * w, half = 4.5 + 0.55 * w;
+        Point2D perp = new Point2D(-dir.getY(), dir.getX());
+        Point2D base = tip.subtract(dir.multiply(len));
+        Polygon arrow = new Polygon(tip.getX(), tip.getY(),
+                base.getX() + perp.getX() * half, base.getY() + perp.getY() * half,
+                base.getX() - perp.getX() * half, base.getY() - perp.getY() * half);
+        arrow.setFill(c);
+        arrow.setMouseTransparent(true);
+        return arrow;
     }
 
     /** Control points in world coordinates (explicit vectors, legacy bend, or the automatic curve). */
@@ -1341,7 +1431,9 @@ public class MapCanvas extends Pane {
 
     private static Label pill(String text, Color c) {
         Label l = new Label(text);
-        l.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 12px; -fx-text-fill: #0b1024; -fx-font-weight: 600;"
+        String fg = (0.299 * c.getRed() + 0.587 * c.getGreen() + 0.114 * c.getBlue()) > 0.55
+                ? "#0b1024" : "#ffffff"; // readable text on light and dark relationship colours
+        l.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 12px; -fx-text-fill: " + fg + "; -fx-font-weight: 600;"
                 + "-fx-background-color: " + SpaceTheme.css(c) + "; -fx-background-radius: 10; -fx-padding: 1 9 2 9;");
         l.setWrapText(true);
         l.setMaxWidth(240);
@@ -1972,6 +2064,84 @@ public class MapCanvas extends Pane {
         }
     }
 
+    private List<MenuItem> relationshipStyleMenus(String id) {
+        Relationship rel = findRelationship(id).orElse(null);
+        if (rel == null) return List.of();
+        javafx.scene.control.Menu color = new javafx.scene.control.Menu("Color");
+        color.getItems().add(check("Theme default", rel.color == null, () -> styleRelationship(id, r -> r.color = null)));
+        for (String[] c : RELATIONSHIP_COLORS) {
+            MenuItem mi = check(c[0], c[1].equalsIgnoreCase(rel.color), () -> styleRelationship(id, r -> r.color = c[1]));
+            Rectangle sw = new Rectangle(14, 10, Color.web(c[1]));
+            sw.setArcWidth(4);
+            sw.setArcHeight(4);
+            mi.setGraphic(sw);
+            color.getItems().add(mi);
+        }
+        color.getItems().addAll(new SeparatorMenuItem(), item("Custom… (side panel)", () -> panelRequest.accept("relationship")));
+
+        javafx.scene.control.Menu opacity = new javafx.scene.control.Menu("Opacity");
+        for (int pct : new int[]{100, 80, 60, 40, 20}) {
+            opacity.getItems().add(check(pct + " %", Math.round(rel.opacityOrDefault() * 100) == pct,
+                    () -> styleRelationship(id, r -> r.opacity = pct == 100 ? null : pct / 100.0)));
+        }
+
+        javafx.scene.control.Menu line = new javafx.scene.control.Menu("Line style");
+        for (String p : Relationship.PATTERNS) {
+            line.getItems().add(check(patternName(p), p.equals(rel.patternOrDefault()),
+                    () -> styleRelationship(id, r -> r.pattern = Relationship.DASHED.equals(p) ? null : p)));
+        }
+        line.getItems().add(new SeparatorMenuItem());
+        for (int i = 0; i < RELATIONSHIP_WIDTHS.length; i++) {
+            double w = RELATIONSHIP_WIDTHS[i];
+            line.getItems().add(check(RELATIONSHIP_WIDTH_NAMES[i], Math.abs(rel.widthOrDefault() - w) < 0.01,
+                    () -> styleRelationship(id, r -> r.width = w == Relationship.DEFAULT_WIDTH ? null : w)));
+        }
+
+        javafx.scene.control.Menu arrows = new javafx.scene.control.Menu("Arrows");
+        for (String a : Relationship.ARROWS) {
+            arrows.getItems().add(check(arrowName(a), a.equals(rel.arrowsOrDefault()),
+                    () -> styleRelationship(id, r -> r.arrows = Relationship.ARROW_END.equals(a) ? null : a)));
+        }
+        MenuItem reset = item("Reset style", () -> styleRelationship(id, MapCanvas::resetStyle));
+        return List.of(color, opacity, line, arrows, reset);
+    }
+
+    public static final double[] RELATIONSHIP_WIDTHS = {1.2, 1.8, 2.8, 4.5};
+    public static final String[] RELATIONSHIP_WIDTH_NAMES = {"Thin", "Normal", "Medium", "Thick"};
+
+    public static void resetStyle(Relationship r) {
+        r.color = null;
+        r.opacity = null;
+        r.pattern = null;
+        r.width = null;
+        r.arrows = null;
+    }
+
+    private MenuItem check(String text, boolean on, Runnable action) {
+        javafx.scene.control.CheckMenuItem m = new javafx.scene.control.CheckMenuItem(text);
+        m.setSelected(on);
+        m.setOnAction(e -> action.run());
+        return m;
+    }
+
+    public static String patternName(String p) {
+        return switch (p) {
+            case Relationship.SOLID -> "Solid";
+            case Relationship.DOTTED -> "Dotted";
+            case Relationship.DASH_DOT -> "Dash-dot";
+            default -> "Dashed";
+        };
+    }
+
+    public static String arrowName(String a) {
+        return switch (a) {
+            case Relationship.ARROW_START -> "← Start only";
+            case Relationship.ARROW_BOTH -> "↔ Both ends";
+            case Relationship.ARROW_NONE -> "— None";
+            default -> "→ End only";
+        };
+    }
+
     private java.util.Optional<Relationship> findRelationship(String id) {
         return map.relationships.stream().filter(r -> r.id.equals(id)).findFirst();
     }
@@ -2084,6 +2254,8 @@ public class MapCanvas extends Pane {
                 r.clearControls();
                 changed();
             })));
+            items.add(new SeparatorMenuItem());
+            items.addAll(relationshipStyleMenus(h.id()));
             items.add(new SeparatorMenuItem());
             items.add(item("Delete", this::deleteSelection));
         } else if (h.kind() == Hit.Kind.BOUNDARY) {

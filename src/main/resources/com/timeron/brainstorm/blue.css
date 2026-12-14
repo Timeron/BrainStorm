@@ -81,3 +81,12 @@
 .suggest-list { -fx-background-color: #0e2f45; -fx-border-color: #2f6d96; }
 .suggest-list .list-cell:hover { -fx-background-color: #1d4560; }
 .suggest-list .list-cell:selected { -fx-background-color: #2f86c9; -fx-text-fill: white; }
+
+.tool-bar .labels-toggle:hover { -fx-background-color: #18405a; }
+.tool-bar .labels-toggle:selected { -fx-background-color: #22567a; }
+.slider .track { -fx-background-color: #1d4560; }
+.slider .thumb { -fx-background-color: #2f86c9, #d8ecf8; }
+.rel-color-picker { -fx-background-color: #0e2f45; -fx-border-color: #2f6d96; }
+
+.dialog-pane.themed-dialog { -fx-border-color: #2f6d96; }
+.dialog-header-panel { -fx-background-color: #123850; -fx-border-color: transparent transparent #1d4560 transparent; }

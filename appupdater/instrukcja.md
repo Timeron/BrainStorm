@@ -21,6 +21,9 @@ Przykładową mapę pokazuje *Help → Open demo map*.
 | Zaznaczenie wielu | **Ctrl+klik** |
 
 ## Elementy tematu (pasek narzędzi / menu Insert / panel boczny)
+
+Pasek narzędzi pokazuje same ikony (nazwa w podpowiedzi po najechaniu myszą). Przycisk na prawym
+końcu paska włącza opisy przycisków.
 - **Notes** (Ctrl+Shift+N) – notatka w osobnym oknie: tekst i **grafiki** (*Add picture…*, Ctrl+V,
   przeciągnięcie plików). Kliknięcie ikony notatki na temacie otwiera okno; zamknięcie okna zapisuje.
 - **Label** (Ctrl+L) – etykiety wyświetlane na dolnej krawędzi tematu; wpisz je po przecinku.
@@ -36,6 +39,8 @@ Przykładową mapę pokazuje *Help → Open demo map*.
 - **Relationship** (Ctrl+Shift+R) – strzałka między dwoma tematami. Dwuklik na strzałce = opis.
   Po zaznaczeniu strzałki przeciągaj dwa uchwyty (wektory przy początku i końcu), aby zmienić krzywą.
   Prawy przycisk: *Reverse direction*, *Reset curve*.
+  **Wygląd:** zaznacz strzałkę – w panelu bocznym ustawisz kolor, przezroczystość, styl linii
+  (ciągła / przerywana / kropkowana / kreska-kropka), grubość i groty. To samo w menu prawego przycisku.
   Relacja może zaczynać się i kończyć także na ramce **Boundary**: zaznacz ramkę i użyj *Relationship*
   (albo *Relationship from here* z menu prawego przycisku), potem kliknij temat lub inną ramkę.
 - **Summary** (Ctrl+]) – podsumowanie zaznaczonych tematów-rodzeństwa.

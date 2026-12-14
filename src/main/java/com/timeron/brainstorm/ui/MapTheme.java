@@ -51,6 +51,11 @@ public final class MapTheme {
     Color selection;
     Color drop;
 
+    /** The default colour of relationships in this theme. */
+    public Color relationshipColor() {
+        return relationship;
+    }
+
     private MapTheme(String id, String name) {
         this.id = id;
         this.name = name;

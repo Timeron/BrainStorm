@@ -69,6 +69,60 @@ public final class SpaceTheme {
 
     public static <T extends Dialog<?>> T style(T dialog) {
         dialog.getDialogPane().getStylesheets().addAll(stylesheets());
+        dialog.getDialogPane().getStyleClass().add("themed-dialog");
+        dialog.initStyle(javafx.stage.StageStyle.UNDECORATED);
+        dialog.setOnShowing(e -> dialog.getDialogPane().setHeader(dialogHeader(dialog)));
         return dialog;
+    }
+
+    /**
+     * Header of a themed dialog: a title bar in the style of the main window (icon, title, close button,
+     * drag to move), followed by the dialog's header text with its graphic, if it has one.
+     */
+    private static javafx.scene.Node dialogHeader(Dialog<?> dialog) {
+        javafx.scene.image.Image appIcon = com.timeron.brainstorm.AppInfo.icon();
+        javafx.scene.image.ImageView icon = new javafx.scene.image.ImageView(appIcon != null ? appIcon : Stickers.image("rocket"));
+        icon.setFitWidth(16);
+        icon.setFitHeight(16);
+        icon.setSmooth(true);
+        javafx.scene.control.Label title = new javafx.scene.control.Label();
+        title.textProperty().bind(dialog.titleProperty());
+        title.getStyleClass().add("title-text");
+        title.setMinWidth(0);
+        javafx.scene.layout.Region spacer = new javafx.scene.layout.Region();
+        javafx.scene.layout.HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
+        javafx.scene.control.Button close = WindowChrome.windowButton(WindowChrome.glyph("M2 2l8 8 M10 2l-8 8"), "Close", () -> {
+            javafx.stage.Window w = dialog.getDialogPane().getScene().getWindow();
+            w.fireEvent(new javafx.stage.WindowEvent(w, javafx.stage.WindowEvent.WINDOW_CLOSE_REQUEST)); // like the system ✕
+        });
+        close.getStyleClass().add("close");
+        javafx.scene.layout.HBox bar = new javafx.scene.layout.HBox(8, icon, title, spacer, close);
+        bar.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        bar.getStyleClass().addAll("title-bar", "dialog-title-bar");
+        double[] grab = new double[2];
+        bar.setOnMousePressed(e -> {
+            grab[0] = e.getScreenX() - dialog.getX();
+            grab[1] = e.getScreenY() - dialog.getY();
+        });
+        bar.setOnMouseDragged(e -> {
+            dialog.setX(e.getScreenX() - grab[0]);
+            dialog.setY(e.getScreenY() - grab[1]);
+        });
+
+        javafx.scene.layout.VBox header = new javafx.scene.layout.VBox(bar);
+        String text = dialog.getHeaderText();
+        if (text != null && !text.isBlank()) {
+            javafx.scene.control.Label headerText = new javafx.scene.control.Label(text);
+            headerText.setWrapText(true);
+            headerText.getStyleClass().add("dialog-header-text");
+            javafx.scene.layout.Region gap = new javafx.scene.layout.Region();
+            javafx.scene.layout.HBox.setHgrow(gap, javafx.scene.layout.Priority.ALWAYS);
+            javafx.scene.layout.HBox panel = new javafx.scene.layout.HBox(12, headerText, gap);
+            if (dialog.getGraphic() != null) panel.getChildren().add(dialog.getGraphic());
+            panel.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            panel.getStyleClass().add("dialog-header-panel");
+            header.getChildren().add(panel);
+        }
+        return header;
     }
 }
