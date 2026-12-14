@@ -6,6 +6,8 @@ i dołącza ten plik do archiwum zip.
 
 ## [Unreleased]
 
+## [1.0.3] – 2026-12-14
+
 ### Nowe
 - **Okno notatek.** Kliknięcie ikony notatki na temacie (albo *Notes*, Ctrl+Shift+N) otwiera notatkę
   w osobnym oknie. Do notatki można dodać **grafiki**: *Add picture…*, wklejenie ze schowka (Ctrl+V)
