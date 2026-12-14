@@ -50,6 +50,9 @@ import java.util.zip.ZipOutputStream;
  * Only the first sheet of a multi-sheet workbook is imported.
  */
 public final class XMindFormat {
+    /** Longest side of pictures kept in notes (same as the notes window). */
+    public static final int NOTE_IMAGE_MAX = 1200;
+
     public static final String EXTENSION = "xmind";
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
     private static final long MAX_ENTRY = 64L * 1024 * 1024;
@@ -220,14 +223,22 @@ public final class XMindFormat {
             o.addProperty("title", t.title == null ? "" : t.title);
             if (root) o.addProperty("structureClass", "org.xmind.ui.map.unbalanced");
 
-            if (t.hasNotes()) {
+            if (t.hasNoteContent()) {
+                String text = t.notes == null ? "" : t.notes;
                 JsonObject notes = new JsonObject();
                 JsonObject plain = new JsonObject();
-                plain.addProperty("content", t.notes);
+                plain.addProperty("content", text);
                 notes.add("plain", plain);
                 JsonObject html = new JsonObject();
                 StringBuilder sb = new StringBuilder();
-                for (String line : t.notes.split("\\R", -1)) sb.append("<div>").append(escapeHtml(line)).append("</div>");
+                if (!text.isEmpty()) for (String line : text.split("\\R", -1)) sb.append("<div>").append(escapeHtml(line)).append("</div>");
+                for (String imgId : t.noteImages) { // note pictures as resources referenced from the HTML notes
+                    Illustration ill = map.illustrations.get(imgId);
+                    if (ill == null || ill.png == null) continue;
+                    String path = "resources/note-" + imgId + ".png";
+                    resources.putIfAbsent(path, Base64.getDecoder().decode(ill.png));
+                    sb.append("<div><img src=\"xap:").append(path).append("\"/></div>");
+                }
                 html.addProperty("content", sb.toString());
                 notes.add("realHTML", html);
                 o.add("notes", notes);
@@ -510,6 +521,9 @@ public final class XMindFormat {
                     plain = htmlToText(str(notes.getAsJsonObject("realHTML"), "content"));
                 }
                 if (plain != null && !plain.isBlank()) t.notes = plain.strip();
+                if (notes.has("realHTML") && notes.get("realHTML").isJsonObject()) {
+                    addNoteImages(t, str(notes.getAsJsonObject("realHTML"), "content"));
+                }
             }
             for (JsonElement l : arr(o, "labels")) if (l.isJsonPrimitive()) t.labels.add(l.getAsString());
             setLink(t, str(o, "href"));
@@ -733,6 +747,26 @@ public final class XMindFormat {
                 }
             }
             t.illustration = id;
+        }
+
+        /** Pictures referenced from HTML notes ({@code <img src="xap:resources/...">}) become note pictures. */
+        void addNoteImages(Topic t, String html) {
+            if (html == null) return;
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)<img[^>]*?src\\s*=\\s*\"xap:([^\"]+)\"").matcher(html);
+            while (m.find()) {
+                byte[] data = zip.get(m.group(1));
+                if (data == null) continue;
+                try {
+                    byte[] png = ImageUtil.scaledPng(data, NOTE_IMAGE_MAX);
+                    String id = ImageUtil.hash(png);
+                    String path = m.group(1);
+                    String name = path.substring(path.lastIndexOf('/') + 1).replaceFirst("\\.[^.]+$", "");
+                    map.illustrations.putIfAbsent(id, new Illustration(name, Base64.getEncoder().encodeToString(png)));
+                    if (!t.noteImages.contains(id)) t.noteImages.add(id);
+                } catch (IOException ex) {
+                    // unsupported picture format: skip it
+                }
+            }
         }
 
         static String htmlToText(String html) {

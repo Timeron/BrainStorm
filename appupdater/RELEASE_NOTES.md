@@ -7,7 +7,18 @@ i dołącza ten plik do archiwum zip.
 ## [Unreleased]
 
 ### Nowe
+- **Okno notatek.** Kliknięcie ikony notatki na temacie (albo *Notes*, Ctrl+Shift+N) otwiera notatkę
+  w osobnym oknie. Do notatki można dodać **grafiki**: *Add picture…*, wklejenie ze schowka (Ctrl+V)
+  lub przeciągnięcie plików. Kliknięcie miniatury pokazuje obraz w pełnym rozmiarze.
+  Grafiki są zapisywane w mapie (`.bstorm`) i przenoszone do/z XMind.
+- **Etykiety (Label) na spodzie tematu** – wyświetlane na dolnej krawędzi elementu, w kolorze gałęzi.
+  Edycja bezpośrednio na mapie: *Label* / Ctrl+L albo dwuklik na etykietach (wartości po przecinku).
+- **Podpowiedzi etykiet.** Podczas wpisywania etykiety pojawia się lista etykiet już użytych w mapie
+  (najczęściej używane najpierw): ↓/↑ wybór, Enter lub Tab wstawia, Esc zamyka listę.
 - Szczegółowa instrukcja użytkownika `INSTRUKCJA.md` w katalogu głównym projektu, dołączana do paczki jako `INSTRUKCJA_SZCZEGOLOWA.md`.
+
+### Poprawki
+- Etykiety zawsze trafiają do tematu, który jest zaznaczony na mapie (także przy dodawaniu z panelu bocznego).
 
 ### Zmiany
 - Paczka spełnia wymagania **AppUpdatera**: `appupdater.properties`, ikona `appupdater/icon.png`

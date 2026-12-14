@@ -61,7 +61,7 @@ public final class WindowChrome {
         iconBox.setAlignment(Pos.CENTER);
         iconBox.getStyleClass().add("title-icon");
 
-        menu.getStyleClass().add("title-menu");
+        if (menu != null) menu.getStyleClass().add("title-menu");
 
         Label title = new Label();
         title.textProperty().bind(stage.titleProperty());
@@ -79,7 +79,9 @@ public final class WindowChrome {
         Button close = windowButton(glyph("M2 2l8 8 M10 2l-8 8"), "Close", onClose);
         close.getStyleClass().add("close");
 
-        bar.getChildren().addAll(iconBox, menu, left, title, right, minimize, maximize, close);
+        bar.getChildren().addAll(iconBox);
+        if (menu != null) bar.getChildren().add(menu);
+        bar.getChildren().addAll(left, title, right, minimize, maximize, close);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.getStyleClass().add("title-bar");
 
@@ -125,7 +127,7 @@ public final class WindowChrome {
         scene.addEventFilter(MouseEvent.MOUSE_DRAGGED, e -> {
             if (!resizing) return;
             double dx = e.getScreenX() - startScreenX, dy = e.getScreenY() - startScreenY;
-            double minW = Math.max(stage.getMinWidth(), 640), minH = Math.max(stage.getMinHeight(), 420);
+            double minW = Math.max(stage.getMinWidth(), 320), minH = Math.max(stage.getMinHeight(), 240);
             Cursor c = resizeCursor;
             if (c == Cursor.E_RESIZE || c == Cursor.NE_RESIZE || c == Cursor.SE_RESIZE) {
                 stage.setWidth(Math.max(minW, startW + dx));

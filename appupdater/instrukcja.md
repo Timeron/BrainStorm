@@ -21,8 +21,11 @@ Przykładową mapę pokazuje *Help → Open demo map*.
 | Zaznaczenie wielu | **Ctrl+klik** |
 
 ## Elementy tematu (pasek narzędzi / menu Insert / panel boczny)
-- **Notes** (Ctrl+Shift+N) – notatka; ikona przy temacie.
-- **Label** (Ctrl+L) – etykiety pod tytułem.
+- **Notes** (Ctrl+Shift+N) – notatka w osobnym oknie: tekst i **grafiki** (*Add picture…*, Ctrl+V,
+  przeciągnięcie plików). Kliknięcie ikony notatki na temacie otwiera okno; zamknięcie okna zapisuje.
+- **Label** (Ctrl+L) – etykiety wyświetlane na dolnej krawędzi tematu; wpisz je po przecinku.
+  Dwuklik na etykietach pozwala je zmienić. Podczas pisania program podpowiada etykiety już użyte
+  w mapie: ↓/↑ wybór, Enter lub Tab wstawia, Esc zamyka listę.
 - **Link** (Ctrl+K) – adres www, plik lub inny temat mapy; kliknięcie ikony otwiera link.
 - **Markers** (Ctrl+Shift+M) – priorytet, postęp, flagi, gwiazdki itp.
 - **Stickers** (Ctrl+Shift+T) – kosmiczne naklejki.

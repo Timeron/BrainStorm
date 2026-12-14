@@ -131,7 +131,10 @@ public class MindMap {
     /** Removes embedded illustrations that no topic uses any more. */
     public void pruneIllustrations() {
         Set<String> used = new HashSet<>();
-        for (Topic t : index().values()) if (t.illustration != null) used.add(t.illustration);
+        for (Topic t : index().values()) {
+            if (t.illustration != null) used.add(t.illustration);
+            if (t.noteImages != null) used.addAll(t.noteImages);
+        }
         for (Boundary b : boundaries) if (b.illustration != null) used.add(b.illustration);
         illustrations.keySet().retainAll(used);
     }
@@ -168,6 +171,7 @@ public class MindMap {
         if (t.title == null) t.title = "";
         if (t.children == null) t.children = new ArrayList<>();
         if (t.labels == null) t.labels = new ArrayList<>();
+        if (t.noteImages == null) t.noteImages = new ArrayList<>();
         if (t.markers == null) t.markers = new ArrayList<>();
         for (Topic c : t.children) repairTree(c, t);
     }

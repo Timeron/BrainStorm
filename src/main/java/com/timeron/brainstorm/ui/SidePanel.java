@@ -59,6 +59,7 @@ public class SidePanel extends VBox {
     private final TextArea notesArea = new TextArea();
     private final FlowPane labelChips = new FlowPane(6, 6);
     private final TextField labelField = new TextField();
+    private final Label notesInfo = new Label();
     private final TextField linkField = new TextField();
     private final Label linkInfo = new Label();
     private final StackPane imagePreview = new StackPane();
@@ -174,6 +175,18 @@ public class SidePanel extends VBox {
 
     // =====================================================================================  topic tab
 
+    private Node notesRow() {
+        Button open = small("Open in window…", "Open the notes in their own window – there you can also add pictures",
+                () -> {
+                    commitNotes();
+                    if (currentId != null) canvas.openNotes(currentId);
+                });
+        notesInfo.getStyleClass().add("hint");
+        HBox row = new HBox(8, open, notesInfo);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
     private Node buildTopicTab() {
         titleField.setPromptText("Title");
         titleField.setOnAction(e -> commitTitle());
@@ -188,6 +201,7 @@ public class SidePanel extends VBox {
 
         labelField.setPromptText("Add label and press Enter (comma separates)");
         labelField.setOnAction(e -> addLabels());
+        LabelSuggest.attach(labelField, canvas::allLabels);
 
         linkField.setPromptText("https://…  or a file path");
         linkField.setOnAction(e -> commitLink());
@@ -219,7 +233,7 @@ public class SidePanel extends VBox {
 
         topicForm.getChildren().addAll(
                 section("Title"), titleField,
-                section("Notes"), notesArea,
+                section("Notes"), notesArea, notesRow(),
                 section("Labels"), labelChips, labelField,
                 section("Link"), linkField, linkButtons, linkInfo,
                 section("Image"), imageRow);
@@ -248,6 +262,9 @@ public class SidePanel extends VBox {
     }
 
     private void addLabels() {
+        // always target the topic selected on the map (the panel may lag behind a selection change)
+        Topic primary = canvas.getPrimaryTopic();
+        if (primary != null && !primary.id.equals(currentId)) update();
         if (currentId == null) return;
         String text = labelField.getText();
         if (text == null || text.isBlank()) return;
@@ -512,6 +529,8 @@ public class SidePanel extends VBox {
 
         titleField.setText(t.title);
         notesArea.setText(t.notes == null ? "" : t.notes);
+        int pics = t.noteImages.size();
+        notesInfo.setText(pics == 0 ? "" : pics + (pics == 1 ? " picture in the notes" : " pictures in the notes"));
 
         labelChips.getChildren().clear();
         for (String l : t.labels) {

@@ -87,6 +87,10 @@ public class MapCanvas extends Pane {
     private final Group world = new Group();
     private final Group content = new Group();
     private final Group boundaryLayer = new Group(), branchLayer = new Group(), summaryLayer = new Group();
+    /** Label chips of each topic, drawn centred on the topic's bottom edge. */
+    private final Map<String, Region> labelTags = new HashMap<>();
+    /** Open notes windows by topic id. */
+    private final Map<String, NotesWindow> notesWindows = new HashMap<>();
     private final Group topicLayer = new Group(), relationshipLayer = new Group(), overlayLayer = new Group();
     private final Translate pan = new Translate();
     private final Scale scale = new Scale(1, 1, 0, 0);
@@ -787,11 +791,22 @@ public class MapCanvas extends Pane {
         for (Topic f : map.floating) buildTree(f, TopicView.Kind.FLOATING);
         for (Summary s : map.summaries) buildView(s.topic, TopicView.Kind.SUMMARY);
         topicLayer.getChildren().addAll(views.values());
+        labelTags.clear();
         for (TopicView v : views.values()) {
             v.applyCss();
             double w = Math.ceil(v.prefWidth(-1));
             double h = Math.ceil(v.prefHeight(w));
             sizes.put(v.topic().id, new double[]{w, h});
+            if (!v.topic().labels.isEmpty()) {
+                Region tag = labelTag(v.topic(), colors.getOrDefault(v.topic().id, theme.rootLine));
+                labelTags.put(v.topic().id, tag);
+            }
+        }
+        topicLayer.getChildren().addAll(labelTags.values()); // above the topic boxes
+        for (Region tag : labelTags.values()) {
+            tag.applyCss();
+            double tw = Math.ceil(tag.prefWidth(-1));
+            tag.resize(tw, Math.ceil(tag.prefHeight(tw)));
         }
 
         layoutAll();
@@ -802,6 +817,8 @@ public class MapCanvas extends Pane {
                 continue;
             }
             v.resizeRelocate(b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight());
+            Region tag = labelTags.get(v.topic().id);
+            if (tag != null) tag.relocate(b.getCenterX() - tag.getWidth() / 2, b.getMaxY() - tag.getHeight() / 2);
         }
         drawBranches();
         selection.removeIf(id -> !views.containsKey(id));
@@ -904,7 +921,7 @@ public class MapCanvas extends Pane {
     private double subHeight(Topic t) {
         Double memo = subHeights.get(t.id);
         if (memo != null) return memo;
-        double h = sizes.get(t.id)[1];
+        double h = sizes.get(t.id)[1] + 2 * labelOverhang(t.id);
         if (!t.children.isEmpty()) {
             double sum = V_GAP * (t.children.size() - 1);
             for (Topic c : t.children) sum += slot(c);
@@ -919,8 +936,40 @@ public class MapCanvas extends Pane {
         return subHeight(t) + marginTop.getOrDefault(t.id, 0.0) + marginBottom.getOrDefault(t.id, 0.0);
     }
 
+    /** How far a topic's label tag sticks out below the topic box (0 without labels). */
+    private double labelOverhang(String topicId) {
+        Region tag = labelTags.get(topicId);
+        return tag == null ? 0 : tag.getHeight() / 2 + 2;
+    }
+
+    /** Label chips of a topic in one pill row (wrapping after ~3 chips), styled with the branch colour. */
+    private Region labelTag(Topic t, Color c) {
+        javafx.scene.layout.FlowPane box = new javafx.scene.layout.FlowPane(4, 3);
+        box.setAlignment(Pos.CENTER);
+        box.setPrefWrapLength(260);
+        for (String l : t.labels) {
+            Label chip = new Label(l);
+            chip.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 11px; -fx-font-weight: 600;"
+                    + "-fx-text-fill: " + SpaceTheme.css(theme.textOn(c)) + ";"
+                    + "-fx-background-color: " + SpaceTheme.css(c) + ";"
+                    + "-fx-border-color: " + SpaceTheme.css(theme.background) + "; -fx-border-width: 1.5;"
+                    + "-fx-background-radius: 9; -fx-border-radius: 9; -fx-padding: 0 8 1 8;");
+            box.getChildren().add(chip);
+        }
+        box.setUserData(new Hit(Hit.Kind.LABELS, t.id));
+        box.setCursor(Cursor.HAND);
+        javafx.scene.control.Tooltip.install(box, new javafx.scene.control.Tooltip("Labels – double-click to edit"));
+        return box;
+    }
+
     private Bounds computeSubtree(Topic t) {
         Bounds b = rects.get(t.id);
+        Bounds rb = b;
+        double over = labelOverhang(t.id);
+        if (rb != null && over > 0) {
+            Region tag = labelTags.get(t.id);
+            b = union(b, new BoundingBox(rb.getCenterX() - tag.getWidth() / 2, rb.getMinY(), tag.getWidth(), rb.getHeight() + over));
+        }
         for (Topic c : t.children) b = union(b, computeSubtree(c));
         for (Summary s : summariesByParent.getOrDefault(t.id, List.of())) b = union(b, placeSummary(s, t));
         subtrees.put(t.id, b);
@@ -1434,7 +1483,7 @@ public class MapCanvas extends Pane {
             return;
         }
         switch (h.kind()) {
-            case TOPIC, LINK, NOTES, MARKER -> {
+            case TOPIC, LINK, NOTES, MARKER, LABELS -> {
                 String id = topicIdOf(h);
                 if (e.isShortcutDown() || e.isShiftDown()) {
                     if (!selection.remove(id)) selection.add(id);
@@ -1493,7 +1542,7 @@ public class MapCanvas extends Pane {
 
     private static boolean isTopicHit(Hit h) {
         return switch (h.kind()) {
-            case TOPIC, LINK, NOTES, MARKER -> true;
+            case TOPIC, LINK, NOTES, MARKER, LABELS -> true;
             default -> false;
         };
     }
@@ -1543,6 +1592,11 @@ public class MapCanvas extends Pane {
                 v.toFront();
             }
             v.setTranslateX(dx / scale.getX());
+            Region dragTag = labelTags.get(dragId);
+            if (dragTag != null) {
+                dragTag.setTranslateX(dx / scale.getX());
+                dragTag.setTranslateY(dy / scale.getY());
+            }
             v.setTranslateY(dy / scale.getY());
             TopicView target = dropTargetAt(toWorld(e.getX(), e.getY()), dragId);
             if (target != dropTarget) {
@@ -1631,7 +1685,7 @@ public class MapCanvas extends Pane {
         if (h != null && h.kind() == Hit.Kind.EDITOR) return;
         if (e.getClickCount() == 1 && h != null) {
             if (h.kind() == Hit.Kind.LINK) openLink(map.find(h.id()));
-            else if (h.kind() == Hit.Kind.NOTES) panelRequest.accept("notes");
+            else if (h.kind() == Hit.Kind.NOTES) openNotes(h.id());
             return;
         }
         if (e.getClickCount() != 2) return;
@@ -1645,6 +1699,7 @@ public class MapCanvas extends Pane {
                 Topic t = map.find(h.id());
                 if (t != null) editTopic(t, null, true, true);
             }
+            case LABELS -> editLabels(h.id());
             default -> { }
         }
     }
@@ -1788,6 +1843,96 @@ public class MapCanvas extends Pane {
                 });
     }
 
+    /** Edits a topic's labels in place (comma separated); always applies to that very topic. */
+    public void editLabels(String topicId) {
+        Topic t = map.find(topicId);
+        Bounds b = rects.get(topicId);
+        if (t == null || b == null) return;
+        ensureVisible(topicId);
+        double w = Math.max(b.getWidth(), 220);
+        String initial = t.labels.isEmpty() ? "" : String.join(", ", t.labels) + ", "; // caret ready for a new label
+        startEditor(b.getCenterX() - w / 2, b.getMaxY() + 2, w, initial,
+                "-fx-font-size: 12px;", false, value -> {
+                    Topic tt = map.find(topicId);
+                    if (tt == null) return;
+                    List<String> labels = new ArrayList<>();
+                    for (String s : value.split(",")) {
+                        String v = s.strip();
+                        if (!v.isEmpty() && !labels.contains(v)) labels.add(v);
+                    }
+                    if (labels.equals(tt.labels)) return;
+                    checkpoint();
+                    tt.labels = labels;
+                    changed();
+                });
+        if (editor instanceof TextField tf) {
+            tf.setPromptText("labels, comma separated");
+            LabelSuggest.attach(tf, this::allLabels).showNow();
+        }
+        status("Labels of “" + (t.title.isBlank() ? "(untitled)" : t.title) + "” – comma separated, Enter to confirm, Esc to cancel.");
+    }
+
+    /** Labels used anywhere in the map, most used first (for suggestions while typing). */
+    public List<String> allLabels() {
+        Map<String, Integer> count = new java.util.LinkedHashMap<>();
+        if (map != null) {
+            for (Topic t : allTopicsInOrder()) for (String l : t.labels) count.merge(l, 1, Integer::sum);
+        }
+        List<String> out = new ArrayList<>(count.keySet());
+        out.sort((a, b) -> {
+            int c = Integer.compare(count.get(b), count.get(a));
+            return c != 0 ? c : a.compareToIgnoreCase(b);
+        });
+        return out;
+    }
+
+    /** "Label" command: edits the labels of the selected topic. */
+    public void editSelectedLabels() {
+        Topic t = getPrimaryTopic();
+        if (t == null) {
+            status("Select a topic to add labels.");
+            return;
+        }
+        editLabels(t.id);
+    }
+
+    /** Opens the notes of a topic in their own window (text + pictures). */
+    public void openNotes(String topicId) {
+        Topic t = map.find(topicId);
+        if (t == null || getScene() == null) return;
+        NotesWindow open = notesWindows.get(topicId);
+        if (open != null && open.isShowing()) {
+            open.toFront();
+            return;
+        }
+        NotesWindow w = new NotesWindow(getScene().getWindow(), t, id -> map.illustrations.get(id), r -> {
+            Topic tt = map.find(topicId);
+            if (tt == null) {
+                status("The topic of these notes no longer exists – notes not saved.");
+                return;
+            }
+            checkpoint();
+            map.illustrations.putAll(r.added());
+            tt.notes = r.text();
+            tt.noteImages = new ArrayList<>(r.imageIds());
+            changed();
+            status("Notes saved.");
+        });
+        notesWindows.put(topicId, w);
+        w.setOnHidden(() -> notesWindows.remove(topicId, w));
+        w.show();
+    }
+
+    /** "Notes" command: opens the notes window of the selected topic. */
+    public void openSelectedNotes() {
+        Topic t = getPrimaryTopic();
+        if (t == null) {
+            status("Select a topic to write notes.");
+            return;
+        }
+        openNotes(t.id);
+    }
+
     private void editObjectTitle(String objectId) {
         for (Relationship r : map.relationships) {
             if (r.id.equals(objectId)) {
@@ -1899,8 +2044,8 @@ public class MapCanvas extends Pane {
                 items.add(new SeparatorMenuItem());
             }
             items.add(item("Edit title", this::editSelected));
-            items.add(item("Notes…", () -> panelRequest.accept("notes")));
-            items.add(item("Label…", () -> panelRequest.accept("label")));
+            items.add(item("Notes…", () -> openNotes(t.id)));
+            items.add(item("Labels…", () -> editLabels(t.id)));
             items.add(item("Link…", () -> panelRequest.accept("link")));
             if (t != null && t.hasLink()) items.add(item("Open link", () -> openLink(t)));
             items.add(item("Markers…", () -> panelRequest.accept("markers")));

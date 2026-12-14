@@ -114,14 +114,32 @@ Usuwane są też relacje, podsumowania i ramki, które ich dotyczyły.
 Wszystkie edytujesz w panelu bocznym, zakładka **Topic**.
 
 ### Notes – notatki
-- **Ctrl+Shift+N**, przycisk *Notes* lub menu kontekstowe *Notes…*.
-- Wpisz tekst w polu *Notes*; zapis następuje automatycznie po opuszczeniu pola.
-- Temat z notatką ma ikonę notatki – kliknięcie jej otwiera notatkę w panelu.
+- **Ctrl+Shift+N**, przycisk *Notes*, menu kontekstowe *Notes…* albo **kliknięcie ikony notatki** na temacie
+  otwiera notatkę w **osobnym oknie**.
+- W oknie wpisujesz tekst i dodajesz **grafiki**:
+  - *Add picture…* – wybór plików (PNG, JPG, GIF, BMP, TIFF),
+  - *Paste picture* lub **Ctrl+V** – obraz skopiowany do schowka (np. zrzut ekranu),
+  - przeciągnięcie plików obrazów z Eksploratora na okno.
+  Grafiki są zmniejszane do 1200 px na dłuższym boku. Kliknięcie miniatury pokazuje obraz w pełnym rozmiarze,
+  `✕` usuwa go z notatki.
+- **Save** (Ctrl+S / Ctrl+Enter) lub zamknięcie okna zapisuje notatkę, **Cancel** porzuca zmiany
+  (Esc zamyka okno, jeśli nic nie zmieniono).
+- Tekst notatki można też edytować w panelu bocznym; przycisk *Open in window…* otwiera okno notatki.
+- Temat z notatką ma ikonę notatki; podpowiedź pokazuje początek tekstu i liczbę grafik.
 
 ### Label – etykiety
-- **Ctrl+L**, przycisk *Label*.
-- Wpisz etykietę i naciśnij **Enter**; kilka etykiet naraz rozdziel przecinkami.
-- Etykiety wyświetlane są pod tytułem tematu. Usuwa się je krzyżykiem `✕` w panelu.
+- **Ctrl+L**, przycisk *Label* lub menu kontekstowe *Labels…* otwiera pole edycji pod zaznaczonym tematem.
+- Wpisz etykiety rozdzielone przecinkami i naciśnij **Enter** (Esc anuluje). Usunięcie tekstu usuwa etykiety.
+- Etykiety wyświetlane są **na dolnej krawędzi tematu**, w kolorze jego gałęzi.
+  **Dwuklik** na etykietach otwiera ich edycję.
+- W panelu bocznym (sekcja *Labels*) można też dodawać etykiety i usuwać je krzyżykiem `✕`.
+- **Podpowiedzi:** podczas pisania (na mapie i w panelu) pod polem pojawia się lista etykiet już użytych
+  w mapie – najczęściej używane na górze, najpierw pasujące początkiem, potem zawierające wpisany tekst.
+  Etykiety już wpisane w polu nie są podpowiadane.
+  - **↓ / ↑** – wybór podpowiedzi, **Enter** lub **Tab** – wstawienie (Tab bierze pierwszą),
+  - **Esc** – zamknięcie listy, kliknięcie – wstawienie,
+  - **Ctrl+Spacja** lub **↓** przy zamkniętej liście – pokazanie podpowiedzi.
+  Enter bez wybranej podpowiedzi zatwierdza etykiety.
 
 ### Link – odnośnik
 - **Ctrl+K**, przycisk *Link*.
@@ -290,14 +308,14 @@ Wybór: lista **Theme** na pasku narzędzi lub **View → Theme**. Motyw jest za
 Przy zamykaniu programu, otwieraniu innej mapy lub tworzeniu nowej program pyta o zapisanie niezapisanych zmian.
 
 ### Format `.bstorm`
-Własny format programu (JSON). Zachowuje wszystko: tematy, notatki, etykiety, linki, markery,
+Własny format programu (JSON). Zachowuje wszystko: tematy, notatki (z grafikami), etykiety, linki, markery,
 naklejki, ilustracje (osadzone w pliku), relacje z opisami i kształtem krzywej, ramki z opisami
 i dekoracjami, podsumowania, pozycje tematów swobodnych i motyw.
 
 ### XMind
 - **Import** obsługuje nowy format XMind (`content.json`, XMind Zen / 2020+) oraz XMind 8 (`content.xml`).
   Wczytywany jest pierwszy arkusz. Markery XMind są zamieniane na najbliższe odpowiedniki.
-- **Eksport** tworzy plik `.xmind` otwierany w XMind wraz z motywem kolorów, obrazkami, relacjami
+- **Eksport** tworzy plik `.xmind` otwierany w XMind wraz z motywem kolorów, obrazkami, grafikami w notatkach, relacjami
   (z opisem i kształtem krzywej), ramkami i podsumowaniami.
 - Ograniczenia: markery, naklejki i ilustracje na **ramkach** nie są przenoszone do XMind
   (zostaje opis ramki) – pozostają tylko w `.bstorm`.
@@ -319,7 +337,7 @@ Prawy przycisk myszy otwiera menu zależne od miejsca kliknięcia:
 | Miejsce | Pozycje |
 |---|---|
 | Puste tło | New floating topic, Fit map, Center central topic |
-| Temat | Topic (sibling) / Add main topic, Sub-Topic, Edit title, Notes…, Label…, Link…, Open link, Markers…, Sticker…, Illustration…, Remove image, Relationship, Boundary, Summary, Delete |
+| Temat | Topic (sibling) / Add main topic, Sub-Topic, Edit title, Notes…, Labels…, Link…, Open link, Markers…, Sticker…, Illustration…, Remove image, Relationship, Boundary, Summary, Delete |
 | Relacja | Edit label, Reverse direction, Reset curve, Delete |
 | Ramka | Edit description, Relationship from here, Markers…, Sticker…, Illustration…, Clear markers, Remove image, Delete boundary |
 | Podsumowanie | Edit summary, Delete summary |
@@ -341,8 +359,8 @@ Prawy przycisk myszy otwiera menu zależne od miejsca kliknięcia:
 | Ctrl+Shift+R | Relationship |
 | Ctrl+] | Summary |
 | Ctrl+B | Boundary |
-| Ctrl+Shift+N | Notes |
-| Ctrl+L | Label |
+| Ctrl+Shift+N | okno notatek (tekst i grafiki) |
+| Ctrl+L | edycja etykiet zaznaczonego tematu |
 | Ctrl+K | Link |
 | Ctrl+Shift+M | Markers |
 | Ctrl+Shift+T | Stickers |

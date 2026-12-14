@@ -12,6 +12,8 @@ public class Topic {
 
     /** Free-form notes (plain text). */
     public String notes;
+    /** Pictures attached to the notes (ids in {@link MindMap#illustrations}). */
+    public List<String> noteImages = new ArrayList<>();
     /** Short tags shown under the title. */
     public List<String> labels = new ArrayList<>();
     /** Web/file URL, or "topic:&lt;id&gt;" for a link to another topic. */
@@ -60,6 +62,11 @@ public class Topic {
 
     public boolean hasNotes() {
         return notes != null && !notes.isBlank();
+    }
+
+    /** Notes text or note pictures. */
+    public boolean hasNoteContent() {
+        return hasNotes() || (noteImages != null && !noteImages.isEmpty());
     }
 
     public boolean hasLink() {

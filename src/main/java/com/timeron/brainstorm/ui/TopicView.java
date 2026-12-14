@@ -129,9 +129,11 @@ class TopicView extends VBox {
         title.setMinWidth(Region.USE_PREF_SIZE);
         row.getChildren().add(title);
 
-        if (topic.hasNotes()) {
-            String text = topic.notes.length() > 600 ? topic.notes.substring(0, 600) + "…" : topic.notes;
-            row.getChildren().add(icon(NOTES_ICON, new Hit(Hit.Kind.NOTES, topic.id), text));
+        if (topic.hasNoteContent()) {
+            String text = topic.hasNotes() ? (topic.notes.length() > 600 ? topic.notes.substring(0, 600) + "…" : topic.notes) : "";
+            int pics = topic.noteImages.size();
+            if (pics > 0) text += (text.isEmpty() ? "" : "\n\n") + "+ " + pics + (pics == 1 ? " picture" : " pictures");
+            row.getChildren().add(icon(NOTES_ICON, new Hit(Hit.Kind.NOTES, topic.id), text + "\n(click to open the notes)"));
         }
         if (topic.hasLink()) {
             String text = topic.link.startsWith("topic:") ? "Go to linked topic" : topic.link;
@@ -139,21 +141,7 @@ class TopicView extends VBox {
         }
         getChildren().add(row);
 
-        // labels, three per row
-        List<String> labels = topic.labels;
-        for (int i = 0; i < labels.size(); i += 3) {
-            HBox chips = new HBox(4);
-            chips.setAlignment(Pos.CENTER);
-            for (String l : labels.subList(i, Math.min(labels.size(), i + 3))) {
-                Label chip = new Label(l);
-                chip.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 11px; -fx-text-fill: #dbe6ff;"
-                        + "-fx-background-color: " + SpaceTheme.css(SpaceTheme.alpha(color, 0.30)) + ";"
-                        + "-fx-border-color: " + SpaceTheme.css(SpaceTheme.alpha(color, 0.65)) + ";"
-                        + "-fx-background-radius: 9; -fx-border-radius: 9; -fx-padding: 0 7 1 7;");
-                chips.getChildren().add(chip);
-            }
-            getChildren().add(chips);
-        }
+        // labels are drawn by MapCanvas, centred on the bottom edge of the topic
         restyle();
     }
 
