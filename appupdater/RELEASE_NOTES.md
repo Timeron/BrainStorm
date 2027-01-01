@@ -6,6 +6,8 @@ i dołącza ten plik do archiwum zip.
 
 ## [Unreleased]
 
+## [1.0.6] – 2027-01-01
+
 ### Nowe
 - **Nowe naklejki podzielone na tematy** – obok kosmicznych doszło 69 nowych: *Emocje* (11), *Zwierzęta* (10),
   *Rośliny* (10), *Budynki* (8), *Pojazdy* (8), *Przedmioty* (15, m.in. żarówka-pomysł, cel, puchar, kalendarz,
