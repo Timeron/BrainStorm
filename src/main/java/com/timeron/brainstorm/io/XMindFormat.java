@@ -272,7 +272,7 @@ public final class XMindFormat {
             rels.add(o);
         }
         if (!rels.isEmpty()) sheet.add("relationships", rels);
-        JsonObject theme = "blue".equals(map.theme) ? blueTheme() : spaceTheme();
+        JsonObject theme = "blue".equals(map.theme) ? blueTheme() : "pencil".equals(map.theme) ? pencilTheme() : spaceTheme();
         JsonObject sp = new JsonObject();
         if (map.background != null) { // XMind shows one colour; BrainStorm keeps the whole background
             String fill = map.background.isGradient() ? mixHex(map.background.color1, map.background.color2) : map.background.color1;
@@ -545,6 +545,30 @@ public final class XMindFormat {
         return theme;
     }
 
+    /** Light, graphite-on-paper theme matching BrainStorm's "Pencil". */
+    private static JsonObject pencilTheme() {
+        JsonObject theme = new JsonObject();
+        theme.addProperty("id", "brainstorm-pencil");
+        theme.addProperty("title", "Pencil");
+        theme.add("map", props("svg:fill", "#F3EEE2",
+                "multi-line-colors", "#3A3A3A #4A4038 #38434F #3F4A3C #4D3B45 #46423A",
+                "color-list", "#3A3A3A #4A4038 #38434F #3F4A3C #4D3B45 #46423A",
+                "line-tapered", "tapered"));
+        theme.add("centralTopic", props("svg:fill", "#FAF7EF", "fo:color", "#222222", "border-line-color", "#2B2B2B",
+                "border-line-width", "3pt", "line-color", "#333333", "fo:font-family", "Segoe Print",
+                "shape-class", "org.xmind.topicShape.roundedRect"));
+        theme.add("mainTopic", props("svg:fill", "#FAF7EF", "fo:color", "#262626", "border-line-color", "#3A3A3A",
+                "border-line-width", "2pt", "fo:font-family", "Segoe Print", "shape-class", "org.xmind.topicShape.roundedRect"));
+        theme.add("subTopic", props("svg:fill", "#FAF7EF", "fo:color", "#262626", "border-line-color", "#3A3A3A",
+                "border-line-width", "1pt", "fo:font-family", "Segoe Print", "shape-class", "org.xmind.topicShape.roundedRect"));
+        theme.add("floatingTopic", props("svg:fill", "#FAF7EF", "fo:color", "#262626", "border-line-color", "#555555"));
+        theme.add("summaryTopic", props("svg:fill", "#FAF7EF", "fo:color", "#262626", "border-line-color", "#555555"));
+        theme.add("summary", props("line-color", "#555555"));
+        theme.add("boundary", props("svg:fill", "#3A3A3A14", "line-color", "#555555", "fo:color", "#262626"));
+        theme.add("relationship", props("line-color", "#6A6A6A", "fo:color", "#333333"));
+        return theme;
+    }
+
     private static JsonObject point(double x, double y) {
         JsonObject p = new JsonObject();
         p.addProperty("x", x);
@@ -635,6 +659,7 @@ public final class XMindFormat {
             if (sheet.has("theme") && sheet.get("theme").isJsonObject()) {
                 String themeId = str(sheet.getAsJsonObject("theme"), "id");
                 if ("brainstorm-blue".equals(themeId)) map.theme = "blue";
+                if ("brainstorm-pencil".equals(themeId)) map.theme = "pencil";
             }
             for (JsonElement re : arr(sheet, "relationships")) {
                 JsonObject r = re.getAsJsonObject();

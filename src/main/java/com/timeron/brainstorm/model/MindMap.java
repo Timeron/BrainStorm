@@ -17,11 +17,13 @@ public class MindMap {
     public MapBackground background;
     /** Topic colours by level; null = by branch (the theme's colours). */
     public LevelColors levelColors;
+    /** How stickers are drawn: null = as the theme says (sketched in "Pencil"), "color" or "sketch". */
+    public String stickerStyle;
 
     /** Number of levels of the map: the deepest topic's level (central topic = 1, floating topic = 1). */
     public int levelCount() {
         int max = depth(root);
-        for (Topic f : floating) max = Math.max(max, depth(f));
+        for (Topic f : floating) max = Math.max(max, depth(f) + (f.isStandalone() ? 1 : 0)); // a standalone topic starts at level 2
         return max;
     }
 

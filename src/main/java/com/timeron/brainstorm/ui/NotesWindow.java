@@ -308,7 +308,7 @@ final class NotesWindow {
             StackPane.setAlignment(remove, Pos.TOP_RIGHT);
             StackPane card = new StackPane(iv, remove);
             card.setPadding(new Insets(4));
-            card.setStyle("-fx-background-color: #0e1530; -fx-background-radius: 8; -fx-border-color: #2a3570; -fx-border-radius: 8;");
+            card.getStyleClass().add("note-card");
             card.setCursor(Cursor.HAND);
             Tooltip.install(card, new Tooltip((ill.name == null ? tr("Picture") : ill.name)
                     + "  (" + (int) img.getWidth() + "×" + (int) img.getHeight() + ")\n" + tr("Click to view full size")));
@@ -331,7 +331,7 @@ final class NotesWindow {
         ScrollPane sp = new ScrollPane(new StackPane(iv));
         sp.setFitToWidth(true);
         sp.setFitToHeight(true);
-        sp.setStyle("-fx-background: #070b1d;");
+        sp.getStyleClass().add("note-image-scroll");
         Scene sc = new Scene(sp, Math.min(img.getWidth() + 24, 1200), Math.min(img.getHeight() + 24, 860), SpaceTheme.BG);
         sc.getStylesheets().setAll(SpaceTheme.stylesheets());
         sc.setOnKeyPressed(k -> {

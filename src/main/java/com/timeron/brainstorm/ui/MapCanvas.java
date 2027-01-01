@@ -214,7 +214,48 @@ public class MapCanvas extends Pane {
         checkpoint();
         map.theme = t.id;
         changed();
-        status(trf("Theme: %s", t.name));
+        status(trf("Theme: %s", t.toString()));
+    }
+
+    // ------------------------------------------------------------------ sticker style
+
+    public static final String STICKERS_COLOR = "color", STICKERS_SKETCH = "sketch";
+
+    /** The map's sticker style: null = as the theme says, {@link #STICKERS_COLOR} or {@link #STICKERS_SKETCH}. */
+    public String getStickerStyle() {
+        return map == null ? null : map.stickerStyle;
+    }
+
+    /** Sets how stickers are drawn (undoable, saved with the map). */
+    public void setStickerStyle(String style) {
+        if (map == null || java.util.Objects.equals(style, map.stickerStyle)) return;
+        checkpoint();
+        map.stickerStyle = style;
+        changed();
+        status(style == null ? tr("Stickers: as the theme says") : STICKERS_SKETCH.equals(style) ? tr("Stickers: sketch") : tr("Stickers: colour"));
+    }
+
+    /** Pencil colour of the stickers, or null when they are drawn in colour. */
+    public Color stickerInk() {
+        String s = getStickerStyle();
+        boolean sketch = s == null ? theme.sketchesStickers() : STICKERS_SKETCH.equals(s);
+        return sketch ? theme.sketchInk() : null;
+    }
+
+    /** The sticker as it is drawn on this map (in colour or sketched). */
+    public Image stickerImage(String id) {
+        return Stickers.image(id, stickerInk());
+    }
+
+    /** Pencil colour of sketched stickers in the side panel (readable on the panel), or null for colour. */
+    public Color stickerPanelInk() {
+        if (stickerInk() == null) return null;
+        return SpaceTheme.isLight() ? Color.web("#2e2e2e") : Color.web("#e9e4d8");
+    }
+
+    /** The sticker for the side panel: sketched ones in a pencil colour that stays visible on the panel. */
+    public Image stickerPanelImage(String id) {
+        return Stickers.image(id, stickerPanelInk());
     }
 
     public void setMap(MindMap newMap) {
@@ -543,7 +584,8 @@ public class MapCanvas extends Pane {
         Topic n;
         if (t.parent == null) { // floating: create another floating topic just below
             Bounds b = rects.get(t.id);
-            n = new Topic(tr("Floating Topic"));
+            n = new Topic(t.isStandalone() ? tr("New Topic") : tr("Floating Topic"));
+            n.standalone = t.standalone; // Enter on a standalone topic makes another one in the same style
             n.x = t.x;
             n.y = (t.y == null ? 0 : t.y) + (b == null ? 40 : b.getHeight()) + 30;
             map.floating.add(n);
@@ -579,6 +621,20 @@ public class MapCanvas extends Pane {
     public void addFloatingTopic() {
         Point2D c = toWorld(getWidth() / 2, getHeight() / 2);
         addFloatingTopicAt(c.getX() + 40, c.getY() - 120);
+    }
+
+    /** "New topic here": a free-standing topic in the style of a main topic, the start of a new tree. */
+    private void addStandaloneTopicAt(double x, double y) {
+        checkpoint();
+        Topic n = new Topic(tr("New Topic"));
+        n.standalone = true;
+        n.x = x;
+        n.y = y;
+        map.floating.add(n);
+        selectOnly(n.id);
+        changed();
+        status(tr("New topic added. Press Tab to add subtopics to it."));
+        editTopic(n, null, true, false);
     }
 
     private void addFloatingTopicAt(double x, double y) {
@@ -1225,7 +1281,7 @@ public class MapCanvas extends Pane {
         assignColors();
         buildView(map.root, TopicView.Kind.ROOT);
         for (Topic m : map.root.children) buildTree(m, TopicView.Kind.MAIN);
-        for (Topic f : map.floating) buildTree(f, TopicView.Kind.FLOATING);
+        for (Topic f : map.floating) buildTree(f, f.isStandalone() ? TopicView.Kind.MAIN : TopicView.Kind.FLOATING);
         for (Summary s : map.summaries) buildView(s.topic, TopicView.Kind.SUMMARY);
         topicLayer.getChildren().addAll(views.values());
         labelTags.clear();
@@ -1276,7 +1332,7 @@ public class MapCanvas extends Pane {
 
     private void buildView(Topic t, TopicView.Kind kind) {
         Image ill = t.illustration == null ? null : Images.illustration(t.illustration, map.illustrations.get(t.illustration));
-        views.put(t.id, new TopicView(t, kind, colors.getOrDefault(t.id, theme.rootLine), ill, theme, activeLevelColors() != null));
+        views.put(t.id, new TopicView(t, kind, colors.getOrDefault(t.id, theme.rootLine), ill, theme, activeLevelColors() != null, stickerInk()));
     }
 
     /** Level colours in effect: the ones being edited (preview) or the map's; null = colours by branch. */
@@ -1351,7 +1407,7 @@ public class MapCanvas extends Pane {
         if (lc != null) {
             int n = map.levelCount();
             assignLevelColors(map.root, 0, n, lc);
-            for (Topic f : map.floating) assignLevelColors(f, 0, n, lc);
+            for (Topic f : map.floating) assignLevelColors(f, f.isStandalone() ? 1 : 0, n, lc);
             for (Summary s : map.summaries) {
                 Color c = s.topicIds.isEmpty() ? theme.rootLine : colors.getOrDefault(s.topicIds.get(0), theme.rootLine);
                 colors.put(s.topic.id, c);
@@ -1364,7 +1420,12 @@ public class MapCanvas extends Pane {
             Color c = theme.branches[i % theme.branches.length];
             mains.get(i).forEach(t -> colors.put(t.id, c));
         }
-        for (Topic f : map.floating) f.forEach(t -> colors.put(t.id, theme.floating));
+        int next = mains.size();
+        for (Topic f : map.floating) {
+            // a standalone topic gets the next branch colour, like one more main topic; other floating topics the theme's
+            Color c = f.isStandalone() ? theme.branches[next++ % theme.branches.length] : theme.floating;
+            f.forEach(t -> colors.put(t.id, c));
+        }
         for (Summary s : map.summaries) {
             Color c = s.topicIds.isEmpty() ? theme.rootLine : colors.getOrDefault(s.topicIds.get(0), theme.rootLine);
             colors.put(s.topic.id, c);
@@ -1552,6 +1613,13 @@ public class MapCanvas extends Pane {
             double sy = p.getCenterY();
             double ex = dir > 0 ? cb.getMinX() : cb.getMaxX();
             double ey = cb.getCenterY();
+            if (theme.sketch) { // pencil: a hand-drawn curve, thinner for every level
+                double mx = (sx + ex) / 2;
+                branchLayer.getChildren().add(Sketch.curve(sx, sy, mx, sy, mx, ey, ex, ey, (t.id + c.id).hashCode(),
+                        theme.line(colors.getOrDefault(c.id, theme.rootLine)), Sketch.width(depth + 1)));
+                drawBranchesOf(c, depth + 1);
+                continue;
+            }
             javafx.scene.shape.Shape line;
             if (!fromRoot && theme.subConnector == MapTheme.Connector.ELBOW) {
                 line = elbow(sx, sy, ex, ey, dir);
@@ -1677,7 +1745,7 @@ public class MapCanvas extends Pane {
     private static final double BOUNDARY_PIC = 32;
 
     private Image boundaryImage(Boundary b) {
-        if (b.sticker != null) return Stickers.image(b.sticker);
+        if (b.sticker != null) return stickerImage(b.sticker);
         if (b.illustration != null) return Images.illustration(b.illustration, map.illustrations.get(b.illustration));
         return null;
     }
@@ -2771,6 +2839,7 @@ public class MapCanvas extends Pane {
         menu = new ContextMenu();
         List<MenuItem> items = new ArrayList<>();
         if (h == null) {
+            items.add(item(tr("New topic here"), () -> addStandaloneTopicAt(world.getX(), world.getY())));
             items.add(item(tr("New floating topic"), () -> addFloatingTopicAt(world.getX(), world.getY())));
             MenuItem pasteHere = item(tr("Paste here"), () -> pasteAt(world));
             pasteHere.setDisable(!TopicClipboard.hasContent());

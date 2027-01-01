@@ -124,6 +124,20 @@ public final class Stickers {
         return img;
     }
 
+    private static final Map<String, Image> SKETCHES = new HashMap<>();
+
+    /** The sticker drawn in pencil with {@code ink}, or in colour when {@code ink} is null. */
+    public static Image image(String id, javafx.scene.paint.Color ink) {
+        if (ink == null || id == null) return image(id);
+        String key = id + "|" + ink;
+        Image img = SKETCHES.get(key);
+        if (img == null) {
+            img = Sketch.pencilDrawing(image(id), ink, id.hashCode());
+            SKETCHES.put(key, img);
+        }
+        return img;
+    }
+
     /** Sticker as PNG bytes (128×128), e.g. for export to other formats. */
     public static byte[] png(String id) {
         try {

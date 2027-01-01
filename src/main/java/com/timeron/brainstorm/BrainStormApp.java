@@ -70,6 +70,8 @@ public class BrainStormApp extends Application {
     private final javafx.scene.control.ToggleGroup themeGroup = new javafx.scene.control.ToggleGroup();
     private MapTheme appliedTheme;
     private boolean syncingTheme;
+    private static final String LIGHT_KEY = "ui.light", ASK_LIGHT_KEY = "ui.askLight";
+    private javafx.scene.control.CheckMenuItem lightItem;
     private boolean toolbarWired;
     private BorderPane root;
     /** Toolbar buttons that have a text label (shown only when {@link #toolLabels} is on). */
@@ -90,6 +92,7 @@ public class BrainStormApp extends Application {
         canvas.setStickerLibrary(stickerLibrary);
         side = new SidePanel(canvas, library, stickerLibrary);
 
+        SpaceTheme.setLight(AppSettings.getBoolean(LIGHT_KEY, false));
         stage.initStyle(StageStyle.UNDECORATED);
         chrome = new WindowChrome(stage, buildMenu(), this::requestExit);
         root = new BorderPane();
@@ -113,6 +116,7 @@ public class BrainStormApp extends Application {
         canvas.setOnModelChanged(() -> {
             updateTitle();
             syncTheme();
+            if (side != null) side.syncStickerStyle();
         });
         canvas.setStatusSink(this::showStatus);
         canvas.setUrlOpener(url -> getHostServices().showDocument(url));
@@ -308,16 +312,19 @@ public class BrainStormApp extends Application {
 
         Menu theme = new Menu(tr("Theme"));
         for (MapTheme t : MapTheme.ALL) {
-            javafx.scene.control.RadioMenuItem item = new javafx.scene.control.RadioMenuItem(t.name);
+            javafx.scene.control.RadioMenuItem item = new javafx.scene.control.RadioMenuItem(t.toString());
             item.setUserData(t);
             item.setToggleGroup(themeGroup);
             item.setOnAction(e -> {
-                if (!syncingTheme) canvas.setTheme(t);
+                if (!syncingTheme) chooseTheme(t);
             });
             theme.getItems().add(item);
         }
         Menu view = new Menu(tr("View"));
-        view.getItems().addAll(theme, mi(tr("Background…"), "Shortcut+Shift+B", canvas::editBackground),
+        lightItem = new javafx.scene.control.CheckMenuItem(tr("Light interface"));
+        lightItem.setSelected(SpaceTheme.isLight());
+        lightItem.setOnAction(e -> setLightInterface(lightItem.isSelected()));
+        view.getItems().addAll(theme, lightItem, new SeparatorMenuItem(), mi(tr("Background…"), "Shortcut+Shift+B", canvas::editBackground),
                 mi(tr("Topic colors…"), "Shortcut+Shift+C", canvas::editLevelColors), new SeparatorMenuItem(),
                 mi(tr("Zoom in"), "Shortcut+EQUALS", canvas::zoomIn),
                 mi(tr("Zoom out"), "Shortcut+MINUS", canvas::zoomOut),
@@ -411,17 +418,61 @@ public class BrainStormApp extends Application {
         if (!toolbarWired) {
             themeChoice.valueProperty().addListener((o, a, t) -> {
                 if (t != null && !syncingTheme) {
-                    canvas.setTheme(t);
+                    chooseTheme(t);
                     canvas.requestFocus();
                 }
             });
         }
         toolbarWired = true;
         themeLabel.setText(tr("Theme"));
-        themeLabel.setStyle("-fx-text-fill: #9fb0d0;");
+        themeLabel.getStyleClass().setAll("label", "theme-label");
         HBox box = new HBox(6, themeLabel, themeChoice);
         box.setAlignment(Pos.CENTER);
         return box;
+    }
+
+    /** The user picked a theme: apply it and offer light / dark application colours to match it. */
+    private void chooseTheme(MapTheme t) {
+        MapTheme before = canvas.getTheme();
+        canvas.setTheme(t);
+        if (canvas.getTheme() != before) Platform.runLater(() -> offerInterfaceFor(t));
+    }
+
+    /** Asks whether to switch the application to light colours (Pencil) or back to dark ones (other themes). */
+    private void offerInterfaceFor(MapTheme t) {
+        boolean light = t.prefersLightInterface();
+        if (light == SpaceTheme.isLight() || !AppSettings.getBoolean(ASK_LIGHT_KEY, true)) return;
+        javafx.scene.control.ButtonType yes = new javafx.scene.control.ButtonType(
+                light ? tr("Switch to light") : tr("Switch to dark"), javafx.scene.control.ButtonBar.ButtonData.YES);
+        javafx.scene.control.ButtonType no = new javafx.scene.control.ButtonType(
+                light ? tr("Keep dark") : tr("Keep light"), javafx.scene.control.ButtonBar.ButtonData.NO);
+        javafx.scene.control.Alert a = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.CONFIRMATION, "", yes, no);
+        a.initOwner(stage);
+        a.setTitle(tr("Application colours"));
+        a.setHeaderText(light ? tr("Switch the application to light colours?") : tr("Switch the application back to dark colours?"));
+        javafx.scene.control.Label text = new javafx.scene.control.Label(light
+                ? trf("The %s theme is drawn on light paper and looks best with a light application. You can change it any time in View → Light interface.", t.toString())
+                : trf("The %s theme is dark and looks best with a dark application. You can change it any time in View → Light interface.", t.toString()));
+        text.setWrapText(true);
+        text.setMaxWidth(380);
+        javafx.scene.control.CheckBox dontAsk = new javafx.scene.control.CheckBox(tr("Don't ask again"));
+        VBox content = new VBox(12, text, dontAsk);
+        a.getDialogPane().setContent(content);
+        SpaceTheme.style(a);
+        var answer = a.showAndWait();
+        if (dontAsk.isSelected()) AppSettings.setBoolean(ASK_LIGHT_KEY, false);
+        if (answer.isPresent() && answer.get() == yes) setLightInterface(light);
+    }
+
+    /** View → Light interface: light or dark application colours (remembered for the next start). */
+    private void setLightInterface(boolean on) {
+        SpaceTheme.setLight(on);
+        AppSettings.setBoolean(LIGHT_KEY, on);
+        if (lightItem != null) lightItem.setSelected(on);
+        if (stage.getScene() != null) stage.getScene().getStylesheets().setAll(SpaceTheme.stylesheets());
+        SpaceTheme.restyleOpenWindows();
+        if (side != null) side.syncStickerStyle(); // sketched stickers in the panel change pencil colour
+        showStatus(on ? tr("Light interface") : tr("Dark interface"));
     }
 
     /** Reflects the map's theme in the selectors and the window chrome (stylesheets). */
@@ -465,6 +516,7 @@ public class BrainStormApp extends Application {
         icon.setContent(svg);
         icon.setFill(null);
         icon.setStroke(Color.web("#cbd6ff"));
+        icon.getStyleClass().add("tool-icon"); // light.css recolours it
         icon.setStrokeWidth(1.4);
         icon.setStrokeLineCap(StrokeLineCap.ROUND);
         icon.setStrokeLineJoin(StrokeLineJoin.ROUND);

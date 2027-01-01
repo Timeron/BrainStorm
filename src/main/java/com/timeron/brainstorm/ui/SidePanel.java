@@ -56,6 +56,12 @@ public class SidePanel extends VBox {
     private final Label noOwnStickers = new Label();
     private final Label lockedInfo = new Label();
     private final Label ownStickersTitle = new Label();
+    private static final String STYLE_AUTO = "auto";
+    private final javafx.scene.control.ComboBox<String> stickerStyle = new javafx.scene.control.ComboBox<>();
+    private boolean syncingStickerStyle;
+    /** Pencil colour the sticker buttons are drawn with (null = colour), to redraw them when it changes. */
+    private javafx.scene.paint.Color shownInk;
+    private boolean stickerInkShown;
     private final TextField stickerSearch = new TextField();
     private final Label noStickerMatch = new Label();
     /** Section title → its tiles, for hiding sections without matches. */
@@ -133,10 +139,45 @@ public class SidePanel extends VBox {
         updating = true;
         try {
             commitPending();
+            syncStickerStyle();
             show(canvas.getPrimaryTopic());
         } finally {
             updating = false;
         }
+    }
+
+    /** Shows the map's sticker style and redraws the sticker buttons when it (or the theme) changed. */
+    public void syncStickerStyle() {
+        if (canvas.getMap() == null) return;
+        String s = canvas.getStickerStyle();
+        syncingStickerStyle = true;
+        try {
+            stickerStyle.setValue(s == null ? STYLE_AUTO : s);
+        } finally {
+            syncingStickerStyle = false;
+        }
+        javafx.scene.paint.Color ink = canvas.stickerPanelInk();
+        if (stickerInkShown && java.util.Objects.equals(ink, shownInk)) return;
+        stickerInkShown = true;
+        shownInk = ink;
+        for (Map.Entry<String, Button> e : stickerButtons.entrySet()) {
+            ImageView iv = findImage(e.getValue().getGraphic());
+            if (iv != null) iv.setImage(canvas.stickerPanelImage(e.getKey()));
+        }
+        Topic t = canvas.getPrimaryTopic();
+        ImageView preview = findImage(imagePreview);
+        if (t != null && t.sticker != null && preview != null) preview.setImage(canvas.stickerPanelImage(t.sticker));
+    }
+
+    private static ImageView findImage(Node n) {
+        if (n instanceof ImageView iv) return iv;
+        if (n instanceof javafx.scene.Parent p) {
+            for (Node c : p.getChildrenUnmodifiable()) {
+                ImageView iv = findImage(c);
+                if (iv != null) return iv;
+            }
+        }
+        return null;
     }
 
     /** Saves text typed into the notes/title fields that has not been committed yet. */
@@ -262,7 +303,7 @@ public class SidePanel extends VBox {
         imageRow.setAlignment(Pos.CENTER_LEFT);
 
         lockedInfo.getStyleClass().add("hint");
-        lockedInfo.setStyle("-fx-text-fill: #ffd166;");
+        lockedInfo.getStyleClass().add("locked-info");
         lockedInfo.setWrapText(true);
         lockedInfo.setMinHeight(Region.USE_PREF_SIZE);
         lockedInfo.setVisible(false);
@@ -529,7 +570,7 @@ public class SidePanel extends VBox {
             String categoryWords = tr(cat.getKey()) + " " + cat.getKey();
             for (String sid : cat.getValue()) {
                 Map.Entry<String, String> s = Map.entry(sid, Stickers.ALL.get(sid));
-            ImageView iv = new ImageView(Stickers.image(s.getKey()));
+            ImageView iv = new ImageView(canvas.stickerPanelImage(s.getKey()));
             iv.setFitWidth(52);
             iv.setFitHeight(52);
             iv.setSmooth(true);
@@ -575,7 +616,33 @@ public class SidePanel extends VBox {
 
         Button remove = new Button(tr("Remove sticker / image"));
         remove.setOnAction(e -> canvas.removeImage());
-        VBox box = new VBox(10, hint, stickerSearch, noStickerMatch, grid, ownStickersTitle, noOwnStickers, ownStickers, add, remove);
+        stickerStyle.getItems().setAll(STYLE_AUTO, MapCanvas.STICKERS_COLOR, MapCanvas.STICKERS_SKETCH);
+        stickerStyle.setConverter(new javafx.util.StringConverter<>() {
+            @Override
+            public String toString(String s) {
+                if (s == null) return "";
+                return switch (s) {
+                    case MapCanvas.STICKERS_COLOR -> tr("Colour");
+                    case MapCanvas.STICKERS_SKETCH -> tr("Sketch (pencil)");
+                    default -> tr("As the theme says");
+                };
+            }
+
+            @Override
+            public String fromString(String s) {
+                return s;
+            }
+        });
+        stickerStyle.setMaxWidth(Double.MAX_VALUE);
+        stickerStyle.setTooltip(new Tooltip(tr("How the stickers of this map are drawn: in colour or as a pencil sketch. 'As the theme says' sketches them in the Pencil theme and colours them elsewhere.")));
+        stickerStyle.valueProperty().addListener((o, a, v) -> {
+            if (!syncingStickerStyle && v != null) canvas.setStickerStyle(STYLE_AUTO.equals(v) ? null : v);
+        });
+        Label styleLabel = new Label(tr("Style"));
+        HBox styleRow = new HBox(8, styleLabel, stickerStyle);
+        styleRow.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        HBox.setHgrow(stickerStyle, javafx.scene.layout.Priority.ALWAYS);
+        VBox box = new VBox(10, hint, styleRow, stickerSearch, noStickerMatch, grid, ownStickersTitle, noOwnStickers, ownStickers, add, remove);
         box.setPadding(new Insets(12));
         box.setOnDragOver(e -> {
             if (e.getDragboard().hasFiles()) e.acceptTransferModes(TransferMode.COPY);
@@ -596,7 +663,7 @@ public class SidePanel extends VBox {
         for (IllustrationLibrary.Entry en : stickerLibrary.entries()) {
             String id = Stickers.customId(en.id);
             Stickers.register(id, en.name, en.image());
-            ImageView iv = new ImageView(en.image());
+            ImageView iv = new ImageView(canvas.stickerPanelImage(id));
             iv.setFitWidth(52);
             iv.setFitHeight(52);
             iv.setPreserveRatio(true);
@@ -913,7 +980,7 @@ public class SidePanel extends VBox {
 
         imagePreview.getChildren().clear();
         if (t.sticker != null) {
-            ImageView iv = new ImageView(Stickers.image(t.sticker));
+            ImageView iv = new ImageView(canvas.stickerPanelImage(t.sticker));
             iv.setFitWidth(52);
             iv.setFitHeight(52);
             imagePreview.getChildren().add(iv);

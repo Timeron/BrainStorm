@@ -55,6 +55,12 @@
 .list-cell:filled:hover { -fx-background-color: #153d57; }
 .list-cell:filled:selected { -fx-background-color: #1f5b80; }
 .list-cell .hint { -fx-text-fill: #8fb3c8; }
+.list-cell, .list-cell:filled:hover, .list-cell:filled:selected, .list-cell:filled:focused { -fx-text-fill: #eef3f7; }
+.combo-box-popup .list-view { -fx-background-color: #0f2d42; -fx-border-color: #2a5a7a; }
+.combo-box-popup .list-view .list-cell:filled:hover,
+.combo-box-popup .list-view .list-cell:filled:focused { -fx-background-color: #1d4560; -fx-text-fill: white; }
+.combo-box-popup .list-view .list-cell:filled:selected { -fx-background-color: #2f6d96; -fx-text-fill: white; }
+.combo-box .list-cell { -fx-text-fill: #eef3f7; }
 
 .map-editor { -fx-background-color: #0b2536; -fx-border-color: #ffb547; }
 

@@ -6,6 +6,25 @@ i dołącza ten plik do archiwum zip.
 
 ## [Unreleased]
 
+### Nowe
+- **Motyw „Pencil” (Ołówek)** – mapa jak szkic ołówkiem: papierowe tło z ziarnem, obrysy tematów i połączenia
+  rysowane odręcznie podwójną grafitową kreską, pismo odręczne. Każdy kolejny poziom tematów ma cieńszą linię.
+  Motyw przechodzi też przez eksport / import XMind.
+- **Szkicowane naklejki** – w zakładce *Stickers* lista *Style*: *As the theme says* (domyślnie: szkic ołówkiem
+  w motywie Pencil, kolor w pozostałych), *Colour* albo *Sketch (pencil)*. Szkic obejmuje wszystkie naklejki,
+  także własne; na ciemnym tle rysowany jest jasną kreską. Ustawienie zapisuje się w mapie.
+- **Nowy temat tutaj** – prawy przycisk na pustym tle → *New topic here* dodaje w miejscu kliknięcia samodzielny
+  temat w stylu tematu głównego (druga warstwa, kolor kolejnej gałęzi), od którego można budować nowe drzewo
+  (Tab – podtematy, Enter – kolejny taki temat).
+- **Jasny interfejs** – *View → Light interface* przełącza kolory całej aplikacji (pasek tytułu, menu, narzędzia,
+  panel boczny, okna) na jasne. Po wybraniu motywu *Pencil* program pyta, czy przełączyć aplikację na jasne kolory
+  (a po powrocie do ciemnego motywu – czy wrócić do ciemnych); można wyłączyć pytanie (*Don't ask again*).
+- Nazwy motywów są tłumaczone (*Kosmos*, *Niebieski*, *Ołówek*).
+
+### Poprawki
+- Rozwijane listy (np. *Style* naklejek, motyw) – najechana lub zaznaczona pozycja miała ciemny, prawie
+  niewidoczny tekst; teraz jest jasny we wszystkich stanach.
+
 ## [1.0.7] – 2027-01-01
 
 ### Nowe

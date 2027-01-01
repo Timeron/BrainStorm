@@ -1,0 +1,160 @@
+/* BrainStorm – light application colours (View → Light interface), layered last, over space.css / blue.css.
+   Warm paper tones that go with the "Pencil" map theme. */
+
+.root {
+    -fx-base: #ece7dc;
+    -fx-background: #f6f3ec;
+    -fx-control-inner-background: #fffdf8;
+    -fx-control-inner-background-alt: #f7f3ea;
+    -fx-accent: #d9590f;
+    -fx-default-button: #e8743a;
+    -fx-focus-color: #d9590f;
+    -fx-faint-focus-color: #d9590f22;
+    -fx-selection-bar: #f6d2b8;
+    -fx-selection-bar-non-focused: #eadfce;
+    -fx-selection-bar-text: #2b2b2b;
+    -fx-text-base-color: #2b2b2b;
+    -fx-background-color: #f6f3ec;
+}
+
+/* ---------- menu & toolbar ---------- */
+.menu-bar { -fx-background-color: #f1ece2; -fx-border-color: transparent transparent #d9d1c1 transparent; }
+.menu-bar .label { -fx-text-fill: #2f2b25; }
+.context-menu { -fx-background-color: #fffdf8; -fx-border-color: #d3cab8; }
+.menu-item:focused { -fx-background-color: #f4dcc9; }
+.menu-item .label { -fx-text-fill: #2b2b2b; }
+.menu-item:disabled .label { -fx-text-fill: #a39c8f; }
+.menu-item .accelerator-text { -fx-text-fill: #8a8276; }
+.menu .right-container .arrow, .menu-item .right-container .arrow { -fx-background-color: #5a544a; }
+.check-menu-item:checked .check, .radio-menu-item:checked .radio { -fx-background-color: #2b2b2b; }
+
+.tool-bar {
+    -fx-background-color: linear-gradient(to bottom, #f3eee4, #ebe5d8);
+    -fx-border-color: transparent transparent #d9d1c1 transparent;
+}
+.tool-bar .button { -fx-text-fill: #2f2b25; }
+.tool-bar .button:hover { -fx-background-color: #e2dac9; }
+.tool-bar .button:pressed { -fx-background-color: #d6ccb8; }
+.tool-separator { -fx-background-color: #d3cab8; }
+.tool-icon { -fx-stroke: #3b372f; }
+.theme-label { -fx-text-fill: #6b655a; }
+.tool-bar .labels-toggle:hover { -fx-background-color: #e2dac9; }
+.tool-bar .labels-toggle:selected { -fx-background-color: #d6ccb8; }
+
+/* ---------- side panel ---------- */
+.side-panel { -fx-background-color: #f1ece2; -fx-border-color: transparent transparent transparent #d9d1c1; }
+.panel-header { -fx-text-fill: #1f1c17; -fx-background-color: linear-gradient(to right, #eadfcc, #f1ece2); }
+.tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: #f1ece2; }
+.tab-pane .tab:hover { -fx-background-color: #e6dfd1; }
+.tab-pane .tab:selected { -fx-background-color: #fbf8f2; }
+.tab-pane .tab .tab-label { -fx-text-fill: #6b655a; }
+.tab-pane .tab:selected .tab-label { -fx-text-fill: #1f1c17; }
+.tab-pane > .tab-content-area { -fx-background-color: #fbf8f2; }
+
+.section-title { -fx-text-fill: #b4531a; }
+.hint { -fx-text-fill: #7a7468; }
+.label { -fx-text-fill: #2b2b2b; }
+.locked-info { -fx-text-fill: #a5480c; }
+
+.text-field, .text-area {
+    -fx-text-fill: #23201b;
+    -fx-prompt-text-fill: #a49d90;
+    -fx-control-inner-background: #fffdf8;
+}
+.text-area .content { -fx-background-color: #fffdf8; }
+
+.button { -fx-text-fill: #2b2b2b; }
+.primary-button { -fx-background-color: linear-gradient(to right, #e8743a, #d9590f); -fx-text-fill: white; }
+.primary-button:hover { -fx-background-color: linear-gradient(to right, #f0854c, #e5661a); }
+
+.chip { -fx-background-color: #eadfcc; }
+.chip .label { -fx-text-fill: #3b352b; }
+.chip .button { -fx-text-fill: #7a7468; }
+.chip .button:hover { -fx-text-fill: #d9480f; }
+
+.marker-btn, .sticker-btn { -fx-background-color: #fffdf8; -fx-border-color: #ddd5c6; }
+.marker-btn:hover, .sticker-btn:hover { -fx-background-color: #f6efe3; -fx-border-color: #d9590f; }
+.marker-btn.active, .sticker-btn.active { -fx-background-color: #f8e3d3; -fx-border-color: #d9590f; }
+
+.image-well { -fx-background-color: #f4efe5; -fx-border-color: #ddd5c6; }
+
+.list-view { -fx-background-color: #fffdf8; -fx-border-color: #ddd5c6; }
+.list-cell:filled:hover { -fx-background-color: #f4ebdd; }
+.list-cell:filled:selected { -fx-background-color: #f6d9c4; }
+.list-cell .label { -fx-text-fill: #2b2b2b; }
+.list-cell .hint { -fx-text-fill: #7a7468; }
+.list-cell, .list-cell:filled:hover, .list-cell:filled:selected, .list-cell:filled:focused { -fx-text-fill: #2b2b2b; }
+.combo-box-popup .list-view { -fx-background-color: #fffdf8; -fx-border-color: #d3cab8; }
+.combo-box-popup .list-view .list-cell:filled:hover,
+.combo-box-popup .list-view .list-cell:filled:focused { -fx-background-color: #f4ebdd; -fx-text-fill: #1f1c17; }
+.combo-box-popup .list-view .list-cell:filled:selected { -fx-background-color: #f6d2b8; -fx-text-fill: #1f1c17; }
+.combo-box .list-cell { -fx-text-fill: #2b2b2b; }
+
+.check-box, .radio-button { -fx-text-fill: #2b2b2b; }
+.scroll-bar { -fx-background-color: transparent; }
+.scroll-bar .thumb { -fx-background-color: #cfc6b5; -fx-background-radius: 4; }
+.scroll-bar .thumb:hover { -fx-background-color: #b9af9c; }
+
+/* ---------- map ---------- */
+.map-editor { -fx-background-color: #fffdf8; -fx-text-fill: #1f1c17; -fx-border-color: #d9590f; }
+
+.status-bar { -fx-background-color: #f1ece2; -fx-border-color: #d9d1c1 transparent transparent transparent; }
+.status-bar .label { -fx-text-fill: #6b655a; }
+
+.tooltip { -fx-background-color: #fffdf8; -fx-text-fill: #2b2b2b; -fx-border-color: #d9590f; }
+
+.dialog-pane { -fx-background-color: #fbf8f2; }
+.dialog-pane > .header-panel { -fx-background-color: #f1ece2; }
+.dialog-pane .label { -fx-text-fill: #2b2b2b; }
+.dialog-pane.themed-dialog { -fx-border-color: #cfc6b5; }
+.dialog-header-panel { -fx-background-color: #f1ece2; -fx-border-color: transparent transparent #ddd5c6 transparent; }
+.dialog-pane .dialog-header-text { -fx-text-fill: #1f1c17; }
+
+/* ---------- custom window chrome ---------- */
+.window-frame { -fx-border-color: #cfc6b5; }
+.title-bar { -fx-background-color: linear-gradient(to right, #eadfcc 0%, #f1ece2 45%, #f1ece2 70%, #ece4d6 100%); }
+.title-text { -fx-text-fill: #3b352b; }
+.title-menu .menu:hover, .title-menu .menu:showing { -fx-background-color: #e2dac9; }
+.window-button .window-glyph { -fx-stroke: #3b352b; }
+.window-button:hover { -fx-background-color: #e2dac9; }
+.window-button:pressed { -fx-background-color: #d6ccb8; }
+.window-button.close:hover { -fx-background-color: #e5484d; }
+
+/* ---------- label suggestions ---------- */
+.suggest-list { -fx-background-color: #fffdf8; -fx-border-color: #d3cab8; -fx-effect: dropshadow(gaussian, rgba(60, 50, 30, 0.25), 10, 0.2, 0, 3); }
+.suggest-list .list-cell { -fx-text-fill: #2b2b2b; }
+.suggest-list .list-cell:hover { -fx-background-color: #f4ebdd; }
+.suggest-list .list-cell:selected { -fx-background-color: #e8743a; -fx-text-fill: white; }
+
+/* ---------- relationship style (side panel) ---------- */
+.rel-swatch { -fx-border-color: rgba(0, 0, 0, 0.18); }
+.rel-swatch:hover { -fx-border-color: #2b2b2b; }
+.rel-swatch.active { -fx-border-color: #d9590f; }
+.rel-swatch-auto.active { -fx-border-color: #d9590f; }
+.rel-arrow-glyph { -fx-text-fill: #3b352b; }
+.rel-color-picker { -fx-background-color: #fffdf8; -fx-border-color: #d3cab8; }
+.rel-color-picker .color-picker-label { -fx-text-fill: #2b2b2b; }
+.rel-color-picker .arrow { -fx-background-color: #5a544a; }
+.slider .track { -fx-background-color: #ddd5c6; }
+.slider .thumb { -fx-background-color: #d9590f, #fffdf8; }
+.slider .thumb:hover { -fx-background-color: #e8743a, white; }
+
+/* ---------- dialogs: background / topic colours ---------- */
+.bg-dialog .toggle-button { -fx-background-color: #fffdf8; -fx-border-color: #d3cab8; -fx-text-fill: #2b2b2b; }
+.bg-dialog .toggle-button:hover { -fx-background-color: #f4ebdd; }
+.bg-dialog .toggle-button:selected { -fx-background-color: #f6d2b8; -fx-border-color: #d9590f; -fx-text-fill: #1f1c17; }
+.bg-preview { -fx-border-color: #cfc6b5; }
+.bg-dialog .check-box { -fx-text-fill: #2b2b2b; }
+.bg-dialog .check-box .box { -fx-background-color: #fffdf8; -fx-border-color: #b9af9c; }
+.bg-dialog .check-box:selected .mark { -fx-background-color: #d9590f; }
+.bg-dialog .text-field { -fx-background-color: #fffdf8; -fx-text-fill: #23201b; -fx-border-color: #d3cab8; }
+
+/* ---------- notes window ---------- */
+.note-card { -fx-background-color: #fffdf8; -fx-border-color: #ddd5c6; }
+.note-image-scroll { -fx-background: #efe9dd; }
+
+/* ---------- drop-down buttons (theme, sticker style) ---------- */
+.combo-box-base, .choice-box { -fx-background-color: #cfc6b5, #fffdf8; -fx-background-insets: 0, 1; -fx-background-radius: 6, 5; }
+.combo-box-base:hover, .choice-box:hover { -fx-background-color: #b9af9c, #fbf5ea; }
+.combo-box-base:focused { -fx-background-color: #d9590f, #fffdf8; }
+.combo-box-base > .arrow-button > .arrow, .choice-box > .open-button > .arrow { -fx-background-color: #5a544a; }

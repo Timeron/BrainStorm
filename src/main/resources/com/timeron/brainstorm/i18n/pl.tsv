@@ -38,6 +38,7 @@ Sticker	Naklejka
 Illustration…	Ilustracja…
 Import map…	Importuj mapę…
 View	Widok
+Light interface	Jasny interfejs
 Background…	Tło…
 Topic colors…	Kolory tematów…
 Zoom in	Powiększ
@@ -70,6 +71,17 @@ Redo (Ctrl+Y)	Ponów (Ctrl+Y)
 Hide button descriptions	Ukryj opisy przycisków
 Show button descriptions	Pokaż opisy przycisków
 Map theme	Motyw mapy
+Switch to light	Przełącz na jasny
+Switch to dark	Przełącz na ciemny
+Keep dark	Zostaw ciemny
+Keep light	Zostaw jasny
+Application colours	Kolory aplikacji
+Switch the application to light colours?	Przełączyć aplikację na jasne kolory?
+Switch the application back to dark colours?	Przywrócić ciemne kolory aplikacji?
+The %s theme is drawn on light paper and looks best with a light application. You can change it any time in View → Light interface.	Motyw %s jest rysowany na jasnym papierze i najlepiej wygląda z jasną aplikacją. Możesz to zmienić w każdej chwili: Widok → Jasny interfejs.
+The %s theme is dark and looks best with a dark application. You can change it any time in View → Light interface.	Motyw %s jest ciemny i najlepiej wygląda z ciemną aplikacją. Możesz to zmienić w każdej chwili: Widok → Jasny interfejs.
+Don't ask again	Nie pytaj ponownie
+Dark interface	Ciemny interfejs
 Untitled	Bez tytułu
 Open map	Otwórz mapę
 Opened %s	Otwarto %s
@@ -163,15 +175,20 @@ Click a level, then a colour of the palette (or Custom).	Kliknij warstwę, a pot
 %d level	%d warstwę
 %d levels	%d warstwy|%d warstw
 Theme: %s	Motyw: %s
+Stickers: as the theme says	Naklejki: zgodnie z motywem
+Stickers: sketch	Naklejki: szkic
+Stickers: colour	Naklejki: kolorowe
 Select a topic first.	Najpierw zaznacz temat.
 Select a topic to add a marker.	Zaznacz temat, aby dodać marker.
 Cannot read illustration: %s	Nie można odczytać ilustracji: %s
 Select a topic, then pick the illustration.	Zaznacz temat, a potem wybierz ilustrację.
 %s imported (scaled to max %d px).	Zaimportowano: %s (zmniejszone do maks. %d px).
 Summary topics cannot have siblings.	Temat podsumowania nie może mieć tematów obok.
+New Topic	Nowy temat
 Main Topic	Temat główny
 Subtopic	Podtemat
 Summary topics cannot have subtopics.	Temat podsumowania nie może mieć podtematów.
+New topic added. Press Tab to add subtopics to it.	Dodano nowy temat. Naciśnij Tab, aby dodać do niego podtematy.
 Select the topic or boundary the relationship should start from.	Zaznacz temat lub ramkę, od której ma zaczynać się relacja.
 Relationship: click the target topic or boundary (Esc to cancel).	Relacja: kliknij temat lub ramkę docelową (Esc anuluje).
 Relationship created – type its description (Enter to confirm, Esc to skip). Select it and drag the two vector handles to shape the curve.	Relacja utworzona – wpisz jej opis (Enter zatwierdza, Esc pomija). Zaznacz ją i przeciągnij dwa uchwyty, aby zmienić kształt krzywej.
@@ -236,6 +253,7 @@ Dashed	Przerywana
 ↔ Both ends	↔ Na obu końcach
 — None	— Bez grotów
 → End only	→ Tylko na końcu
+New topic here	Nowy temat tutaj
 New floating topic	Nowy temat swobodny
 Paste here	Wklej tutaj
 Imported – read-only	Zaimportowane – tylko do odczytu
@@ -340,6 +358,11 @@ No stickers of your own yet. Add pictures – a PNG with a transparent backgroun
 Add stickers…	Dodaj naklejki…
 Pictures are scaled down to max %d px and kept for all your maps. Right-click a sticker to rename or delete it.	Obrazy są zmniejszane do maks. %d px i dostępne we wszystkich Twoich mapach. Prawy przycisk na naklejce – zmiana nazwy lub usunięcie.
 Remove sticker / image	Usuń naklejkę / obraz
+Colour	Kolorowe
+Sketch (pencil)	Szkic (ołówek)
+As the theme says	Zgodnie z motywem
+How the stickers of this map are drawn: in colour or as a pencil sketch. 'As the theme says' sketches them in the Pencil theme and colours them elsewhere.	Jak rysowane są naklejki tej mapy: w kolorze albo jako szkic ołówkiem. „Zgodnie z motywem” – szkic w motywie Ołówek, kolor w pozostałych.
+Style	Styl
 Rename…	Zmień nazwę…
 Delete from list	Usuń z listy
 No sticker matches “%s”.	Żadna naklejka nie pasuje do „%s”.
@@ -450,6 +473,7 @@ Black hole	Czarna dziura
 Constellation	Gwiazdozbiór
 Alien	Kosmita
 Space	Kosmos
+Pencil	Ołówek
 Emotions	Emocje
 Smile	Uśmiech
 Laugh	Śmiech
@@ -512,7 +536,6 @@ Lock	Kłódka
 Clock	Zegar
 Calendar	Kalendarz
 Book	Książka
-Pencil	Ołówek
 Money	Pieniądze
 Chart	Wykres
 Search	Szukaj

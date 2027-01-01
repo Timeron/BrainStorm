@@ -71,6 +71,11 @@ otworzysz przez **Help → Open demo map**.
   centralnego. Każda gałąź dostaje własny kolor.
 - **Sub-Topic** – podtematy dowolnego poziomu.
 - **Floating Topic** – temat swobodny, niepołączony z drzewem; może mieć własne podtematy.
+- **New topic here** (*Nowy temat tutaj*) – prawy przycisk na pustym tle: nowy, samodzielny temat w miejscu
+  kliknięcia, wyglądający jak **temat główny (druga warstwa)** – z kolorem kolejnej gałęzi, bez przerywanej
+  obwódki tematu swobodnego. Jest początkiem nowego drzewa: **Tab** dodaje do niego podtematy (w stylu
+  podtematów), **Enter** – kolejny taki samodzielny temat pod spodem. Można go przeciągać, a przeciągnięty na
+  inny temat zostaje do niego dołączony.
 
 ### Dodawanie
 | Czynność | Sposób |
@@ -79,6 +84,7 @@ otworzysz przez **Help → Open demo map**.
 | Temat na tym samym poziomie (przed zaznaczonym) | **Shift+Enter** |
 | Podtemat | **Tab** lub **Insert**, przycisk *Sub-Topic* |
 | Temat swobodny | dwuklik na pustym tle (w miejscu kliknięcia), przycisk *Floating*, menu kontekstowe tła *New floating topic* |
+| Samodzielny temat w stylu tematu głównego | menu kontekstowe tła *New topic here* (w miejscu kliknięcia) |
 
 Gdy zaznaczony jest temat centralny, *Topic* dodaje nowy temat główny.
 Nowy temat od razu otwiera pole edycji tytułu.
@@ -264,6 +270,18 @@ Naklejki to kolorowe obrazki wyświetlane nad tytułem tematu.
 - Temat może mieć jeden obrazek: naklejka zastępuje ilustrację i odwrotnie.
 - **Remove sticker / image** (zakładka *Stickers*) lub **Remove image** (zakładka *Topic*) usuwa naklejkę.
 
+### Styl naklejek: kolorowe lub szkic
+Lista **Style** (*Styl*) na górze zakładki *Stickers* określa, jak rysowane są naklejki **tej mapy**:
+- **As the theme says** (*Zgodnie z motywem*, domyślnie) – w motywie *Pencil* (*Ołówek*) naklejki są szkicem,
+  w pozostałych motywach są kolorowe;
+- **Colour** (*Kolorowe*) – zawsze kolorowe obrazki;
+- **Sketch (pencil)** (*Szkic (ołówek)*) – zawsze szkic ołówkiem: kontur i granice kolorów rysowane kreską,
+  ciemniejsze miejsca zakreskowane (najciemniejsze – kreskowaniem krzyżowym). Na jasnym tle kreska jest
+  grafitowa, na ciemnym (np. *Space*) – jasna jak kreda.
+
+Dotyczy to wszystkich naklejek, także Twoich własnych, na tematach i ramkach. Ustawienie zapisuje się w mapie
+i można je cofnąć (Ctrl+Z). Eksport do XMind zawsze zapisuje naklejki kolorowe.
+
 ### Własne naklejki
 W zakładce *Stickers*, pod kosmicznymi naklejkami, jest sekcja **My stickers** (*Moje naklejki*).
 - **Add stickers…** (*Dodaj naklejki…*) dodaje obrazy z plików (PNG, JPG, GIF, BMP, TIFF, można wybrać kilka
@@ -399,6 +417,24 @@ Wybór: lista **Theme** na pasku narzędzi lub **View → Theme**. Motyw jest za
 - **Space** – ciemne, gwiaździste tło z mgławicami, świecące, kolorowe gałęzie, zaokrąglone tematy.
 - **Blue** – płaskie, granatowo-morskie tło, temat centralny z cyjanową obwódką, niebieskie tematy
   główne, ciemnoniebieskie podtematy połączone łamanymi liniami, niebieskie relacje.
+- **Pencil** (*Ołówek*) – szkic ołówkiem na papierze: kremowe tło z delikatnym ziarnem, obrysy tematów
+  i połączenia rysowane „odręcznie” podwójną, lekko drżącą grafitową kreską (końce kreski lekko zachodzą
+  na siebie), pismo odręczne (czcionka *Segoe Print*). **Każdy kolejny poziom ma cieńszą linię**: temat
+  centralny najgrubszą, tematy główne cieńszą, podtematy jeszcze cieńszą itd. – tak samo połączenia
+  prowadzące do tematów danego poziomu. Kształt kreski jest stały dla danego tematu (nie zmienia się przy
+  odświeżaniu). Działa też z *Topic colors* (obrysy w kolorach warstw) i z własnym tłem mapy.
+
+W polskiej wersji nazwy motywów to *Kosmos*, *Niebieski* i *Ołówek*.
+
+### Jasny interfejs
+**View → Light interface** (*Widok → Jasny interfejs*) przełącza kolory samej aplikacji – paska tytułu, menu,
+paska narzędzi, panelu bocznego, okien dialogowych i okna notatek – na jasne, ciepłe „papierowe” (zaznaczone)
+lub z powrotem na ciemne. Mapa zachowuje swój motyw. Ustawienie jest zapamiętywane dla następnych uruchomień.
+
+Przy **zmianie motywu** program pyta, czy dopasować kolory aplikacji: po wybraniu *Pencil* proponuje jasny
+interfejs (*Switch to light* / *Keep dark*), a po powrocie do *Space* lub *Blue* z jasnym interfejsem – ciemny
+(*Switch to dark* / *Keep light*). Zaznacz **Don't ask again** (*Nie pytaj ponownie*), aby program więcej nie
+pytał; przełącznik w menu *View* działa dalej. Otwarcie mapy z innym motywem niczego nie zmienia ani nie pyta.
 
 ### Język interfejsu
 **View → Language** (po polsku: **Widok → Język**) – *English* lub *Polski*. Zmiana działa od razu:
@@ -442,7 +478,7 @@ Zmiana motywu nie zmienia własnego tła; aby wrócić do tła motywu, wybierz *
 
 ### Kolory tematów według warstw
 **View → Topic colors…** (**Ctrl+Shift+C**) lub *Topic colors…* w menu prawego przycisku na pustym tle.
-Warstwa (poziom) to głębokość tematu w drzewie: **warstwa 1** – temat centralny (i tematy swobodne),
+Warstwa (poziom) to głębokość tematu w drzewie: **warstwa 1** – temat centralny (i tematy swobodne; tematy dodane przez *New topic here* są w warstwie 2),
 **warstwa 2** – tematy główne, **warstwa 3** – podtematy itd. Kolor warstwy dostaje wypełnienie i ramka
 tematu oraz linia, która do niego prowadzi.
 
@@ -510,7 +546,7 @@ Prawy przycisk myszy otwiera menu zależne od miejsca kliknięcia:
 
 | Miejsce | Pozycje |
 |---|---|
-| Puste tło | New floating topic, Paste here, Fit map, Center central topic, Background…, Topic colors… |
+| Puste tło | New topic here, New floating topic, Paste here, Fit map, Center central topic, Background…, Topic colors… |
 | Temat | Topic (sibling) / Add main topic, Sub-Topic, Copy, Cut, Paste as subtopic, Edit title, Notes…, Labels…, Link…, Open link, Markers…, Sticker…, Illustration…, Remove image, Relationship, Boundary, Summary, Delete |
 | Relacja | Edit label, Reverse direction, Reset curve, Color, Opacity, Line style, Arrows, Reset style, Delete |
 | Ramka | Edit description, Relationship from here, Markers…, Sticker…, Illustration…, Clear markers, Remove image, Delete boundary |

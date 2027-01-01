@@ -26,6 +26,15 @@ public class Topic {
     public List<String> markers = new ArrayList<>();
     /** Centre position, used only for floating topics. */
     public Double x, y;
+    /**
+     * A free-standing topic placed on the map background ("New topic here"): drawn like a main topic (the second
+     * level) and the start of its own tree. Only matters for floating topics; null/false = an ordinary floating topic.
+     */
+    public Boolean standalone;
+
+    public boolean isStandalone() {
+        return Boolean.TRUE.equals(standalone);
+    }
 
     /**
      * Set on the topic that imports another map ("import root"): the absolute path of the imported .bstorm file.

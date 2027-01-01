@@ -160,6 +160,19 @@
 .list-cell:filled:selected { -fx-background-color: #2a2370; }
 .list-cell .label { -fx-text-fill: #e6ebff; }
 .list-cell .hint { -fx-text-fill: #8f9bc4; }
+/* drop-down lists: modena derives the text colour of hovered / selected items from the accent, which made
+   them dark on the dark popup – keep the text light in every state */
+.list-cell, .list-cell:filled:hover, .list-cell:filled:selected, .list-cell:filled:focused { -fx-text-fill: #e6ebff; }
+.combo-box-popup .list-view { -fx-background-color: #0f1633; -fx-border-color: #2c3770; -fx-border-radius: 4; -fx-background-radius: 4; }
+.combo-box-popup .list-view .list-cell:filled:hover,
+.combo-box-popup .list-view .list-cell:filled:focused { -fx-background-color: #24306a; -fx-text-fill: white; }
+.combo-box-popup .list-view .list-cell:filled:selected { -fx-background-color: #3a2f9a; -fx-text-fill: white; }
+.combo-box .list-cell { -fx-text-fill: #e6ebff; }
+
+.theme-label { -fx-text-fill: #9fb0d0; }
+.locked-info { -fx-text-fill: #ffd166; }
+.note-card { -fx-background-color: #0e1530; -fx-background-radius: 8; -fx-border-color: #2a3570; -fx-border-radius: 8; }
+.note-image-scroll { -fx-background: #070b1d; }
 
 /* ---------- map ---------- */
 .map-editor {

@@ -69,10 +69,11 @@ class TopicView extends VBox {
     private final boolean levelColored;
 
     TopicView(Topic topic, Kind kind, Color color, Image illustration, MapTheme theme) {
-        this(topic, kind, color, illustration, theme, false);
+        this(topic, kind, color, illustration, theme, false, null);
     }
 
-    TopicView(Topic topic, Kind kind, Color color, Image illustration, MapTheme theme, boolean levelColored) {
+    /** @param stickerInk pencil colour of a sketched sticker; null = the sticker in colour */
+    TopicView(Topic topic, Kind kind, Color color, Image illustration, MapTheme theme, boolean levelColored, Color stickerInk) {
         this.levelColored = levelColored;
         this.topic = topic;
         this.kind = kind;
@@ -92,6 +93,11 @@ class TopicView extends VBox {
         };
 
         setUserData(new Hit(Hit.Kind.TOPIC, topic.id));
+        if (theme.sketch) {
+            outline.setManaged(false);
+            outline.setMouseTransparent(true);
+            getChildren().add(outline);
+        }
         setAlignment(Pos.CENTER);
         setSpacing(kind == Kind.ROOT ? 6 : 4);
         setPickOnBounds(true);
@@ -104,7 +110,7 @@ class TopicView extends VBox {
 
         // sticker or imported illustration
         if (topic.sticker != null) {
-            ImageView iv = new ImageView(Stickers.image(topic.sticker));
+            ImageView iv = new ImageView(Stickers.image(topic.sticker, stickerInk));
             iv.setFitWidth(kind == Kind.ROOT ? 64 : 52);
             iv.setFitHeight(kind == Kind.ROOT ? 64 : 52);
             iv.setPreserveRatio(true); // the user's own stickers need not be square
@@ -137,7 +143,7 @@ class TopicView extends VBox {
         title.setStyle(fontCss() + "-fx-text-fill: " + SpaceTheme.css(textColor()) + ";");
         double maxWidth = kind == Kind.ROOT ? 320 : 240;
         Text probe = new Text(title.getText());
-        probe.setFont(Font.font("Segoe UI", weight, fontSize));
+        probe.setFont(Font.font(theme.fontFamily, weight, fontSize));
         if (probe.getLayoutBounds().getWidth() > maxWidth) title.setPrefWidth(maxWidth);
         title.setMinHeight(Region.USE_PREF_SIZE);
         title.setMinWidth(Region.USE_PREF_SIZE);
@@ -171,6 +177,33 @@ class TopicView extends VBox {
         return topic;
     }
 
+    // ------------------------------------------------------------------ pencil outline
+
+    private final javafx.scene.Group outline = new javafx.scene.Group();
+    private double outlineRadius, outlineW = -1, outlineH = -1;
+
+    /** Level of the topic in the tree (0 = central topic), for the pencil's line width. */
+    private int level() {
+        return switch (kind) {
+            case ROOT -> 0;
+            case MAIN, FLOATING -> 1;
+            case SUMMARY -> 2;
+            default -> Math.max(2, topic.depth());
+        };
+    }
+
+    @Override
+    protected void layoutChildren() {
+        super.layoutChildren();
+        if (!theme.sketch) return;
+        double w = getWidth(), h = getHeight();
+        if (w == outlineW && h == outlineH) return;
+        outlineW = w;
+        outlineH = h;
+        Color c = levelColored ? color.darker() : kind == Kind.ROOT ? theme.rootStroke : theme.line(color);
+        outline.getChildren().setAll(Sketch.roundedRect(w, h, outlineRadius, topic.id.hashCode(), c, Sketch.width(level())));
+    }
+
     Kind kind() {
         return kind;
     }
@@ -181,7 +214,7 @@ class TopicView extends VBox {
             case SEMI_BOLD -> "600";
             default -> "normal";
         };
-        return String.format(Locale.ROOT, "-fx-font-family: 'Segoe UI'; -fx-font-size: %.0fpx; -fx-font-weight: %s;", fontSize, w);
+        return String.format(Locale.ROOT, "-fx-font-family: '%s'; -fx-font-size: %.0fpx; -fx-font-weight: %s;", theme.fontFamily, fontSize, w);
     }
 
     void setSelected(boolean selected) {
@@ -262,6 +295,14 @@ class TopicView extends VBox {
                 width = 1.2;
             }
         }
+        if (theme.sketch) { // the outline is drawn by hand (see layoutChildren); paper shows through
+            fill = kind == Kind.ROOT ? theme.rootFill : theme.subFill;
+            if (levelColored) fill = SpaceTheme.mix(color, theme.background, kind == Kind.ROOT ? 0.22 : 0.12);
+            stroke = Color.TRANSPARENT;
+            style = BorderStrokeStyle.SOLID;
+            fx = null;
+            outlineRadius = radius;
+        }
         List<BorderStroke> strokes = new ArrayList<>();
         strokes.add(new BorderStroke(stroke, style, r, new BorderWidths(width)));
         if (selected || dropTarget) {
@@ -279,11 +320,11 @@ class TopicView extends VBox {
         return new DropShadow(BlurType.GAUSSIAN, SpaceTheme.alpha(c, 0.7), radius, spread, 0, 0);
     }
 
-    private static Node icon(String svg, Hit hit, String tip) {
+    private Node icon(String svg, Hit hit, String tip) {
         SVGPath p = new SVGPath();
         p.setContent(svg);
         p.setFill(null);
-        p.setStroke(Color.web("#bcd0ff"));
+        p.setStroke(theme.iconColor);
         p.setStrokeWidth(1.3);
         p.setStrokeLineCap(StrokeLineCap.ROUND);
         p.setStrokeLineJoin(StrokeLineJoin.ROUND);

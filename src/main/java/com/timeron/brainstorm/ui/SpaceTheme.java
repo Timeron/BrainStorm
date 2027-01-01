@@ -65,6 +65,17 @@ public final class SpaceTheme {
         extraStylesheet = resourcePath;
     }
 
+    private static boolean light;
+
+    /** Light application colours (View → Light interface): light.css goes on top of the other stylesheets. */
+    public static void setLight(boolean on) {
+        light = on;
+    }
+
+    public static boolean isLight() {
+        return light;
+    }
+
     public static List<String> stylesheets() {
         List<String> out = new ArrayList<>();
         URL css = stylesheet();
@@ -73,7 +84,24 @@ public final class SpaceTheme {
             URL extra = SpaceTheme.class.getResource(extraStylesheet);
             if (extra != null) out.add(extra.toExternalForm());
         }
+        if (light) {
+            URL l = SpaceTheme.class.getResource("/com/timeron/brainstorm/light.css");
+            if (l != null) out.add(l.toExternalForm());
+        }
         return out;
+    }
+
+    /** Re-applies {@link #stylesheets()} to every open window that uses them (main window, notes windows, popups). */
+    public static void restyleOpenWindows() {
+        URL css = stylesheet();
+        if (css == null) return;
+        String base = css.toExternalForm();
+        for (javafx.stage.Window w : new ArrayList<>(javafx.stage.Window.getWindows())) {
+            javafx.scene.Scene sc = w.getScene();
+            if (sc == null) continue;
+            if (sc.getStylesheets().contains(base)) sc.getStylesheets().setAll(stylesheets());
+            if (sc.getRoot() != null && sc.getRoot().getStylesheets().contains(base)) sc.getRoot().getStylesheets().setAll(stylesheets());
+        }
     }
 
     public static <T extends Dialog<?>> T style(T dialog) {

@@ -14,6 +14,7 @@ Przykładową mapę pokazuje *Help → Open demo map*.
 | Nowy temat (rodzeństwo) | **Enter** (Shift+Enter – przed zaznaczonym) |
 | Podtemat (Sub-Topic) | **Tab** lub **Insert** |
 | Temat swobodny (Floating) | dwuklik na pustym tle |
+| Nowy temat w stylu tematu głównego | prawy przycisk na pustym tle → *New topic here*; Tab dodaje do niego podtematy |
 | Edycja tytułu | **F2**, dwuklik albo po prostu zacznij pisać |
 | Usunięcie | **Delete** |
 | Nawigacja | strzałki |
@@ -51,7 +52,9 @@ końcu paska włącza opisy przycisków.
 ## Widok
 - Ctrl+kółko – zoom, kółko / przeciąganie tła – przesuwanie, Ctrl+9 – dopasuj mapę, Ctrl+H – wyśrodkuj.
 - Język: *View → Language* / *Widok → Język* – English lub Polski; zmiana działa od razu i jest zapamiętywana.
-- Motyw: lista *Theme* na pasku narzędzi lub *View → Theme* (Space / Blue).
+- Motyw: lista *Theme* na pasku narzędzi lub *View → Theme* (Space / Blue / Pencil – szkic ołówkiem na papierze, cieńsze linie na kolejnych poziomach).
+- Jasny interfejs: *View → Light interface*; przy zmianie motywu na *Pencil* (i z powrotem) program pyta, czy przełączyć kolory aplikacji.
+- Styl naklejek: lista *Style* w zakładce *Stickers* – *As the theme says* (szkic w motywie Pencil), *Colour* lub *Sketch (pencil)*.
 - Tło mapy: *View → Background…* (Ctrl+Shift+B) – tło motywu, kolor z palety albo gradient
   z ustawieniem kąta osi i przesunięcia; podgląd na żywo, *Apply* zapisuje.
 - Kolory tematów: *View → Topic colors…* (Ctrl+Shift+C) – według gałęzi (motyw), według warstw

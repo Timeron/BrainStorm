@@ -46,6 +46,16 @@ public final class MapTheme {
     Color text;
     Color darkText;
 
+    // hand-drawn look
+    /** true: topics and connectors are drawn as wobbly pencil strokes, thinner with every level (see {@link Sketch}). */
+    boolean sketch;
+    /** Paper grain on the background. */
+    boolean paper;
+    /** Font of the topic titles. */
+    String fontFamily = "Segoe UI";
+    /** Colour of the small icons on topics (notes, link, import). */
+    Color iconColor = Color.web("#bcd0ff");
+
     // decorations
     Color relationship;
     Color selection;
@@ -63,7 +73,8 @@ public final class MapTheme {
 
     public static final MapTheme SPACE = space();
     public static final MapTheme BLUE = blue();
-    public static final List<MapTheme> ALL = List.of(SPACE, BLUE);
+    public static final MapTheme PENCIL = pencil();
+    public static final List<MapTheme> ALL = List.of(SPACE, BLUE, PENCIL);
 
     public static MapTheme byId(String id) {
         for (MapTheme t : ALL) if (t.id.equals(id)) return t;
@@ -131,6 +142,42 @@ public final class MapTheme {
         return t;
     }
 
+    /** Sketchbook: warm paper, graphite outlines drawn by hand (thinner for every level), handwriting font. */
+    private static MapTheme pencil() {
+        MapTheme t = new MapTheme("pencil", "Pencil");
+        t.starfield = false;
+        t.paper = true;
+        t.sketch = true;
+        t.background = Color.web("#f3eee2");
+        t.stylesheet = null;
+        t.branches = new Color[]{ // graphite with a faint tint, so branches still differ a little
+                Color.web("#3a3a3a"), Color.web("#4a4038"), Color.web("#38434f"),
+                Color.web("#3f4a3c"), Color.web("#4d3b45"), Color.web("#46423a")
+        };
+        t.rootLine = Color.web("#333333");
+        t.floating = Color.web("#555555");
+        t.subConnector = Connector.CURVE;
+        t.glow = false;
+        t.rootFill = Color.web("#faf7ef");
+        t.rootStroke = Color.web("#2b2b2b");
+        t.rootText = Color.web("#222222");
+        t.rootFontSize = 24;
+        t.rootRadius = 24;
+        t.solidMain = false;
+        t.mainRadius = 12;
+        t.subRadius = 9;
+        t.subFill = Color.web("#faf7ef");
+        t.subBorder = true;
+        t.text = Color.web("#262626");
+        t.darkText = Color.web("#262626");
+        t.fontFamily = "Segoe Print";
+        t.iconColor = Color.web("#4a4a4a");
+        t.relationship = Color.web("#6a6a6a");
+        t.selection = Color.web("#e8590c");
+        t.drop = Color.web("#2f9e44");
+        return t;
+    }
+
     // ------------------------------------------------------------------ helpers
 
     /** Readable text colour on the given fill. */
@@ -151,10 +198,28 @@ public final class MapTheme {
     void paintBackground(Starfield stars, GraphicsContext g, double w, double h, double panX, double panY) {
         if (starfield) {
             stars.draw(g, w, h, panX, panY);
+        } else if (paper) {
+            Sketch.paper(g, background, w, h, panX, panY);
         } else {
             g.setFill(background);
             g.fillRect(0, 0, w, h);
         }
+    }
+
+    /** Pencil colour for sketched stickers: graphite on light backgrounds, chalk on dark ones. */
+    Color sketchInk() {
+        double lum = 0.2126 * background.getRed() + 0.7152 * background.getGreen() + 0.0722 * background.getBlue();
+        return lum > 0.5 ? Color.web("#2e2e2e") : Color.web("#e9e4d8");
+    }
+
+    /** Whether the application looks best with light colours in this theme (offered when the theme is chosen). */
+    public boolean prefersLightInterface() {
+        return paper;
+    }
+
+    /** Whether stickers are sketched in this theme when the map does not say otherwise. */
+    public boolean sketchesStickers() {
+        return sketch;
     }
 
     public Color background() {
@@ -165,8 +230,9 @@ public final class MapTheme {
         return stylesheet;
     }
 
+    /** The name shown to the user (translated). */
     @Override
     public String toString() {
-        return name;
+        return com.timeron.brainstorm.I18n.tr(name);
     }
 }
