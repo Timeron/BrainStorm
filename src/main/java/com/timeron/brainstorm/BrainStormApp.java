@@ -61,6 +61,7 @@ public class BrainStormApp extends Application {
     private MapCanvas canvas;
     private SidePanel side;
     private IllustrationLibrary library;
+    private IllustrationLibrary stickerLibrary;
     private Path currentFile;
     private final Label status = new Label(help());
     private final Label zoomLabel = new Label("100%");
@@ -81,9 +82,12 @@ public class BrainStormApp extends Application {
         this.stage = stage;
         library = new IllustrationLibrary(IllustrationLibrary.defaultDir());
         library.load();
+        stickerLibrary = new IllustrationLibrary(IllustrationLibrary.stickersDir(), IllustrationLibrary.STICKER_SIZE);
+        stickerLibrary.load();
 
         canvas = new MapCanvas(library);
-        side = new SidePanel(canvas, library);
+        canvas.setStickerLibrary(stickerLibrary);
+        side = new SidePanel(canvas, library, stickerLibrary);
 
         stage.initStyle(StageStyle.UNDECORATED);
         chrome = new WindowChrome(stage, buildMenu(), this::requestExit);
@@ -150,7 +154,7 @@ public class BrainStormApp extends Application {
         labeledTools.clear();
         themeGroup.getToggles().clear();
         chrome.setMenu(buildMenu());
-        side = new SidePanel(canvas, library);
+        side = new SidePanel(canvas, library, stickerLibrary);
         wireSidePanel();
         root.setTop(new VBox(chrome.bar(), buildToolbar()));
         root.setRight(side);
@@ -473,6 +477,14 @@ public class BrainStormApp extends Application {
 
     /** Makes the pictures embedded in a map available in the illustration list. */
     private void registerIllustrations(MindMap m) {
+        for (Map.Entry<String, Illustration> e : m.stickers.entrySet()) { // the user's own stickers, too
+            if (e.getValue() == null || e.getValue().png == null) continue;
+            try {
+                stickerLibrary.add(Base64.getDecoder().decode(e.getValue().png), e.getValue().name);
+            } catch (IllegalArgumentException | IOException ignored) {
+                // skip a broken picture
+            }
+        }
         for (Map.Entry<String, Illustration> e : m.illustrations.entrySet()) {
             if (e.getValue().png == null) continue;
             try {

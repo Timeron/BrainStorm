@@ -156,8 +156,8 @@ Click a level, then a colour of the palette (or Custom).	Kliknij warstwę, a pot
 Theme: %s	Motyw: %s
 Select a topic first.	Najpierw zaznacz temat.
 Select a topic to add a marker.	Zaznacz temat, aby dodać marker.
-Select a topic, then pick the illustration.	Zaznacz temat, a potem wybierz ilustrację.
 Cannot read illustration: %s	Nie można odczytać ilustracji: %s
+Select a topic, then pick the illustration.	Zaznacz temat, a potem wybierz ilustrację.
 %s imported (scaled to max %d px).	Zaimportowano: %s (zmniejszone do maks. %d px).
 Summary topics cannot have siblings.	Temat podsumowania nie może mieć tematów obok.
 Main Topic	Temat główny
@@ -274,7 +274,7 @@ Link to another topic of this map	Link do innego tematu tej mapy
 Open	Otwórz
 Open the link	Otwórz link
 Remove the link	Usuń link
-Choose a space sticker	Wybierz kosmiczną naklejkę
+Choose a sticker	Wybierz naklejkę
 Choose or import an illustration	Wybierz lub zaimportuj ilustrację
 Labels	Etykiety
 Image	Obraz
@@ -289,19 +289,26 @@ Link to topic	Link do tematu
 Choose the topic to link to	Wybierz temat, do którego prowadzi link
 Click to add or remove. One marker per group; picking another replaces it. Click a marker on the map to change it quickly.	Kliknij, aby dodać lub usunąć. Jeden marker z grupy; wybranie innego zastępuje poprzedni. Kliknij marker na mapie, aby szybko go zmienić.
 Remove all markers	Usuń wszystkie markery
-Space stickers: click one to put it on the selected topics or boundary.	Kosmiczne naklejki: kliknij, aby dodać ją do zaznaczonych tematów lub ramki.
+Click a sticker to put it on the selected topics or boundary.	Kliknij naklejkę, aby dodać ją do zaznaczonych tematów lub ramki.
+No stickers of your own yet. Add pictures – a PNG with a transparent background looks best – or drop image files here.	Nie masz jeszcze własnych naklejek. Dodaj obrazy – najlepiej wygląda PNG z przezroczystym tłem – albo upuść tu pliki obrazów.
+Add stickers…	Dodaj naklejki…
+Pictures are scaled down to max %d px and kept for all your maps. Right-click a sticker to rename or delete it.	Obrazy są zmniejszane do maks. %d px i dostępne we wszystkich Twoich mapach. Prawy przycisk na naklejce – zmiana nazwy lub usunięcie.
 Remove sticker / image	Usuń naklejkę / obraz
+My stickers	Moje naklejki
+Rename…	Zmień nazwę…
+Delete from list	Usuń z listy
+Add stickers	Dodaj naklejki
+Rename sticker	Zmiana nazwy naklejki
+Name:	Nazwa:
+Remove “%s” from your stickers?\nTopics that already use it keep their sticker.	Usunąć „%s” z Twoich naklejek?\nTematy, które już jej używają, zachowają naklejkę.
 Import images…	Importuj obrazy…
 Any picture (PNG, JPG, GIF, BMP, TIFF) is scaled down to max %d px on its longest side, added to the selected topic and kept in this list for later. You can also drop image files here or onto a topic.	Każdy obraz (PNG, JPG, GIF, BMP, TIFF) jest zmniejszany do maks. %d px na dłuższym boku, dodawany do zaznaczonego tematu i zachowywany na tej liście na później. Pliki obrazów możesz też upuścić tutaj lub na temat.
 Search…	Szukaj…
 No illustrations yet.\nUse “Import images…”.	Brak ilustracji.\nUżyj „Importuj obrazy…”.
 Add to selected topic / boundary	Dodaj do zaznaczonego tematu / ramki
-Rename…	Zmień nazwę…
-Delete from list	Usuń z listy
 Add to topic	Dodaj do tematu
 Rename	Zmień nazwę
 Rename illustration	Zmiana nazwy ilustracji
-Name:	Nazwa:
 Remove “%s” from the illustration list?\nTopics that already use it keep their picture.	Usunąć „%s” z listy ilustracji?\nTematy, które już jej używają, zachowają obraz.
 Nothing selected	Nic nie zaznaczono
 Boundary selected: double-click it to edit its description; use the Markers, Stickers and Illustrations tabs to decorate its tag.	Zaznaczono ramkę: dwuklik edytuje jej opis; zakładki Markery, Naklejki i Ilustracje ozdabiają jej etykietę.
@@ -394,6 +401,83 @@ Satellite	Satelita
 Black hole	Czarna dziura
 Constellation	Gwiazdozbiór
 Alien	Kosmita
+Space	Kosmos
+Emotions	Emocje
+Smile	Uśmiech
+Laugh	Śmiech
+Wink	Mrugnięcie
+In love	Zakochany
+Cool	Na luzie
+Surprised	Zdziwiony
+Sad	Smutny
+Angry	Zły
+Thinking	Zamyślony
+Sleepy	Śpiący
+Party	Impreza
+Animals	Zwierzęta
+Cat	Kot
+Dog	Pies
+Fox	Lis
+Owl	Sowa
+Fish	Ryba
+Bird	Ptak
+Bear	Miś
+Rabbit	Królik
+Bee	Pszczoła
+Turtle	Żółw
+Plants	Rośliny
+Tree	Drzewo
+Spruce	Świerk
+Flower	Kwiat
+Tulip	Tulipan
+Cactus	Kaktus
+Leaf	Liść
+Mushroom	Grzyb
+Sunflower	Słonecznik
+Palm tree	Palma
+Four-leaf clover	Czterolistna koniczyna
+Buildings	Budynki
+House	Dom
+Skyscrapers	Wieżowce
+Castle	Zamek
+Factory	Fabryka
+Lighthouse	Latarnia morska
+Tent	Namiot
+Shop	Sklep
+School	Szkoła
+Vehicles	Pojazdy
+Car	Samochód
+Bus	Autobus
+Bicycle	Rower
+Train	Pociąg
+Plane	Samolot
+Sailboat	Żaglówka
+Truck	Ciężarówka
+Hot-air balloon	Balon
+Objects	Przedmioty
+Idea	Pomysł
+Target	Cel
+Trophy	Puchar
+Gift	Prezent
+Key	Klucz
+Lock	Kłódka
+Clock	Zegar
+Calendar	Kalendarz
+Book	Książka
+Pencil	Ołówek
+Money	Pieniądze
+Chart	Wykres
+Search	Szukaj
+Chat	Rozmowa
+Puzzle	Puzzle
+Weather	Pogoda
+Cloud	Chmura
+Sun and cloud	Słońce i chmura
+Rain	Deszcz
+Storm	Burza
+Snowflake	Płatek śniegu
+Rainbow	Tęcza
+Umbrella	Parasol
 OK	OK
 Yes	Tak
 No	Nie

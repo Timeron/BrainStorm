@@ -366,15 +366,65 @@ public class MapCanvas extends Pane {
         });
     }
 
+    /** Puts one of the user's own stickers (from the sticker library) on the selection, embedding its picture. */
+    public void applyCustomSticker(IllustrationLibrary.Entry entry) {
+        if (entry == null || stickerLibrary == null) return;
+        if (getSelectedBoundary() == null && getSelectedTopics().isEmpty()) {
+            status(tr("Select a topic first."));
+            return;
+        }
+        String png;
+        try {
+            png = Base64.getEncoder().encodeToString(stickerLibrary.bytes(entry));
+        } catch (IOException ex) {
+            status(trf("Cannot read illustration: %s", ex.getMessage()));
+            return;
+        }
+        String id = Stickers.customId(entry.id);
+        Stickers.register(id, entry.name, entry.image());
+        pendingSticker = new String[]{id, entry.name, png};
+        applySticker(id);
+        pendingSticker = null;
+    }
+
+    private String[] pendingSticker;
+    private IllustrationLibrary stickerLibrary;
+
+    public void setStickerLibrary(IllustrationLibrary stickers) {
+        this.stickerLibrary = stickers;
+    }
+
+    /** Makes the user stickers embedded in the map drawable; called before drawing. */
+    private void registerMapStickers() {
+        if (map == null || map.stickers == null) return;
+        for (Map.Entry<String, Illustration> e : map.stickers.entrySet()) {
+            if (Stickers.isRegistered(e.getKey()) || e.getValue() == null || e.getValue().png == null) continue;
+            try {
+                byte[] bytes = Base64.getDecoder().decode(e.getValue().png);
+                Stickers.register(e.getKey(), e.getValue().name,
+                        new javafx.scene.image.Image(new java.io.ByteArrayInputStream(bytes)));
+            } catch (IllegalArgumentException ex) {
+                System.err.println("Broken sticker " + e.getKey() + ": " + ex);
+            }
+        }
+    }
+
     public void applySticker(String stickerId) {
+        String[] embed = pendingSticker;
+        if (embed != null) pendingSticker = null;
+        java.util.function.Consumer<MindMap> store = m -> {
+            if (embed != null) m.stickers.putIfAbsent(embed[0], new Illustration(embed[1], embed[2]));
+        };
         if (getSelectedBoundary() != null) {
             modifyBoundary(b -> {
+                store.accept(map);
                 b.sticker = stickerId;
                 b.illustration = null;
             });
             return;
         }
         modifySelected(t -> {
+            store.accept(map);
             t.sticker = stickerId;
             t.illustration = null;
         });
@@ -786,6 +836,7 @@ public class MapCanvas extends Pane {
     /** Rebuilds every visual from the model. */
     public void refresh() {
         if (map == null) return;
+        registerMapStickers();
         if (getScene() == null) { // measuring text needs CSS, which needs a scene
             if (!refreshPending) {
                 refreshPending = true;

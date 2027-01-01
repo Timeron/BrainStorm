@@ -6,6 +6,17 @@ i dołącza ten plik do archiwum zip.
 
 ## [Unreleased]
 
+### Nowe
+- **Nowe naklejki podzielone na tematy** – obok kosmicznych doszło 69 nowych: *Emocje* (11), *Zwierzęta* (10),
+  *Rośliny* (10), *Budynki* (8), *Pojazdy* (8), *Przedmioty* (15, m.in. żarówka-pomysł, cel, puchar, kalendarz,
+  wykres, lupa) i *Pogoda* (7). W zakładce *Stickers* każdy temat ma własną sekcję. Naklejki są wektorowe,
+  ostre przy każdym powiększeniu i działają z eksportem do PNG i XMind.
+- **Własne naklejki** – w zakładce *Stickers* nowa sekcja *My stickers* (*Moje naklejki*):
+  *Add stickers…* dodaje obrazy z plików (albo upuść pliki na zakładkę). Obraz jest zmniejszany do 128 px
+  z zachowaniem proporcji i dostępny we wszystkich mapach; prawy przycisk – zmiana nazwy lub usunięcie
+  z listy. Użyte naklejki zapisują się w pliku mapy, działają z cofaniem i przechodzą przez eksport
+  i import XMind.
+
 ## [1.0.5] – 2027-01-01
 
 ### Nowe

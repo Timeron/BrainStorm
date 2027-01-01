@@ -31,7 +31,7 @@ końcu paska włącza opisy przycisków.
   w mapie: ↓/↑ wybór, Enter lub Tab wstawia, Esc zamyka listę.
 - **Link** (Ctrl+K) – adres www, plik lub inny temat mapy; kliknięcie ikony otwiera link.
 - **Markers** (Ctrl+Shift+M) – priorytet, postęp, flagi, gwiazdki itp.
-- **Stickers** (Ctrl+Shift+T) – kosmiczne naklejki.
+- **Stickers** (Ctrl+Shift+T) – 83 naklejki w tematach (kosmos, emocje, zwierzęta, rośliny, budynki, pojazdy, przedmioty, pogoda) oraz **własne naklejki** (*My stickers → Add stickers…* lub upuszczenie plików; obraz do 128 px, zapisywany w mapie i dostępny we wszystkich mapach).
 - **Illustration** (Ctrl+Shift+I) – import dowolnego obrazu; zmniejszany do 50 px na dłuższym boku
   i dostępny potem z listy w zakładce *Illustrations*. Obrazy można też upuścić na temat.
 

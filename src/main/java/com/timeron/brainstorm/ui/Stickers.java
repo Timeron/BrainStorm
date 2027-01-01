@@ -32,6 +32,17 @@ import java.util.Map;
 public final class Stickers {
     /** id → display name, in gallery order. */
     public static final Map<String, String> ALL = new LinkedHashMap<>();
+    /** Category title → sticker ids, in gallery order. */
+    public static final Map<String, java.util.List<String>> CATEGORIES = new LinkedHashMap<>();
+
+    private static void category(String title, String... idAndName) {
+        java.util.List<String> ids = new java.util.ArrayList<>();
+        for (int i = 0; i < idAndName.length; i += 2) {
+            ALL.put(idAndName[i], idAndName[i + 1]);
+            ids.add(idAndName[i]);
+        }
+        CATEGORIES.put(title, ids);
+    }
 
     static {
         ALL.put("rocket", "Rocket");
@@ -48,18 +59,63 @@ public final class Stickers {
         ALL.put("blackhole", "Black hole");
         ALL.put("constellation", "Constellation");
         ALL.put("alien", "Alien");
+        CATEGORIES.put("Space", new java.util.ArrayList<>(ALL.keySet()));
+        category("Emotions", "smile", "Smile", "laugh", "Laugh", "wink", "Wink", "love", "In love", "cool", "Cool",
+                "surprised", "Surprised", "sad", "Sad", "angry", "Angry", "thinking", "Thinking", "sleepy", "Sleepy", "party", "Party");
+        category("Animals", "cat", "Cat", "dog", "Dog", "fox", "Fox", "owl", "Owl", "fish", "Fish", "bird", "Bird",
+                "bear", "Bear", "rabbit", "Rabbit", "bee", "Bee", "turtle", "Turtle");
+        category("Plants", "tree", "Tree", "pine", "Spruce", "flower", "Flower", "tulip", "Tulip", "cactus", "Cactus",
+                "leaf", "Leaf", "mushroom", "Mushroom", "sunflower", "Sunflower", "palm", "Palm tree", "clover", "Four-leaf clover");
+        category("Buildings", "house", "House", "skyscraper", "Skyscrapers", "castle", "Castle", "factory", "Factory",
+                "lighthouse", "Lighthouse", "tent", "Tent", "shop", "Shop", "school", "School");
+        category("Vehicles", "car", "Car", "bus", "Bus", "bicycle", "Bicycle", "train", "Train", "plane", "Plane",
+                "sailboat", "Sailboat", "truck", "Truck", "balloon", "Hot-air balloon");
+        category("Objects", "bulb", "Idea", "target", "Target", "trophy", "Trophy", "gift", "Gift", "key", "Key", "lock", "Lock",
+                "clock", "Clock", "calendar", "Calendar", "book", "Book", "pencil", "Pencil", "money", "Money",
+                "chart", "Chart", "magnifier", "Search", "chat", "Chat", "puzzle", "Puzzle");
+        category("Weather", "cloud", "Cloud", "suncloud", "Sun and cloud", "rain", "Rain", "storm", "Storm",
+                "snow", "Snowflake", "rainbow", "Rainbow", "umbrella", "Umbrella");
     }
 
     private static final Map<String, Image> CACHE = new HashMap<>();
+    /** The user's own stickers (id "u-" + hash of the picture) known in this session. */
+    private static final Map<String, Image> CUSTOM = new HashMap<>();
+    private static final Map<String, String> CUSTOM_NAMES = new HashMap<>();
+    public static final String CUSTOM_PREFIX = "u-";
+
+    /** Sticker id of a picture of the user's sticker library. */
+    public static String customId(String libraryId) {
+        return CUSTOM_PREFIX + libraryId;
+    }
+
+    public static boolean isCustom(String id) {
+        return id != null && id.startsWith(CUSTOM_PREFIX);
+    }
+
+    /** Makes a user sticker drawable (from the library or from the map that embeds it). */
+    public static void register(String id, String name, Image image) {
+        if (image == null) return;
+        CUSTOM.put(id, image);
+        if (name != null && !name.isBlank()) CUSTOM_NAMES.put(id, name);
+    }
+
+    public static boolean isRegistered(String id) {
+        return CUSTOM.containsKey(id);
+    }
 
     private Stickers() {
     }
 
     public static String nameOf(String id) {
+        if (isCustom(id)) return CUSTOM_NAMES.getOrDefault(id, com.timeron.brainstorm.I18n.tr("Sticker"));
         return com.timeron.brainstorm.I18n.tr(ALL.getOrDefault(id, id));
     }
 
     public static Image image(String id) {
+        if (isCustom(id)) {
+            Image own = CUSTOM.get(id);
+            if (own != null) return own;
+        }
         Image img = CACHE.get(id);
         if (img == null) {
             img = Images.render(draw(id), 64, 2);
@@ -282,7 +338,11 @@ public final class Stickers {
                         new Circle(38.5, 29.5, 1.8, Color.rgb(255, 255, 255, 0.85)));
                 glow(head, Color.web("#3ddc97"), 12);
             }
-            default -> g.getChildren().add(new Circle(32, 32, 20, Color.GRAY));
+            default -> {
+                Node art = StickerArt.draw(id);
+                if (art != null) return art;
+                g.getChildren().add(new Circle(32, 32, 20, Color.GRAY));
+            }
         }
         return g;
     }

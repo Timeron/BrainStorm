@@ -37,6 +37,8 @@ public class MindMap {
     public List<Summary> summaries = new ArrayList<>();
     /** Illustrations used by topics, keyed by content hash. */
     public Map<String, Illustration> illustrations = new LinkedHashMap<>();
+    /** The user's own stickers used in this map ("u-…" ids), embedded so the map opens anywhere. */
+    public Map<String, Illustration> stickers = new LinkedHashMap<>();
 
     public static MindMap createDefault() {
         MindMap m = new MindMap();
@@ -155,6 +157,10 @@ public class MindMap {
         }
         for (Boundary b : boundaries) if (b.illustration != null) used.add(b.illustration);
         illustrations.keySet().retainAll(used);
+        Set<String> usedStickers = new HashSet<>();
+        for (Topic t : index().values()) if (t.sticker != null) usedStickers.add(t.sticker);
+        for (Boundary b : boundaries) if (b.sticker != null) usedStickers.add(b.sticker);
+        stickers.keySet().retainAll(usedStickers);
     }
 
     /** Fixes nulls coming from hand-edited or older files and restores parent links. */
@@ -168,6 +174,7 @@ public class MindMap {
         if (levelColors != null) levelColors.repair();
         for (Relationship r : relationships) if (r != null) r.repairColor();
         if (illustrations == null) illustrations = new LinkedHashMap<>();
+        if (stickers == null) stickers = new LinkedHashMap<>();
         repairTree(root, null);
         for (Topic f : floating) repairTree(f, null);
         for (Summary s : summaries) {

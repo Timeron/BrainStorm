@@ -174,14 +174,39 @@ Markery to małe ikony przed tytułem tematu.
 
 ## 7. Stickers
 
-Naklejki to kosmiczne obrazki wyświetlane nad tytułem tematu.
+Naklejki to kolorowe obrazki wyświetlane nad tytułem tematu.
 
 - **Ctrl+Shift+T**, przycisk *Stickers* lub zakładka **Stickers**.
 - Kliknij naklejkę, aby umieścić ją na zaznaczonych tematach (lub zaznaczonej ramce).
-- Dostępne: Rocket, Ringed planet, Earth, Moon, Sun, Star, Comet, Galaxy, UFO, Astronaut,
-  Satellite, Black hole, Constellation, Alien.
+- Naklejki są podzielone na tematy (nazwa naklejki pojawia się po najechaniu myszą):
+
+| Temat | Naklejki |
+|---|---|
+| Space (Kosmos) | rakieta, planeta z pierścieniem, Ziemia, Księżyc, Słońce, gwiazda, kometa, galaktyka, UFO, astronauta, satelita, czarna dziura, gwiazdozbiór, kosmita |
+| Emotions (Emocje) | uśmiech, śmiech, mrugnięcie, zakochany, na luzie, zdziwiony, smutny, zły, zamyślony, śpiący, impreza |
+| Animals (Zwierzęta) | kot, pies, lis, sowa, ryba, ptak, miś, królik, pszczoła, żółw |
+| Plants (Rośliny) | drzewo, świerk, kwiat, tulipan, kaktus, liść, grzyb, słonecznik, palma, czterolistna koniczyna |
+| Buildings (Budynki) | dom, wieżowce, zamek, fabryka, latarnia morska, namiot, sklep, szkoła |
+| Vehicles (Pojazdy) | samochód, autobus, rower, pociąg, samolot, żaglówka, ciężarówka, balon |
+| Objects (Przedmioty) | pomysł (żarówka), cel, puchar, prezent, klucz, kłódka, zegar, kalendarz, książka, ołówek, pieniądze, wykres, szukaj (lupa), rozmowa, puzzle |
+| Weather (Pogoda) | chmura, słońce i chmura, deszcz, burza, płatek śniegu, tęcza, parasol |
+
 - Temat może mieć jeden obrazek: naklejka zastępuje ilustrację i odwrotnie.
 - **Remove sticker / image** (zakładka *Stickers*) lub **Remove image** (zakładka *Topic*) usuwa naklejkę.
+
+### Własne naklejki
+W zakładce *Stickers*, pod kosmicznymi naklejkami, jest sekcja **My stickers** (*Moje naklejki*).
+- **Add stickers…** (*Dodaj naklejki…*) dodaje obrazy z plików (PNG, JPG, GIF, BMP, TIFF, można wybrać kilka
+  naraz); pliki obrazów możesz też po prostu upuścić na zakładkę.
+- Obraz jest zmniejszany do **128 px** na dłuższym boku (proporcje zachowane) i zapisywany w
+  `~/.brainstorm/stickers`, więc Twoje naklejki są dostępne we wszystkich mapach. Najlepiej wyglądają
+  obrazy PNG z przezroczystym tłem.
+- Kliknij naklejkę, aby umieścić ją na zaznaczonych tematach lub ramce – tak jak kosmiczną.
+- Prawy przycisk na naklejce: **Rename…** (nazwa widoczna w podpowiedzi i w panelu *Topic*) oraz
+  **Delete from list** (usuwa ją z listy; tematy, które już jej używają, zachowują naklejkę).
+- Użyte naklejki są zapisywane w pliku mapy (`.bstorm`), więc mapa wygląda tak samo na innym komputerze;
+  po otwarciu takiej mapy jej naklejki trafiają do Twojej listy. Eksport do XMind zapisuje je jako obrazy,
+  a ponowny import z XMind przywraca je jako naklejki.
 
 ---
 

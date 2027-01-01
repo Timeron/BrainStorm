@@ -880,6 +880,17 @@ public final class XMindFormat {
                     t.sticker = sticker;
                     return;
                 }
+                byte[] own = zip.get(path);
+                if (sticker.startsWith("u-") && own != null) { // the user's own sticker, exported by BrainStorm
+                    try {
+                        byte[] png = ImageUtil.scaledPng(own, 128);
+                        map.stickers.putIfAbsent(sticker, new Illustration("Sticker", Base64.getEncoder().encodeToString(png)));
+                        t.sticker = sticker;
+                        return;
+                    } catch (IOException ex) {
+                        // fall through: imported as an illustration
+                    }
+                }
             }
             String id = imageCache.get(path);
             if (id == null) {

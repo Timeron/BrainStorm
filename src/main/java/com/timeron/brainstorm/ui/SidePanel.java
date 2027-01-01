@@ -51,6 +51,9 @@ import java.util.Objects;
 public class SidePanel extends VBox {
     private final MapCanvas canvas;
     private final IllustrationLibrary library;
+    private final IllustrationLibrary stickerLibrary;
+    private final TilePane ownStickers = new TilePane(8, 8);
+    private final Label noOwnStickers = new Label();
 
     private final TabPane tabs = new TabPane();
     private final Tab topicTab = new Tab(tr("Topic"));
@@ -92,9 +95,10 @@ public class SidePanel extends VBox {
     private boolean updating;
     private boolean titleEdited, notesEdited;
 
-    public SidePanel(MapCanvas canvas, IllustrationLibrary library) {
+    public SidePanel(MapCanvas canvas, IllustrationLibrary library, IllustrationLibrary stickerLibrary) {
         this.canvas = canvas;
         this.library = library;
+        this.stickerLibrary = stickerLibrary;
         getStyleClass().add("side-panel");
         setPrefWidth(330);
         setMinWidth(280);
@@ -245,7 +249,7 @@ public class SidePanel extends VBox {
         imagePreview.getStyleClass().add("image-well");
         imageName.setWrapText(true);
         removeImage.setOnAction(e -> canvas.removeImage());
-        Button pickSticker = small(tr("Sticker…"), tr("Choose a space sticker"), () -> focus("stickers"));
+        Button pickSticker = small(tr("Sticker…"), tr("Choose a sticker"), () -> focus("stickers"));
         Button pickIllustration = small(tr("Illustration…"), tr("Choose or import an illustration"), () -> focus("illustrations"));
         VBox imageSide = new VBox(6, imageName, new HBox(6, pickSticker, pickIllustration), removeImage);
         HBox imageRow = new HBox(12, imagePreview, imageSide);
@@ -502,9 +506,13 @@ public class SidePanel extends VBox {
     // =====================================================================================  stickers tab
 
     private Node buildStickersTab() {
-        TilePane grid = new TilePane(8, 8);
-        grid.setPrefColumns(4);
-        for (Map.Entry<String, String> s : Stickers.ALL.entrySet()) {
+        VBox grid = new VBox(8);
+        for (Map.Entry<String, List<String>> cat : Stickers.CATEGORIES.entrySet()) {
+            TilePane tiles = new TilePane(8, 8);
+            tiles.setPrefColumns(4);
+            grid.getChildren().addAll(section(tr(cat.getKey())), tiles);
+            for (String sid : cat.getValue()) {
+                Map.Entry<String, String> s = Map.entry(sid, Stickers.ALL.get(sid));
             ImageView iv = new ImageView(Stickers.image(s.getKey()));
             iv.setFitWidth(52);
             iv.setFitHeight(52);
@@ -514,16 +522,121 @@ public class SidePanel extends VBox {
             b.setTooltip(new Tooltip(tr(s.getValue())));
             b.setOnAction(e -> canvas.applySticker(s.getKey()));
             stickerButtons.put(s.getKey(), b);
-            grid.getChildren().add(b);
+            tiles.getChildren().add(b);
+            }
         }
-        Label hint = new Label(tr("Space stickers: click one to put it on the selected topics or boundary."));
+        Label hint = new Label(tr("Click a sticker to put it on the selected topics or boundary."));
         hint.getStyleClass().add("hint");
         hint.setWrapText(true);
+
+        // the user's own stickers
+        ownStickers.setPrefColumns(4);
+        noOwnStickers.setText(tr("No stickers of your own yet. Add pictures – a PNG with a transparent background looks best – or drop image files here."));
+        noOwnStickers.getStyleClass().add("hint");
+        noOwnStickers.setWrapText(true);
+        stickerLibrary.entries().addListener((javafx.collections.ListChangeListener<IllustrationLibrary.Entry>) c -> rebuildOwnStickers());
+        rebuildOwnStickers();
+        Button add = new Button(tr("Add stickers…"));
+        add.getStyleClass().add("primary-button");
+        add.setTooltip(new Tooltip(trf("Pictures are scaled down to max %d px and kept for all your maps. Right-click a sticker to rename or delete it.", stickerLibrary.maxSize())));
+        add.setOnAction(e -> addStickers());
+
         Button remove = new Button(tr("Remove sticker / image"));
         remove.setOnAction(e -> canvas.removeImage());
-        VBox box = new VBox(10, hint, grid, remove);
+        VBox box = new VBox(10, hint, grid, section(tr("My stickers")), noOwnStickers, ownStickers, add, remove);
         box.setPadding(new Insets(12));
+        box.setOnDragOver(e -> {
+            if (e.getDragboard().hasFiles()) e.acceptTransferModes(TransferMode.COPY);
+            e.consume();
+        });
+        box.setOnDragDropped(e -> {
+            boolean ok = e.getDragboard().hasFiles();
+            if (ok) importStickers(e.getDragboard().getFiles());
+            e.setDropCompleted(ok);
+            e.consume();
+        });
         return box;
+    }
+
+    private void rebuildOwnStickers() {
+        stickerButtons.keySet().removeIf(Stickers::isCustom);
+        ownStickers.getChildren().clear();
+        for (IllustrationLibrary.Entry en : stickerLibrary.entries()) {
+            String id = Stickers.customId(en.id);
+            Stickers.register(id, en.name, en.image());
+            ImageView iv = new ImageView(en.image());
+            iv.setFitWidth(52);
+            iv.setFitHeight(52);
+            iv.setPreserveRatio(true);
+            iv.setSmooth(true);
+            StackPane cell = new StackPane(iv);
+            cell.setPrefSize(52, 52);
+            Button b = new Button(null, cell);
+            b.getStyleClass().add("sticker-btn");
+            b.setTooltip(new Tooltip(en.name));
+            b.setOnAction(e -> canvas.applyCustomSticker(en));
+            MenuItem rename = new MenuItem(tr("Rename…"));
+            rename.setOnAction(e -> renameSticker(en));
+            MenuItem delete = new MenuItem(tr("Delete from list"));
+            delete.setOnAction(e -> deleteSticker(en));
+            b.setContextMenu(new ContextMenu(rename, delete));
+            stickerButtons.put(id, b);
+            ownStickers.getChildren().add(b);
+        }
+        boolean empty = stickerLibrary.entries().isEmpty();
+        noOwnStickers.setVisible(empty);
+        noOwnStickers.setManaged(empty);
+        ownStickers.setVisible(!empty);
+        ownStickers.setManaged(!empty);
+        if (canvas.getMap() != null) update();
+    }
+
+    private void addStickers() {
+        FileChooser fc = new FileChooser();
+        fc.setTitle(tr("Add stickers"));
+        fc.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter(tr("Images"), "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp", "*.tif", "*.tiff", "*.wbmp"),
+                new FileChooser.ExtensionFilter(tr("All files"), "*.*"));
+        List<File> files = fc.showOpenMultipleDialog(window());
+        if (files != null && !files.isEmpty()) importStickers(files);
+    }
+
+    private void importStickers(List<File> files) {
+        List<String> errors = new ArrayList<>();
+        for (File f : files) {
+            try {
+                stickerLibrary.importFile(f);
+            } catch (Exception ex) {
+                errors.add(f.getName() + ": " + (ex.getMessage() == null ? ex.toString() : ex.getMessage()));
+            }
+        }
+        if (!errors.isEmpty()) {
+            Alert a = SpaceTheme.style(new Alert(Alert.AlertType.WARNING, String.join("\n", errors), ButtonType.OK));
+            a.setHeaderText(tr("Some files could not be imported"));
+            a.initOwner(window());
+            a.showAndWait();
+        }
+    }
+
+    private void renameSticker(IllustrationLibrary.Entry en) {
+        TextInputDialog d = SpaceTheme.style(new TextInputDialog(en.name));
+        d.setTitle(tr("Rename sticker"));
+        d.setHeaderText(null);
+        d.setContentText(tr("Name:"));
+        d.initOwner(window());
+        d.showAndWait().map(String::strip).filter(s -> !s.isEmpty()).ifPresent(s -> {
+            stickerLibrary.rename(en, s);
+            Stickers.register(Stickers.customId(en.id), s, en.image());
+            rebuildOwnStickers();
+        });
+    }
+
+    private void deleteSticker(IllustrationLibrary.Entry en) {
+        Alert a = SpaceTheme.style(new Alert(Alert.AlertType.CONFIRMATION,
+                trf("Remove “%s” from your stickers?\nTopics that already use it keep their sticker.", en.name), ButtonType.OK, ButtonType.CANCEL));
+        a.setHeaderText(null);
+        a.initOwner(window());
+        if (a.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) stickerLibrary.remove(en);
     }
 
     // =====================================================================================  illustrations tab

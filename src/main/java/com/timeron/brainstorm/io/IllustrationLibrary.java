@@ -41,11 +41,29 @@ public class IllustrationLibrary {
         }
     }
 
+    /** Longest side of the pictures of user stickers (shown at 52–64 px, kept sharp on HiDPI screens). */
+    public static final int STICKER_SIZE = 128;
+
     private final Path dir;
+    private final int maxSize;
     private final ObservableList<Entry> entries = FXCollections.observableArrayList();
 
     public IllustrationLibrary(Path dir) {
+        this(dir, MAX_SIZE);
+    }
+
+    public IllustrationLibrary(Path dir, int maxSize) {
         this.dir = dir;
+        this.maxSize = maxSize;
+    }
+
+    public int maxSize() {
+        return maxSize;
+    }
+
+    /** The user's own stickers: {@code ~/.brainstorm/stickers}. */
+    public static Path stickersDir() {
+        return defaultDir().resolveSibling("stickers");
     }
 
     public static Path defaultDir() {
@@ -94,7 +112,7 @@ public class IllustrationLibrary {
 
     /** Imports a picture file: scales it to max 50 px and stores it in the library. */
     public Entry importFile(File file) throws IOException {
-        byte[] png = ImageUtil.loadScaledPng(file, MAX_SIZE);
+        byte[] png = ImageUtil.loadScaledPng(file, maxSize);
         String name = file.getName().replaceFirst("\\.[^.]+$", "");
         return add(png, name);
     }

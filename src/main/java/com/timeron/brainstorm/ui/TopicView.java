@@ -105,6 +105,7 @@ class TopicView extends VBox {
             ImageView iv = new ImageView(Stickers.image(topic.sticker));
             iv.setFitWidth(kind == Kind.ROOT ? 64 : 52);
             iv.setFitHeight(kind == Kind.ROOT ? 64 : 52);
+            iv.setPreserveRatio(true); // the user's own stickers need not be square
             iv.setSmooth(true);
             getChildren().add(iv);
         } else if (illustration != null) {
