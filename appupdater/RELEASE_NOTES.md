@@ -6,6 +6,8 @@ i dołącza ten plik do archiwum zip.
 
 ## [Unreleased]
 
+## [1.0.8] – 2027-01-01
+
 ### Nowe
 - **Motyw „Pencil” (Ołówek)** – mapa jak szkic ołówkiem: papierowe tło z ziarnem, obrysy tematów i połączenia
   rysowane odręcznie podwójną grafitową kreską, pismo odręczne. Każdy kolejny poziom tematów ma cieńszą linię.
