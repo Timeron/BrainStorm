@@ -54,7 +54,11 @@ final class Starfield {
         nebula(g, w * 0.86 + panX * 0.02, h * 0.78 + panY * 0.02, big * 0.50, Color.rgb(0, 209, 255, 0.09));
         nebula(g, w * 0.66 + panX * 0.03, h * 0.08 + panY * 0.03, big * 0.32, Color.rgb(255, 92, 168, 0.08));
         nebula(g, w * 0.40 + panX * 0.015, h * 0.95 + panY * 0.015, big * 0.30, Color.rgb(61, 220, 151, 0.05));
+        drawStars(g, w, h, panX, panY);
+    }
 
+    /** Only the stars (used over a custom background). */
+    void drawStars(GraphicsContext g, double w, double h, double panX, double panY) {
         for (int i = 0; i < xs.length; i++) {
             double f = PARALLAX[layers[i]];
             double x0 = mod(xs[i] + panX * f, TILE);

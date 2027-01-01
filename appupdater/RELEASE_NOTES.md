@@ -6,6 +6,28 @@ i dołącza ten plik do archiwum zip.
 
 ## [Unreleased]
 
+### Nowe
+- **Polska wersja językowa i wybór języka** (*View → Language* / *Widok → Język*: English / Polski).
+  Przetłumaczone są menu, pasek narzędzi, panel boczny, okna (notatki, tło, kolory tematów, okna dialogowe
+  razem z przyciskami OK / Anuluj), podpowiedzi, komunikaty na pasku stanu, nazwy markerów, naklejek
+  i kolorów. Zmiana działa od razu, bez ponownego uruchomienia – mapa i historia cofania zostają.
+  Wybór jest zapamiętywany; przy pierwszym uruchomieniu język dobierany jest do języka systemu.
+  Nowa mapa dostaje tytuły tematów w wybranym języku.
+- **Tło mapy** (*View → Background…*, Ctrl+Shift+B, także w menu prawego przycisku na tle): tło motywu,
+  jednolity kolor z palety (20 kolorów) lub dowolny, albo **gradient** dwóch kolorów z gotowymi presetami,
+  **kątem pochylenia osi** (suwak, pole w stopniach, pokrętło) i **przesunięciem** punktu spotkania kolorów.
+  Opcjonalnie gwiazdy na tle. Podgląd na żywo, jeden krok cofania. Zapis w `.bstorm`, eksport PNG i XMind.
+- **Kolory tematów według warstw** (*View → Topic colors…*, Ctrl+Shift+C): zamiast kolorów gałęzi
+  każda warstwa drzewa (temat centralny, tematy główne, podtematy…) może mieć własny kolor z palety,
+  albo kolory są wybierane skokowo z **gradientu** – zakres dzielony na 6 kolorów, a przy więcej niż 6 warstwach
+  na tyle kolorów, ile jest warstw (przeliczane dla wszystkich warstw). Podgląd na żywo, jeden krok cofania,
+  zapis w `.bstorm` i eksport/import XMind.
+
+### Poprawki
+- Kolor relacji wybrany w polu *Custom* zapisywał się w formacie `rgba(…)`, przez co eksport XMind dostawał
+  niepoprawny kolor. Teraz kolor zapisuje się jako `#rrggbb`, a mapy z poprzednim zapisem są naprawiane
+  przy otwarciu.
+
 ## [1.0.4] – 2026-12-15
 
 ### Nowe

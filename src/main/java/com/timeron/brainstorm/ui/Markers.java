@@ -76,17 +76,17 @@ public final class Markers {
         String cat = categoryOf(id);
         String key = id.substring(Math.min(id.length(), cat.length() + 1));
         return switch (cat) {
-            case "priority" -> "Priority " + key;
-            case "progress" -> "Progress " + key + "%";
-            case "flag" -> capital(key) + " flag";
-            case "star" -> capital(key) + " star";
+            case "priority" -> com.timeron.brainstorm.I18n.trf("Priority %s", key);
+            case "progress" -> com.timeron.brainstorm.I18n.trf("Progress %s%%", key);
+            case "flag" -> com.timeron.brainstorm.I18n.tr(capital(key) + " flag");
+            case "star" -> com.timeron.brainstorm.I18n.tr(capital(key) + " star");
             case "symbol" -> switch (key) {
-                case "check" -> "Done";
-                case "cross" -> "Rejected";
-                case "question" -> "Question";
-                case "exclaim" -> "Important";
-                case "info" -> "Information";
-                case "heart" -> "Favourite";
+                case "check" -> com.timeron.brainstorm.I18n.tr("Done");
+                case "cross" -> com.timeron.brainstorm.I18n.tr("Rejected");
+                case "question" -> com.timeron.brainstorm.I18n.tr("Question");
+                case "exclaim" -> com.timeron.brainstorm.I18n.tr("Important");
+                case "info" -> com.timeron.brainstorm.I18n.tr("Information");
+                case "heart" -> com.timeron.brainstorm.I18n.tr("Favourite");
                 default -> capital(key);
             };
             default -> id;

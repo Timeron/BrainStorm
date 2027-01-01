@@ -1,0 +1,403 @@
+# BrainStorm – Polish translation. English text<TAB>Polish text. \n = new line, \t = tab.
+# Plural patterns may hold two forms separated by | : for 2–4 and for 5+.
+Tab: sub-topic · Enter: topic · F2 / type: edit · Del: delete · Ctrl+click: multi-select · drag topic: move · drag background: pan · Ctrl+wheel: zoom · double-click background: floating topic	Tab: podtemat · Enter: temat · F2 / pisanie: edycja · Del: usuń · Ctrl+klik: wiele · przeciągnij temat: przenieś · przeciągnij tło: przesuń widok · Ctrl+kółko: powiększenie · dwuklik w tło: temat swobodny
+Theme	Motyw
+Language	Język
+File	Plik
+New	Nowa
+Open…	Otwórz…
+Save	Zapisz
+Save As…	Zapisz jako…
+Export as PNG…	Eksportuj do PNG…
+Import from XMind…	Importuj z XMind…
+Export to XMind…	Eksportuj do XMind…
+Exit	Zakończ
+Edit	Edycja
+Undo	Cofnij
+Redo	Ponów
+Edit title\tF2	Edytuj tytuł\tF2
+Delete\tDel	Usuń\tDel
+Insert	Wstaw
+Topic\tEnter	Temat\tEnter
+Sub-Topic\tTab	Podtemat\tTab
+Floating Topic	Temat swobodny
+Relationship	Relacja
+Summary	Podsumowanie
+Boundary	Ramka
+Notes…	Notatki…
+Labels…	Etykiety…
+Link	Link
+Markers	Markery
+Sticker	Naklejka
+Illustration…	Ilustracja…
+View	Widok
+Background…	Tło…
+Topic colors…	Kolory tematów…
+Zoom in	Powiększ
+Zoom out	Pomniejsz
+Actual size	Rzeczywisty rozmiar
+Fit map	Dopasuj mapę
+Center central topic	Wyśrodkuj temat centralny
+Help	Pomoc
+Open demo map	Otwórz mapę demonstracyjną
+Keyboard shortcuts	Skróty klawiszowe
+About %s	O programie %s
+Topic	Temat
+Topic – add a sibling (Enter)	Temat – dodaj temat na tym samym poziomie (Enter)
+Sub-Topic	Podtemat
+Sub-Topic – add a child (Tab)	Podtemat – dodaj temat podrzędny (Tab)
+Floating	Swobodny
+Floating Topic (or double-click the background)	Temat swobodny (albo dwuklik w tło)
+Relationship – connect two topics	Relacja – połącz dwa tematy
+Summary – brace over selected siblings	Podsumowanie – klamra nad zaznaczonymi tematami
+Boundary – frame selected siblings	Ramka – obramuj zaznaczone tematy
+Notes	Notatki
+Notes – open the notes window (text and pictures)	Notatki – otwórz okno notatek (tekst i grafiki)
+Label	Etykieta
+Label – edit the labels shown under the selected topic	Etykieta – edytuj etykiety zaznaczonego tematu
+Stickers	Naklejki
+Illustration	Ilustracja
+Illustration – import a picture (scaled to 50 px)	Ilustracja – importuj obraz (zmniejszony do 50 px)
+Undo (Ctrl+Z)	Cofnij (Ctrl+Z)
+Redo (Ctrl+Y)	Ponów (Ctrl+Y)
+Hide button descriptions	Ukryj opisy przycisków
+Show button descriptions	Pokaż opisy przycisków
+Map theme	Motyw mapy
+Untitled	Bez tytułu
+Open map	Otwórz mapę
+Opened %s	Otwarto %s
+Cannot open %s	Nie można otworzyć %s
+Import from XMind	Import z XMind
+XMind file (*.xmind)	Plik XMind (*.xmind)
+Imported %s from XMind. Use Save to keep it as a BrainStorm map.	Zaimportowano %s z XMind. Użyj Zapisz, aby zachować ją jako mapę BrainStorm.
+Cannot import %s	Nie można zaimportować %s
+Export to XMind	Eksport do XMind
+Exported %s (XMind 2020 or newer).	Wyeksportowano %s (XMind 2020 lub nowszy).
+Cannot export to XMind	Nie można wyeksportować do XMind
+Save map	Zapisz mapę
+Saved %s	Zapisano %s
+Cannot save	Nie można zapisać
+Export as PNG	Eksport do PNG
+PNG image	Obraz PNG
+Exported %s	Wyeksportowano %s
+Cannot export	Nie można wyeksportować
+BrainStorm map (*.%s)	Mapa BrainStorm (*.%s)
+Don't save	Nie zapisuj
+Save changes to the current map?	Zapisać zmiany w bieżącej mapie?
+Unsaved changes	Niezapisane zmiany
+Mind-mapping tool with a space theme.\nImport / export: .bstorm, XMind, PNG.	Program do map myśli w kosmicznym stylu.\nImport / eksport: .bstorm, XMind, PNG.
+About	O programie
+Enter – Topic (sibling)          Shift+Enter – sibling before	Enter – temat (ten sam poziom)          Shift+Enter – temat przed zaznaczonym
+Tab / Insert – Sub-Topic	Tab / Insert – podtemat
+F2 or just start typing – edit title	F2 lub po prostu pisz – edycja tytułu
+Delete – delete topic / relationship / boundary / summary	Delete – usuń temat / relację / ramkę / podsumowanie
+Arrows – move selection	Strzałki – przesuń zaznaczenie
+Ctrl+click – multi-select (siblings for Summary / Boundary)	Ctrl+klik – zaznacz kilka (tematy z jednego poziomu dla podsumowania / ramki)
+Ctrl+Shift+R – Relationship (select 2 topics, or click target)	Ctrl+Shift+R – relacja (zaznacz 2 tematy albo kliknij cel)
+Ctrl+] – Summary        Ctrl+B – Boundary	Ctrl+] – podsumowanie        Ctrl+B – ramka
+Ctrl+Shift+N – Notes window (text + pictures)    Ctrl+L – Labels    Ctrl+K – Link	Ctrl+Shift+N – okno notatek (tekst + grafiki)    Ctrl+L – etykiety    Ctrl+K – link
+Click the notes icon – open the notes   Double-click labels – edit them	Klik w ikonę notatki – otwórz notatkę   Dwuklik na etykietach – edytuj je
+Ctrl+Shift+M – Markers  Ctrl+Shift+T – Sticker  Ctrl+Shift+I – Illustration	Ctrl+Shift+M – markery  Ctrl+Shift+T – naklejka  Ctrl+Shift+I – ilustracja
+Ctrl+Z / Ctrl+Y – Undo / Redo	Ctrl+Z / Ctrl+Y – cofnij / ponów
+Ctrl+wheel – zoom, wheel / drag background – pan	Ctrl+kółko – powiększenie, kółko / przeciąganie tła – przesuwanie widoku
+Drag a topic onto another – move it; far onto empty space – make it floating	Przeciągnij temat na inny – przeniesiesz go; daleko na puste miejsce – stanie się swobodny
+Drop image files onto a topic – import as illustration	Upuść pliki obrazów na temat – import jako ilustracja
+Keyboard & mouse	Klawiatura i mysz
+%d picture	%d grafika
+%d pictures	%d grafiki|%d grafik
+Central Topic	Temat centralny
+Main Topic %d	Temat główny %d
+Solid color	Jednolity kolor
+Gradient	Gradient
+Stars over the background	Gwiazdy na tle
+Map background	Tło mapy
+Apply	Zastosuj
+The background of the map's theme (the starry sky of Space)	Tło motywu mapy (gwiaździste niebo w motywie Space)
+Swap the two colours	Zamień kolory miejscami
+Custom:	Własny:
+Colors	Kolory
+Angle of the gradient axis in degrees (0 = left → right, 90 = top → bottom)	Kąt osi gradientu w stopniach (0 = od lewej do prawej, 90 = z góry na dół)
+Drag to turn the gradient axis (Shift: steps of 15°)	Przeciągnij, aby obrócić oś gradientu (Shift: co 15°)
+Colours meet in the middle	Kolory spotykają się na środku
+Moves the point where the colours meet along the axis: negative values give more of the second colour, positive more of the first.	Przesuwa wzdłuż osi punkt, w którym kolory się spotykają: wartości ujemne dają więcej drugiego koloru, dodatnie – więcej pierwszego.
+Presets	Gotowe
+Angle of the axis	Kąt pochylenia osi
+Offset	Przesunięcie
+Background	Tło
+From	Od
+Color	Kolor
+To	Do
+The map uses its theme's background. Pick a colour or a gradient to change it.	Mapa używa tła swojego motywu. Wybierz kolor lub gradient, aby je zmienić.
+Click “From” or “To”, then a colour of the palette (or Custom) to set that end of the gradient.	Kliknij „Od” lub „Do”, a potem kolor z palety (albo Własny), aby ustawić ten koniec gradientu.
+Click a colour of the palette, or choose any colour under Custom.	Kliknij kolor z palety albo wybierz dowolny w polu Własny.
+By branch	Według gałęzi
+By level	Według warstw
+Theme colors	Kolory motywu
+Topic colors	Kolory tematów
+Every main topic and its subtopics get one colour of the theme	Każdy temat główny z podtematami dostaje jeden kolor motywu
+Every level (layer) of the tree gets its own colour	Każdy poziom (warstwa) drzewa ma własny kolor
+The levels take their colours step by step from a gradient	Warstwy dostają kolory skokowo z gradientu
+Level %d	Warstwa %d
+central topic	temat centralny
+main topics	tematy główne
+subtopics	podtematy
+no topics yet	jeszcze bez tematów
+Start again from the colours of the theme	Zacznij od nowa od kolorów motywu
+Levels	Warstwy
+Color topics	Kolorowanie tematów
+The gradient is divided into %d colours – one per level, because the map has %s. Level 1 takes the first colour, the deepest level the last one.	Gradient jest dzielony na %d kolorów – po jednym na warstwę, bo mapa ma %s. Warstwa 1 dostaje pierwszy kolor, najgłębsza – ostatni.
+The gradient is divided into %d colours (the map has %s). Level 1 takes the first colour, level 6 the last one.	Gradient jest dzielony na %d kolorów (mapa ma %s). Warstwa 1 dostaje pierwszy kolor, warstwa 6 – ostatni.
+The map has %s. Deeper levels added later use the colour of the last level.	Mapa ma %s. Głębsze warstwy dodane później dostaną kolor ostatniej warstwy.
+Topics are coloured by branch, with the theme's colours. Choose “By level” or “Gradient” to colour them by layer.	Tematy są kolorowane według gałęzi, kolorami motywu. Wybierz „Według warstw” lub „Gradient”, aby kolorować je według warstw.
+Click “From” or “To”, then a colour of the palette (or Custom). Each level takes one step of the gradient.	Kliknij „Od” lub „Do”, a potem kolor z palety (albo Własny). Każda warstwa dostaje jeden krok gradientu.
+Click a level, then a colour of the palette (or Custom).	Kliknij warstwę, a potem kolor z palety (albo Własny).
+%d level	%d warstwę
+%d levels	%d warstwy|%d warstw
+Theme: %s	Motyw: %s
+Select a topic first.	Najpierw zaznacz temat.
+Select a topic to add a marker.	Zaznacz temat, aby dodać marker.
+Select a topic, then pick the illustration.	Zaznacz temat, a potem wybierz ilustrację.
+Cannot read illustration: %s	Nie można odczytać ilustracji: %s
+%s imported (scaled to max %d px).	Zaimportowano: %s (zmniejszone do maks. %d px).
+Summary topics cannot have siblings.	Temat podsumowania nie może mieć tematów obok.
+Main Topic	Temat główny
+Subtopic	Podtemat
+Summary topics cannot have subtopics.	Temat podsumowania nie może mieć podtematów.
+Select the topic or boundary the relationship should start from.	Zaznacz temat lub ramkę, od której ma zaczynać się relacja.
+Relationship: click the target topic or boundary (Esc to cancel).	Relacja: kliknij temat lub ramkę docelową (Esc anuluje).
+Relationship created – type its description (Enter to confirm, Esc to skip). Select it and drag the two vector handles to shape the curve.	Relacja utworzona – wpisz jej opis (Enter zatwierdza, Esc pomija). Zaznacz ją i przeciągnij dwa uchwyty, aby zmienić kształt krzywej.
+Boundary added – type its description (Enter to confirm). Markers, stickers and illustrations can be added from the side panel.	Ramka dodana – wpisz jej opis (Enter zatwierdza). Markery, naklejki i ilustracje dodasz z panelu bocznego.
+Select one or more sibling topics (not the central topic) first.	Najpierw zaznacz jeden lub kilka tematów z jednego poziomu (nie temat centralny).
+Selected topics must share the same parent (Ctrl+click to multi-select siblings).	Zaznaczone tematy muszą mieć wspólnego rodzica (Ctrl+klik zaznacza kilka).
+A boundary can frame only one floating topic.	Ramka może obejmować tylko jeden temat swobodny.
+A summary needs topics that have a parent.	Podsumowanie wymaga tematów, które mają rodzica.
+The central topic cannot be deleted.	Tematu centralnego nie można usunąć.
+The linked topic no longer exists.	Połączony temat już nie istnieje.
+Topic colors: by branch.	Kolory tematów: według gałęzi.
+Topic colors: by level.	Kolory tematów: według warstw.
+Labels – double-click to edit	Etykiety – dwuklik, aby edytować
+Start vector – drag to shape the curve	Wektor początku – przeciągnij, aby zmienić krzywą
+End vector – drag to shape the curve	Wektor końca – przeciągnij, aby zmienić krzywą
+Background: theme default.	Tło: domyślne z motywu.
+Background changed.	Tło zmienione.
+Relationship cancelled.	Relacja anulowana.
+Topic detached as a floating topic. Drag it onto another topic to attach it again.	Temat odłączony jako swobodny. Przeciągnij go na inny temat, aby znów go dołączyć.
+Not imported: %s	Nie zaimportowano: %s
+labels, comma separated	etykiety, po przecinku
+Labels of “%s” – comma separated, Enter to confirm, Esc to cancel.	Etykiety tematu „%s” – po przecinku, Enter zatwierdza, Esc anuluje.
+(untitled)	(bez tytułu)
+Select a topic to add labels.	Zaznacz temat, aby dodać etykiety.
+The topic of these notes no longer exists – notes not saved.	Temat tych notatek już nie istnieje – notatki nie zostały zapisane.
+Notes saved.	Notatki zapisane.
+Select a topic to write notes.	Zaznacz temat, aby pisać notatki.
+Theme default	Domyślny z motywu
+Custom… (side panel)	Własny… (panel boczny)
+Opacity	Przezroczystość
+Line style	Styl linii
+Arrows	Groty
+Reset style	Przywróć styl
+Solid	Ciągła
+Dotted	Kropkowana
+Dash-dot	Kreska-kropka
+Dashed	Przerywana
+← Start only	← Tylko na początku
+↔ Both ends	↔ Na obu końcach
+— None	— Bez grotów
+→ End only	→ Tylko na końcu
+New floating topic	Nowy temat swobodny
+Add main topic	Dodaj temat główny
+Topic (sibling)	Temat (ten sam poziom)
+Edit title	Edytuj tytuł
+Link…	Link…
+Open link	Otwórz link
+Markers…	Markery…
+Sticker…	Naklejka…
+Remove image	Usuń obraz
+Delete	Usuń
+Edit label	Edytuj opis
+Reverse direction	Odwróć kierunek
+Reset curve	Przywróć krzywą
+Edit description	Edytuj opis
+Relationship from here	Relacja stąd
+Clear markers	Usuń markery
+Delete boundary	Usuń ramkę
+Edit summary	Edytuj podsumowanie
+Delete summary	Usuń podsumowanie
+Remove marker	Usuń marker
+%d illustration	%d ilustracja
+%d illustrations	%d ilustracje|%d ilustracji
+Priority %s	Priorytet %s
+Progress %s%%	Postęp %s%%
+Done	Zrobione
+Rejected	Odrzucone
+Question	Pytanie
+Important	Ważne
+Information	Informacja
+Favourite	Ulubione
+Notes – %s	Notatki – %s
+Write notes for this topic…  (Ctrl+V pastes a copied picture)	Pisz notatki do tego tematu…  (Ctrl+V wkleja skopiowany obraz)
+Add picture…	Dodaj grafikę…
+Add pictures from files (also: drop files here, Ctrl+V)	Dodaj grafiki z plików (także: upuść pliki tutaj, Ctrl+V)
+Paste picture	Wklej grafikę
+Paste a picture from the clipboard (Ctrl+V)	Wklej grafikę ze schowka (Ctrl+V)
+Cancel	Anuluj
+Save notes (Ctrl+S or Ctrl+Enter); closing the window also saves	Zapisz notatki (Ctrl+S lub Ctrl+Enter); zamknięcie okna też zapisuje
+Dropped picture	Upuszczona grafika
+Add pictures to the notes	Dodaj grafiki do notatek
+Images	Obrazy
+Could not add: %s	Nie udało się dodać: %s
+Pasted picture	Wklejona grafika
+The clipboard holds no picture.	W schowku nie ma obrazu.
+Could not add the picture: %s	Nie udało się dodać grafiki: %s
+Remove this picture from the notes	Usuń tę grafikę z notatek
+Picture	Grafika
+Click to view full size	Kliknij, aby zobaczyć w pełnym rozmiarze
+No pictures yet – use “Add picture…”, drop image files here or paste one (Ctrl+V).	Brak grafik – użyj „Dodaj grafikę…”, upuść tu pliki obrazów albo wklej obraz (Ctrl+V).
+%s – click to view, ✕ to remove	%s – kliknij, aby obejrzeć, ✕ usuwa
+Illustrations	Ilustracje
+Select a topic on the map to edit its notes, labels, link and image.	Zaznacz temat na mapie, aby edytować jego notatki, etykiety, link i obraz.
+Import illustrations	Importuj ilustracje
+All files	Wszystkie pliki
+Some files could not be imported	Niektórych plików nie udało się zaimportować
+Open in window…	Otwórz w oknie…
+Open the notes in their own window – there you can also add pictures	Otwórz notatki w osobnym oknie – tam możesz też dodać grafiki
+Title	Tytuł
+Write notes for this topic…	Pisz notatki do tego tematu…
+Add label and press Enter (comma separates)	Dodaj etykietę i naciśnij Enter (przecinek rozdziela)
+https://…  or a file path	https://…  lub ścieżka do pliku
+Set	Ustaw
+Save the link	Zapisz link
+File…	Plik…
+Link to a file on disk	Link do pliku na dysku
+Topic…	Temat…
+Link to another topic of this map	Link do innego tematu tej mapy
+Open	Otwórz
+Open the link	Otwórz link
+Remove the link	Usuń link
+Choose a space sticker	Wybierz kosmiczną naklejkę
+Choose or import an illustration	Wybierz lub zaimportuj ilustrację
+Labels	Etykiety
+Image	Obraz
+Auto	Auto
+Theme colour	Kolor motywu
+Any colour	Dowolny kolor
+Theme colour, full opacity, dashed, normal width, arrow at the end	Kolor motywu, pełne krycie, przerywana, normalna grubość, grot na końcu
+Double-click the relationship to edit its description; drag the two vector handles to shape the curve. Right-click for more.	Dwuklik na relacji edytuje jej opis; przeciągnij dwa uchwyty, aby zmienić krzywą. Prawy przycisk – więcej opcji.
+Width	Grubość
+Link to file	Link do pliku
+Link to topic	Link do tematu
+Choose the topic to link to	Wybierz temat, do którego prowadzi link
+Click to add or remove. One marker per group; picking another replaces it. Click a marker on the map to change it quickly.	Kliknij, aby dodać lub usunąć. Jeden marker z grupy; wybranie innego zastępuje poprzedni. Kliknij marker na mapie, aby szybko go zmienić.
+Remove all markers	Usuń wszystkie markery
+Space stickers: click one to put it on the selected topics or boundary.	Kosmiczne naklejki: kliknij, aby dodać ją do zaznaczonych tematów lub ramki.
+Remove sticker / image	Usuń naklejkę / obraz
+Import images…	Importuj obrazy…
+Any picture (PNG, JPG, GIF, BMP, TIFF) is scaled down to max %d px on its longest side, added to the selected topic and kept in this list for later. You can also drop image files here or onto a topic.	Każdy obraz (PNG, JPG, GIF, BMP, TIFF) jest zmniejszany do maks. %d px na dłuższym boku, dodawany do zaznaczonego tematu i zachowywany na tej liście na później. Pliki obrazów możesz też upuścić tutaj lub na temat.
+Search…	Szukaj…
+No illustrations yet.\nUse “Import images…”.	Brak ilustracji.\nUżyj „Importuj obrazy…”.
+Add to selected topic / boundary	Dodaj do zaznaczonego tematu / ramki
+Rename…	Zmień nazwę…
+Delete from list	Usuń z listy
+Add to topic	Dodaj do tematu
+Rename	Zmień nazwę
+Rename illustration	Zmiana nazwy ilustracji
+Name:	Nazwa:
+Remove “%s” from the illustration list?\nTopics that already use it keep their picture.	Usunąć „%s” z listy ilustracji?\nTematy, które już jej używają, zachowają obraz.
+Nothing selected	Nic nie zaznaczono
+Boundary selected: double-click it to edit its description; use the Markers, Stickers and Illustrations tabs to decorate its tag.	Zaznaczono ramkę: dwuklik edytuje jej opis; zakładki Markery, Naklejki i Ilustracje ozdabiają jej etykietę.
+Linked to topic: %s	Link do tematu: %s
+(missing)	(brak)
+Click the link icon on the topic to open it.	Kliknij ikonę linku na temacie, aby go otworzyć.
+Sticker: %s	Naklejka: %s
+Illustration: %s	Ilustracja: %s
+No image	Brak obrazu
+%d topic selected	Zaznaczono %d temat
+%d topics selected	Zaznaczono %d tematy|Zaznaczono %d tematów
+%d picture in the notes	%d grafika w notatkach
+%d pictures in the notes	%d grafiki w notatkach|%d grafik w notatkach
+Close	Zamknij
+  (click to change)	  (kliknij, aby zmienić)
+\n(click to open the notes)	\n(kliknij, aby otworzyć notatki)
+Go to linked topic	Przejdź do połączonego tematu
+\n(click to open)	\n(kliknij, aby otworzyć)
+Minimize	Minimalizuj
+Maximize	Maksymalizuj
+Cyan	Cyjan
+Blue	Niebieski
+Violet	Fiolet
+Pink	Róż
+Red	Czerwony
+Orange	Pomarańczowy
+Yellow	Żółty
+Green	Zielony
+White	Biały
+Grey	Szary
+Night	Noc
+Deep space	Głęboki kosmos
+Indigo	Indygo
+Plum	Śliwka
+Wine	Wino
+Deep sea	Głębia morza
+Teal	Morski
+Forest	Las
+Charcoal	Grafit
+Slate	Łupek
+Sky	Błękit
+Paper	Papier
+Ice	Lód
+Mint	Mięta
+Cream	Krem
+Blush	Pudrowy róż
+Nebula	Mgławica
+Ocean	Ocean
+Aurora	Zorza
+Dusk	Zmierzch
+Sunset	Zachód słońca
+Steel	Stal
+Lime	Limonka
+Magenta	Magenta
+Lavender	Lawenda
+Fire	Ogień
+Candy	Cukierek
+Mono	Mono
+Thin	Cienka
+Normal	Normalna
+Medium	Średnia
+Thick	Gruba
+Priority	Priorytet
+Task progress	Postęp zadania
+Flag	Flaga
+Star	Gwiazda
+Symbol	Symbol
+Red flag	Czerwona flaga
+Red star	Czerwona gwiazdka
+Orange flag	Pomarańczowa flaga
+Orange star	Pomarańczowa gwiazdka
+Yellow flag	Żółta flaga
+Yellow star	Żółta gwiazdka
+Green flag	Zielona flaga
+Green star	Zielona gwiazdka
+Blue flag	Niebieska flaga
+Blue star	Niebieska gwiazdka
+Purple flag	Fioletowa flaga
+Purple star	Fioletowa gwiazdka
+Rocket	Rakieta
+Ringed planet	Planeta z pierścieniem
+Earth	Ziemia
+Moon	Księżyc
+Sun	Słońce
+Comet	Kometa
+Galaxy	Galaktyka
+UFO	UFO
+Astronaut	Astronauta
+Satellite	Satelita
+Black hole	Czarna dziura
+Constellation	Gwiazdozbiór
+Alien	Kosmita
+OK	OK
+Yes	Tak
+No	Nie
+Error	Błąd
+Confirmation	Potwierdzenie
+Warning	Ostrzeżenie
+Message	Komunikat

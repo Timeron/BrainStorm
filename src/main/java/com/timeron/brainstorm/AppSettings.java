@@ -31,6 +31,15 @@ final class AppSettings {
         return v == null ? def : Boolean.parseBoolean(v);
     }
 
+    static String getString(String key, String def) {
+        return PROPS.getProperty(key, def);
+    }
+
+    static void setString(String key, String value) {
+        PROPS.setProperty(key, value);
+        save();
+    }
+
     static double getDouble(String key, double def) {
         try {
             String v = PROPS.getProperty(key);

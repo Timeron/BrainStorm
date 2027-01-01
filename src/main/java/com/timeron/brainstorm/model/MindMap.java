@@ -13,6 +13,23 @@ import java.util.Set;
 public class MindMap {
     public int formatVersion = 1;
     public String theme = "space";
+    /** Custom background; null = the theme's background. */
+    public MapBackground background;
+    /** Topic colours by level; null = by branch (the theme's colours). */
+    public LevelColors levelColors;
+
+    /** Number of levels of the map: the deepest topic's level (central topic = 1, floating topic = 1). */
+    public int levelCount() {
+        int max = depth(root);
+        for (Topic f : floating) max = Math.max(max, depth(f));
+        return max;
+    }
+
+    private static int depth(Topic t) {
+        int d = 0;
+        for (Topic c : t.children) d = Math.max(d, depth(c));
+        return d + 1;
+    }
     public Topic root = new Topic("Central Topic");
     public List<Topic> floating = new ArrayList<>();
     public List<Relationship> relationships = new ArrayList<>();
@@ -23,7 +40,8 @@ public class MindMap {
 
     public static MindMap createDefault() {
         MindMap m = new MindMap();
-        for (int i = 1; i <= 4; i++) m.root.addChild(new Topic("Main Topic " + i));
+        m.root.title = com.timeron.brainstorm.I18n.tr("Central Topic"); // a new map speaks the user's language
+        for (int i = 1; i <= 4; i++) m.root.addChild(new Topic(com.timeron.brainstorm.I18n.trf("Main Topic %d", i)));
         return m;
     }
 
@@ -146,6 +164,9 @@ public class MindMap {
         if (relationships == null) relationships = new ArrayList<>();
         if (boundaries == null) boundaries = new ArrayList<>();
         if (summaries == null) summaries = new ArrayList<>();
+        if (background != null) background.repair();
+        if (levelColors != null) levelColors.repair();
+        for (Relationship r : relationships) if (r != null) r.repairColor();
         if (illustrations == null) illustrations = new LinkedHashMap<>();
         repairTree(root, null);
         for (Topic f : floating) repairTree(f, null);

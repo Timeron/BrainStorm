@@ -90,3 +90,7 @@
 
 .dialog-pane.themed-dialog { -fx-border-color: #2f6d96; }
 .dialog-header-panel { -fx-background-color: #123850; -fx-border-color: transparent transparent #1d4560 transparent; }
+.bg-dialog .toggle-button { -fx-background-color: #0e2f45; -fx-border-color: #2f6d96; }
+.bg-dialog .toggle-button:hover { -fx-background-color: #18405a; }
+.bg-dialog .toggle-button:selected { -fx-background-color: #22567a; }
+.bg-preview { -fx-border-color: #2f6d96; }

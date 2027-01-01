@@ -1,5 +1,8 @@
 package com.timeron.brainstorm.ui;
 
+import static com.timeron.brainstorm.I18n.tr;
+import static com.timeron.brainstorm.I18n.trf;
+
 import javafx.scene.control.Dialog;
 import javafx.scene.paint.Color;
 
@@ -40,6 +43,12 @@ public final class SpaceTheme {
         return new Color(c.getRed(), c.getGreen(), c.getBlue(), opacity);
     }
 
+    /** Colour as #rrggbb (no opacity) – the form stored in map files. */
+    public static String hex(Color c) {
+        return String.format(Locale.ROOT, "#%02x%02x%02x", (int) Math.round(c.getRed() * 255),
+                (int) Math.round(c.getGreen() * 255), (int) Math.round(c.getBlue() * 255));
+    }
+
     public static String css(Color c) {
         return String.format(Locale.ROOT, "rgba(%d,%d,%d,%.3f)", (int) Math.round(c.getRed() * 255),
                 (int) Math.round(c.getGreen() * 255), (int) Math.round(c.getBlue() * 255), c.getOpacity());
@@ -71,7 +80,14 @@ public final class SpaceTheme {
         dialog.getDialogPane().getStylesheets().addAll(stylesheets());
         dialog.getDialogPane().getStyleClass().add("themed-dialog");
         dialog.initStyle(javafx.stage.StageStyle.UNDECORATED);
-        dialog.setOnShowing(e -> dialog.getDialogPane().setHeader(dialogHeader(dialog)));
+        dialog.setOnShowing(e -> {
+            dialog.setTitle(tr(dialog.getTitle())); // JavaFX's own titles and buttons have no Polish version
+            for (javafx.scene.control.ButtonType t : dialog.getDialogPane().getButtonTypes()) {
+                javafx.scene.Node n = dialog.getDialogPane().lookupButton(t);
+                if (n instanceof javafx.scene.control.Button b) b.setText(tr(b.getText()));
+            }
+            dialog.getDialogPane().setHeader(dialogHeader(dialog));
+        });
         return dialog;
     }
 
@@ -91,7 +107,7 @@ public final class SpaceTheme {
         title.setMinWidth(0);
         javafx.scene.layout.Region spacer = new javafx.scene.layout.Region();
         javafx.scene.layout.HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
-        javafx.scene.control.Button close = WindowChrome.windowButton(WindowChrome.glyph("M2 2l8 8 M10 2l-8 8"), "Close", () -> {
+        javafx.scene.control.Button close = WindowChrome.windowButton(WindowChrome.glyph("M2 2l8 8 M10 2l-8 8"), tr("Close"), () -> {
             javafx.stage.Window w = dialog.getDialogPane().getScene().getWindow();
             w.fireEvent(new javafx.stage.WindowEvent(w, javafx.stage.WindowEvent.WINDOW_CLOSE_REQUEST)); // like the system ✕
         });

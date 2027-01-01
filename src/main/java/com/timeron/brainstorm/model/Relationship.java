@@ -32,6 +32,15 @@ public class Relationship {
     public static final java.util.List<String> ARROWS = java.util.List.of(ARROW_END, ARROW_BOTH, ARROW_START, ARROW_NONE);
     public static final double DEFAULT_WIDTH = 1.8;
 
+    /** Converts a colour saved by older versions as rgba(r,g,b,a) to #rrggbb. */
+    public void repairColor() {
+        if (color == null || color.matches("#[0-9a-fA-F]{6}")) return;
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+).*").matcher(color.strip());
+        color = m.matches() ? String.format("#%02x%02x%02x", Math.min(255, Integer.parseInt(m.group(1))),
+                Math.min(255, Integer.parseInt(m.group(2))), Math.min(255, Integer.parseInt(m.group(3)))) : null;
+    }
+
     public double opacityOrDefault() {
         return opacity == null ? 1.0 : Math.max(0.1, Math.min(1.0, opacity));
     }

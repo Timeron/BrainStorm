@@ -1,5 +1,8 @@
 package com.timeron.brainstorm;
 
+import static com.timeron.brainstorm.I18n.tr;
+import static com.timeron.brainstorm.I18n.trf;
+
 import com.timeron.brainstorm.io.IllustrationLibrary;
 import com.timeron.brainstorm.io.MapStorage;
 import com.timeron.brainstorm.io.XMindFormat;
@@ -49,8 +52,9 @@ import java.util.Base64;
 import java.util.Map;
 
 public class BrainStormApp extends Application {
-    private static final String HELP = "Tab: sub-topic · Enter: topic · F2 / type: edit · Del: delete · "
-            + "Ctrl+click: multi-select · drag topic: move · drag background: pan · Ctrl+wheel: zoom · double-click background: floating topic";
+    private static String help() {
+        return tr("Tab: sub-topic · Enter: topic · F2 / type: edit · Del: delete · Ctrl+click: multi-select · drag topic: move · drag background: pan · Ctrl+wheel: zoom · double-click background: floating topic");
+    }
 
     private Stage stage;
     private WindowChrome chrome;
@@ -58,15 +62,17 @@ public class BrainStormApp extends Application {
     private SidePanel side;
     private IllustrationLibrary library;
     private Path currentFile;
-    private final Label status = new Label(HELP);
+    private final Label status = new Label(help());
     private final Label zoomLabel = new Label("100%");
     private final javafx.scene.control.ChoiceBox<MapTheme> themeChoice = new javafx.scene.control.ChoiceBox<>();
     private final javafx.scene.control.ToggleGroup themeGroup = new javafx.scene.control.ToggleGroup();
     private MapTheme appliedTheme;
     private boolean syncingTheme;
+    private boolean toolbarWired;
+    private BorderPane root;
     /** Toolbar buttons that have a text label (shown only when {@link #toolLabels} is on). */
     private final java.util.List<Button> labeledTools = new java.util.ArrayList<>();
-    private final Label themeLabel = new Label("Theme");
+    private final Label themeLabel = new Label(tr("Theme"));
     private final javafx.scene.control.ToggleButton labelsToggle = new javafx.scene.control.ToggleButton();
     private static final String TOOL_LABELS_KEY = "toolbar.labels";
 
@@ -81,7 +87,7 @@ public class BrainStormApp extends Application {
 
         stage.initStyle(StageStyle.UNDECORATED);
         chrome = new WindowChrome(stage, buildMenu(), this::requestExit);
-        BorderPane root = new BorderPane();
+        root = new BorderPane();
         root.getStyleClass().add("window-frame");
         root.setTop(new VBox(chrome.bar(), buildToolbar()));
         root.setCenter(canvas);
@@ -98,12 +104,11 @@ public class BrainStormApp extends Application {
         placeWindow(vb);
         stage.getIcons().add(AppInfo.icon() != null ? AppInfo.icon() : Stickers.image("rocket"));
 
-        canvas.setOnSelectionChanged(side::update);
+        wireSidePanel();
         canvas.setOnModelChanged(() -> {
             updateTitle();
             syncTheme();
         });
-        canvas.setPanelRequest(side::focus);
         canvas.setStatusSink(this::showStatus);
         canvas.setUrlOpener(url -> getHostServices().showDocument(url));
         canvas.zoomProperty().addListener((o, a, z) -> zoomLabel.setText(Math.round(z.doubleValue() * 100) + "%"));
@@ -115,6 +120,46 @@ public class BrainStormApp extends Application {
         stage.show();
         canvas.requestFocus();
         updateTitle();
+    }
+
+    /** View → Language: English / Polski (the names are shown in their own language). */
+    private Menu languageMenu() {
+        Menu m = new Menu(tr("Language"));
+        javafx.scene.control.ToggleGroup g = new javafx.scene.control.ToggleGroup();
+        for (String[] l : new String[][]{{I18n.EN, "English"}, {I18n.PL, "Polski"}}) {
+            javafx.scene.control.RadioMenuItem item = new javafx.scene.control.RadioMenuItem(l[1]);
+            item.setToggleGroup(g);
+            item.setSelected(l[0].equals(I18n.language()));
+            item.setOnAction(e -> Platform.runLater(() -> changeLanguage(l[0]))); // after the menu has closed
+            m.getItems().add(item);
+        }
+        return m;
+    }
+
+    private void wireSidePanel() {
+        canvas.setOnSelectionChanged(side::update);
+        canvas.setPanelRequest(side::focus);
+    }
+
+    /** Switches the language of the user interface at once: menus, toolbar, side panel and the map's texts. */
+    private void changeLanguage(String language) {
+        if (language.equals(I18n.language())) return;
+        canvas.cancelEditor(true);
+        side.commitPending();
+        I18n.setLanguage(language);
+        labeledTools.clear();
+        themeGroup.getToggles().clear();
+        chrome.setMenu(buildMenu());
+        side = new SidePanel(canvas, library);
+        wireSidePanel();
+        root.setTop(new VBox(chrome.bar(), buildToolbar()));
+        root.setRight(side);
+        status.setText(help());
+        canvas.refresh(); // tooltips and labels drawn on the map
+        side.update();
+        syncTheme();
+        updateTitle();
+        canvas.requestFocus();
     }
 
     /**
@@ -162,46 +207,46 @@ public class BrainStormApp extends Application {
     // =====================================================================================  UI
 
     private MenuBar buildMenu() {
-        Menu file = new Menu("File");
+        Menu file = new Menu(tr("File"));
         file.getItems().addAll(
-                mi("New", "Shortcut+N", this::newMap),
-                mi("Open…", "Shortcut+O", this::openMap),
+                mi(tr("New"), "Shortcut+N", this::newMap),
+                mi(tr("Open…"), "Shortcut+O", this::openMap),
                 new SeparatorMenuItem(),
-                mi("Save", "Shortcut+S", this::save),
-                mi("Save As…", "Shortcut+Shift+S", this::saveAs),
-                mi("Export as PNG…", "Shortcut+E", this::exportPng),
+                mi(tr("Save"), "Shortcut+S", this::save),
+                mi(tr("Save As…"), "Shortcut+Shift+S", this::saveAs),
+                mi(tr("Export as PNG…"), "Shortcut+E", this::exportPng),
                 new SeparatorMenuItem(),
-                mi("Import from XMind…", "Shortcut+Shift+O", this::importXMind),
-                mi("Export to XMind…", "Shortcut+Shift+E", this::exportXMind),
+                mi(tr("Import from XMind…"), "Shortcut+Shift+O", this::importXMind),
+                mi(tr("Export to XMind…"), "Shortcut+Shift+E", this::exportXMind),
                 new SeparatorMenuItem(),
-                mi("Exit", "Alt+F4", this::requestExit));
+                mi(tr("Exit"), "Alt+F4", this::requestExit));
 
-        Menu edit = new Menu("Edit");
+        Menu edit = new Menu(tr("Edit"));
         edit.getItems().addAll(
-                mi("Undo", "Shortcut+Z", canvas::undo),
-                mi("Redo", "Shortcut+Y", canvas::redo),
+                mi(tr("Undo"), "Shortcut+Z", canvas::undo),
+                mi(tr("Redo"), "Shortcut+Y", canvas::redo),
                 new SeparatorMenuItem(),
-                mi("Edit title\tF2", null, canvas::editSelected),
-                mi("Delete\tDel", null, canvas::deleteSelection));
+                mi(tr("Edit title\tF2"), null, canvas::editSelected),
+                mi(tr("Delete\tDel"), null, canvas::deleteSelection));
 
-        Menu insert = new Menu("Insert");
+        Menu insert = new Menu(tr("Insert"));
         insert.getItems().addAll(
-                mi("Topic\tEnter", null, canvas::addTopic),
-                mi("Sub-Topic\tTab", null, canvas::addSubTopic),
-                mi("Floating Topic", null, canvas::addFloatingTopic),
+                mi(tr("Topic\tEnter"), null, canvas::addTopic),
+                mi(tr("Sub-Topic\tTab"), null, canvas::addSubTopic),
+                mi(tr("Floating Topic"), null, canvas::addFloatingTopic),
                 new SeparatorMenuItem(),
-                mi("Relationship", "Shortcut+Shift+R", canvas::startRelationship),
-                mi("Summary", "Shortcut+]", canvas::addSummary),
-                mi("Boundary", "Shortcut+B", canvas::addBoundary),
+                mi(tr("Relationship"), "Shortcut+Shift+R", canvas::startRelationship),
+                mi(tr("Summary"), "Shortcut+]", canvas::addSummary),
+                mi(tr("Boundary"), "Shortcut+B", canvas::addBoundary),
                 new SeparatorMenuItem(),
-                mi("Notes…", "Shortcut+Shift+N", canvas::openSelectedNotes),
-                mi("Labels…", "Shortcut+L", canvas::editSelectedLabels),
-                mi("Link", "Shortcut+K", () -> canvas.requestPanel("link")),
-                mi("Markers", "Shortcut+Shift+M", () -> canvas.requestPanel("markers")),
-                mi("Sticker", "Shortcut+Shift+T", () -> canvas.requestPanel("stickers")),
-                mi("Illustration…", "Shortcut+Shift+I", side::importIllustrations));
+                mi(tr("Notes…"), "Shortcut+Shift+N", canvas::openSelectedNotes),
+                mi(tr("Labels…"), "Shortcut+L", canvas::editSelectedLabels),
+                mi(tr("Link"), "Shortcut+K", () -> canvas.requestPanel("link")),
+                mi(tr("Markers"), "Shortcut+Shift+M", () -> canvas.requestPanel("markers")),
+                mi(tr("Sticker"), "Shortcut+Shift+T", () -> canvas.requestPanel("stickers")),
+                mi(tr("Illustration…"), "Shortcut+Shift+I", side::importIllustrations));
 
-        Menu theme = new Menu("Theme");
+        Menu theme = new Menu(tr("Theme"));
         for (MapTheme t : MapTheme.ALL) {
             javafx.scene.control.RadioMenuItem item = new javafx.scene.control.RadioMenuItem(t.name);
             item.setUserData(t);
@@ -211,52 +256,54 @@ public class BrainStormApp extends Application {
             });
             theme.getItems().add(item);
         }
-        Menu view = new Menu("View");
-        view.getItems().addAll(theme, new SeparatorMenuItem(),
-                mi("Zoom in", "Shortcut+EQUALS", canvas::zoomIn),
-                mi("Zoom out", "Shortcut+MINUS", canvas::zoomOut),
-                mi("Actual size", "Shortcut+DIGIT0", canvas::zoomReset),
-                mi("Fit map", "Shortcut+DIGIT9", canvas::fitToView),
-                mi("Center central topic", "Shortcut+H", canvas::centerOnRoot));
+        Menu view = new Menu(tr("View"));
+        view.getItems().addAll(theme, mi(tr("Background…"), "Shortcut+Shift+B", canvas::editBackground),
+                mi(tr("Topic colors…"), "Shortcut+Shift+C", canvas::editLevelColors), new SeparatorMenuItem(),
+                mi(tr("Zoom in"), "Shortcut+EQUALS", canvas::zoomIn),
+                mi(tr("Zoom out"), "Shortcut+MINUS", canvas::zoomOut),
+                mi(tr("Actual size"), "Shortcut+DIGIT0", canvas::zoomReset),
+                mi(tr("Fit map"), "Shortcut+DIGIT9", canvas::fitToView),
+                mi(tr("Center central topic"), "Shortcut+H", canvas::centerOnRoot),
+                new SeparatorMenuItem(), languageMenu());
 
-        Menu help = new Menu("Help");
+        Menu help = new Menu(tr("Help"));
         help.getItems().addAll(
-                mi("Open demo map", null, () -> {
+                mi(tr("Open demo map"), null, () -> {
                     if (!confirmDiscard()) return;
                     currentFile = null;
                     canvas.setMap(DemoMap.create());
                     canvas.fitToView();
                 }),
-                mi("Keyboard shortcuts", null, this::showShortcuts),
+                mi(tr("Keyboard shortcuts"), null, this::showShortcuts),
                 new SeparatorMenuItem(),
-                mi("About " + AppInfo.NAME, null, this::showAbout));
+                mi(trf("About %s", AppInfo.NAME), null, this::showAbout));
 
         return new MenuBar(file, edit, insert, view, help);
     }
 
     private ToolBar buildToolbar() {
         return new ToolBar(
-                tool("Topic", "M2 5.5h12v6H2z", "Topic – add a sibling (Enter)", canvas::addTopic),
-                tool("Sub-Topic", "M1 2.5h7v4H1z M8 4.5h2v8h1.5 M11.5 10.5h3.5v4h-3.5z", "Sub-Topic – add a child (Tab)", canvas::addSubTopic),
-                tool("Floating", "M3 4.5h10v7H3z M5 2.5h1 M8 2.5h1 M11 2.5h1", "Floating Topic (or double-click the background)", canvas::addFloatingTopic),
+                tool(tr("Topic"), "M2 5.5h12v6H2z", tr("Topic – add a sibling (Enter)"), canvas::addTopic),
+                tool(tr("Sub-Topic"), "M1 2.5h7v4H1z M8 4.5h2v8h1.5 M11.5 10.5h3.5v4h-3.5z", tr("Sub-Topic – add a child (Tab)"), canvas::addSubTopic),
+                tool(tr("Floating"), "M3 4.5h10v7H3z M5 2.5h1 M8 2.5h1 M11 2.5h1", tr("Floating Topic (or double-click the background)"), canvas::addFloatingTopic),
                 sep(),
-                tool("Relationship", "M2 13 C2 4 13 3 14 10 M11.5 8l2.5 2.3 1.5-3", "Relationship – connect two topics", canvas::startRelationship),
-                tool("Summary", "M3 2 Q7 2 7 5.5 Q7 8 10 8 Q7 8 7 10.5 Q7 14 3 14 M11.5 8h3.5", "Summary – brace over selected siblings", canvas::addSummary),
-                tool("Boundary", "M2 3h12v10H2z", "Boundary – frame selected siblings", canvas::addBoundary),
+                tool(tr("Relationship"), "M2 13 C2 4 13 3 14 10 M11.5 8l2.5 2.3 1.5-3", tr("Relationship – connect two topics"), canvas::startRelationship),
+                tool(tr("Summary"), "M3 2 Q7 2 7 5.5 Q7 8 10 8 Q7 8 7 10.5 Q7 14 3 14 M11.5 8h3.5", tr("Summary – brace over selected siblings"), canvas::addSummary),
+                tool(tr("Boundary"), "M2 3h12v10H2z", tr("Boundary – frame selected siblings"), canvas::addBoundary),
                 sep(),
-                tool("Notes", "M4 1.5h6l3 3v10H4z M10 1.5v3h3 M6 7.5h5 M6 10h5 M6 12.5h3", "Notes – open the notes window (text and pictures)", canvas::openSelectedNotes),
-                tool("Label", "M1.5 3h7.5l5 5-5 5H1.5z M5 8h0.01", "Label – edit the labels shown under the selected topic", canvas::editSelectedLabels),
-                tool("Link", "M6.5 9.5l3-3 M8 4.5l1.5-1.5a2.5 2.5 0 0 1 3.5 3.5L11.5 8 M8 11.5L6.5 13a2.5 2.5 0 0 1-3.5-3.5L4.5 8", "Link", () -> canvas.requestPanel("link")),
-                tool("Markers", "M3.5 14.5V1.5 M3.5 2h9l-2.2 3.2 2.2 3.3h-9", "Markers", () -> canvas.requestPanel("markers")),
-                tool("Stickers", "M8 1.5l2 4.2 4.5.6-3.3 3.1.8 4.5L8 11.7 4 13.9l.8-4.5L1.5 6.3l4.5-.6z", "Stickers", () -> canvas.requestPanel("stickers")),
-                tool("Illustration", "M1.5 3h13v10h-13z M1.5 11l4-4 3 3 2-2 4 4 M11 6h0.01", "Illustration – import a picture (scaled to 50 px)", side::importIllustrations),
+                tool(tr("Notes"), "M4 1.5h6l3 3v10H4z M10 1.5v3h3 M6 7.5h5 M6 10h5 M6 12.5h3", tr("Notes – open the notes window (text and pictures)"), canvas::openSelectedNotes),
+                tool(tr("Label"), "M1.5 3h7.5l5 5-5 5H1.5z M5 8h0.01", tr("Label – edit the labels shown under the selected topic"), canvas::editSelectedLabels),
+                tool(tr("Link"), "M6.5 9.5l3-3 M8 4.5l1.5-1.5a2.5 2.5 0 0 1 3.5 3.5L11.5 8 M8 11.5L6.5 13a2.5 2.5 0 0 1-3.5-3.5L4.5 8", tr("Link"), () -> canvas.requestPanel("link")),
+                tool(tr("Markers"), "M3.5 14.5V1.5 M3.5 2h9l-2.2 3.2 2.2 3.3h-9", tr("Markers"), () -> canvas.requestPanel("markers")),
+                tool(tr("Stickers"), "M8 1.5l2 4.2 4.5.6-3.3 3.1.8 4.5L8 11.7 4 13.9l.8-4.5L1.5 6.3l4.5-.6z", tr("Stickers"), () -> canvas.requestPanel("stickers")),
+                tool(tr("Illustration"), "M1.5 3h13v10h-13z M1.5 11l4-4 3 3 2-2 4 4 M11 6h0.01", tr("Illustration – import a picture (scaled to 50 px)"), side::importIllustrations),
                 sep(),
-                tool(null, "M5.5 3.5 2.5 6.5l3 3 M2.5 6.5h7a4 4 0 0 1 0 8h-2", "Undo (Ctrl+Z)", canvas::undo),
-                tool(null, "M10.5 3.5l3 3-3 3 M13.5 6.5h-7a4 4 0 0 0 0 8h2", "Redo (Ctrl+Y)", canvas::redo),
+                tool(null, "M5.5 3.5 2.5 6.5l3 3 M2.5 6.5h7a4 4 0 0 1 0 8h-2", tr("Undo (Ctrl+Z)"), canvas::undo),
+                tool(null, "M10.5 3.5l3 3-3 3 M13.5 6.5h-7a4 4 0 0 0 0 8h2", tr("Redo (Ctrl+Y)"), canvas::redo),
                 sep(),
-                tool(null, "M7 2.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9 M10.3 10.3L14 14 M5 7h4", "Zoom out", canvas::zoomOut),
-                tool(null, "M7 2.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9 M10.3 10.3L14 14 M5 7h4 M7 5v4", "Zoom in", canvas::zoomIn),
-                tool(null, "M2 5.5V2h3.5 M10.5 2H14v3.5 M14 10.5V14h-3.5 M5.5 14H2v-3.5", "Fit map", canvas::fitToView),
+                tool(null, "M7 2.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9 M10.3 10.3L14 14 M5 7h4", tr("Zoom out"), canvas::zoomOut),
+                tool(null, "M7 2.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9 M10.3 10.3L14 14 M5 7h4 M7 5v4", tr("Zoom in"), canvas::zoomIn),
+                tool(null, "M2 5.5V2h3.5 M10.5 2H14v3.5 M14 10.5V14h-3.5 M5.5 14H2v-3.5", tr("Fit map"), canvas::fitToView),
                 sep(),
                 themeSelector(),
                 toolbarSpacer(),
@@ -276,12 +323,14 @@ public class BrainStormApp extends Application {
         labelsToggle.setGraphic(icon);
         labelsToggle.getStyleClass().add("labels-toggle");
         labelsToggle.setFocusTraversable(false);
-        labelsToggle.selectedProperty().addListener((o, a, on) -> {
-            applyToolLabels(on);
-            AppSettings.setBoolean(TOOL_LABELS_KEY, on);
-            canvas.requestFocus();
-        });
-        labelsToggle.setSelected(AppSettings.getBoolean(TOOL_LABELS_KEY, false));
+        if (!toolbarWired) {
+            labelsToggle.selectedProperty().addListener((o, a, on) -> {
+                applyToolLabels(on);
+                AppSettings.setBoolean(TOOL_LABELS_KEY, on);
+                canvas.requestFocus();
+            });
+            labelsToggle.setSelected(AppSettings.getBoolean(TOOL_LABELS_KEY, false));
+        }
         applyToolLabels(labelsToggle.isSelected());
         return labelsToggle;
     }
@@ -292,19 +341,23 @@ public class BrainStormApp extends Application {
         for (Button b : labeledTools) b.setContentDisplay(d);
         themeLabel.setVisible(on);
         themeLabel.setManaged(on);
-        labelsToggle.setTooltip(new Tooltip(on ? "Hide button descriptions" : "Show button descriptions"));
+        labelsToggle.setTooltip(new Tooltip(on ? tr("Hide button descriptions") : tr("Show button descriptions")));
     }
 
     private Node themeSelector() {
         themeChoice.getItems().setAll(MapTheme.ALL);
-        themeChoice.setTooltip(new Tooltip("Map theme"));
+        themeChoice.setTooltip(new Tooltip(tr("Map theme")));
         themeChoice.setFocusTraversable(false);
-        themeChoice.valueProperty().addListener((o, a, t) -> {
-            if (t != null && !syncingTheme) {
-                canvas.setTheme(t);
-                canvas.requestFocus();
-            }
-        });
+        if (!toolbarWired) {
+            themeChoice.valueProperty().addListener((o, a, t) -> {
+                if (t != null && !syncingTheme) {
+                    canvas.setTheme(t);
+                    canvas.requestFocus();
+                }
+            });
+        }
+        toolbarWired = true;
+        themeLabel.setText(tr("Theme"));
         themeLabel.setStyle("-fx-text-fill: #9fb0d0;");
         HBox box = new HBox(6, themeLabel, themeChoice);
         box.setAlignment(Pos.CENTER);
@@ -389,7 +442,7 @@ public class BrainStormApp extends Application {
     }
 
     private void updateTitle() {
-        String name = currentFile == null ? "Untitled" : currentFile.getFileName().toString();
+        String name = currentFile == null ? tr("Untitled") : currentFile.getFileName().toString();
         stage.setTitle((canvas.isDirty() ? "• " : "") + name + " — " + AppInfo.NAME + " " + AppInfo.VERSION);
     }
 
@@ -399,12 +452,12 @@ public class BrainStormApp extends Application {
         if (!confirmDiscard()) return;
         currentFile = null;
         canvas.setMap(MindMap.createDefault());
-        showStatus(HELP);
+        showStatus(help());
     }
 
     private void openMap() {
         if (!confirmDiscard()) return;
-        FileChooser fc = chooser("Open map");
+        FileChooser fc = chooser(tr("Open map"));
         File f = fc.showOpenDialog(stage);
         if (f == null) return;
         try {
@@ -412,9 +465,9 @@ public class BrainStormApp extends Application {
             registerIllustrations(m);
             currentFile = f.toPath();
             canvas.setMap(m);
-            showStatus("Opened " + f.getName());
+            showStatus(trf("Opened %s", f.getName()));
         } catch (IOException ex) {
-            error("Cannot open " + f.getName(), ex.getMessage());
+            error(trf("Cannot open %s", f.getName()), ex.getMessage());
         }
     }
 
@@ -433,8 +486,8 @@ public class BrainStormApp extends Application {
     private void importXMind() {
         if (!confirmDiscard()) return;
         FileChooser fc = new FileChooser();
-        fc.setTitle("Import from XMind");
-        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("XMind file (*.xmind)", "*.xmind"));
+        fc.setTitle(tr("Import from XMind"));
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(tr("XMind file (*.xmind)"), "*.xmind"));
         File f = fc.showOpenDialog(stage);
         if (f == null) return;
         try {
@@ -444,9 +497,9 @@ public class BrainStormApp extends Application {
             canvas.setMap(m);
             canvas.fitToView();
             updateTitle();
-            showStatus("Imported " + f.getName() + " from XMind. Use Save to keep it as a BrainStorm map.");
+            showStatus(trf("Imported %s from XMind. Use Save to keep it as a BrainStorm map.", f.getName()));
         } catch (IOException | RuntimeException ex) {
-            error("Cannot import " + f.getName(), ex.getMessage());
+            error(trf("Cannot import %s", f.getName()), ex.getMessage());
         }
     }
 
@@ -454,8 +507,8 @@ public class BrainStormApp extends Application {
         canvas.cancelEditor(true);
         side.commitPending();
         FileChooser fc = new FileChooser();
-        fc.setTitle("Export to XMind");
-        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("XMind file (*.xmind)", "*.xmind"));
+        fc.setTitle(tr("Export to XMind"));
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(tr("XMind file (*.xmind)"), "*.xmind"));
         String base = currentFile == null ? "map" : currentFile.getFileName().toString().replaceFirst("\\.[^.]+$", "");
         fc.setInitialFileName(base + "." + XMindFormat.EXTENSION);
         File f = fc.showSaveDialog(stage);
@@ -466,9 +519,9 @@ public class BrainStormApp extends Application {
         }
         try {
             XMindFormat.export(canvas.getMap(), p, Stickers::png, canvas.renderMap(600));
-            showStatus("Exported " + p.getFileName() + " (XMind 2020 or newer).");
+            showStatus(trf("Exported %s (XMind 2020 or newer).", p.getFileName()));
         } catch (IOException | RuntimeException ex) {
-            error("Cannot export to XMind", ex.getMessage());
+            error(tr("Cannot export to XMind"), ex.getMessage());
         }
     }
 
@@ -478,7 +531,7 @@ public class BrainStormApp extends Application {
     }
 
     private boolean saveAs() {
-        FileChooser fc = chooser("Save map");
+        FileChooser fc = chooser(tr("Save map"));
         fc.setInitialFileName(currentFile == null ? "map." + MapStorage.EXTENSION : currentFile.getFileName().toString());
         File f = fc.showSaveDialog(stage);
         if (f == null) return false;
@@ -496,34 +549,34 @@ public class BrainStormApp extends Application {
             MapStorage.save(canvas.getMap(), p);
             currentFile = p;
             canvas.markSaved();
-            showStatus("Saved " + p.getFileName());
+            showStatus(trf("Saved %s", p.getFileName()));
             return true;
         } catch (IOException ex) {
-            error("Cannot save", ex.getMessage());
+            error(tr("Cannot save"), ex.getMessage());
             return false;
         }
     }
 
     private void exportPng() {
         FileChooser fc = new FileChooser();
-        fc.setTitle("Export as PNG");
-        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("PNG image", "*.png"));
+        fc.setTitle(tr("Export as PNG"));
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(tr("PNG image"), "*.png"));
         String base = currentFile == null ? "map" : currentFile.getFileName().toString().replaceFirst("\\.[^.]+$", "");
         fc.setInitialFileName(base + ".png");
         File f = fc.showSaveDialog(stage);
         if (f == null) return;
         try {
             canvas.exportPng(f);
-            showStatus("Exported " + f.getName());
+            showStatus(trf("Exported %s", f.getName()));
         } catch (IOException | RuntimeException ex) {
-            error("Cannot export", ex.getMessage());
+            error(tr("Cannot export"), ex.getMessage());
         }
     }
 
     private FileChooser chooser(String title) {
         FileChooser fc = new FileChooser();
         fc.setTitle(title);
-        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("BrainStorm map (*." + MapStorage.EXTENSION + ")",
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(trf("BrainStorm map (*.%s)", MapStorage.EXTENSION),
                 "*." + MapStorage.EXTENSION));
         if (currentFile != null && currentFile.getParent() != null) fc.setInitialDirectory(currentFile.getParent().toFile());
         return fc;
@@ -533,11 +586,11 @@ public class BrainStormApp extends Application {
         canvas.cancelEditor(true);
         side.commitPending();
         if (!canvas.isDirty()) return true;
-        ButtonType saveBtn = new ButtonType("Save");
-        ButtonType discard = new ButtonType("Don't save");
-        Alert a = SpaceTheme.style(new Alert(Alert.AlertType.CONFIRMATION, "Save changes to the current map?",
+        ButtonType saveBtn = new ButtonType(tr("Save"));
+        ButtonType discard = new ButtonType(tr("Don't save"));
+        Alert a = SpaceTheme.style(new Alert(Alert.AlertType.CONFIRMATION, tr("Save changes to the current map?"),
                 saveBtn, discard, ButtonType.CANCEL));
-        a.setTitle("Unsaved changes");
+        a.setTitle(tr("Unsaved changes"));
         a.setHeaderText(null);
         a.initOwner(stage);
         ButtonType r = a.showAndWait().orElse(ButtonType.CANCEL);
@@ -554,8 +607,8 @@ public class BrainStormApp extends Application {
 
     private void showAbout() {
         Alert a = SpaceTheme.style(new Alert(Alert.AlertType.INFORMATION,
-                "Mind-mapping tool with a space theme.\nImport / export: .bstorm, XMind, PNG.", ButtonType.OK));
-        a.setTitle("About");
+                tr("Mind-mapping tool with a space theme.\nImport / export: .bstorm, XMind, PNG."), ButtonType.OK));
+        a.setTitle(tr("About"));
         a.setHeaderText(AppInfo.NAME + "  " + AppInfo.VERSION);
         if (AppInfo.icon() != null) {
             javafx.scene.image.ImageView iv = new javafx.scene.image.ImageView(AppInfo.icon());
@@ -569,22 +622,22 @@ public class BrainStormApp extends Application {
 
     private void showShortcuts() {
         Alert a = SpaceTheme.style(new Alert(Alert.AlertType.INFORMATION, String.join("\n",
-                "Enter – Topic (sibling)          Shift+Enter – sibling before",
-                "Tab / Insert – Sub-Topic",
-                "F2 or just start typing – edit title",
-                "Delete – delete topic / relationship / boundary / summary",
-                "Arrows – move selection",
-                "Ctrl+click – multi-select (siblings for Summary / Boundary)",
-                "Ctrl+Shift+R – Relationship (select 2 topics, or click target)",
-                "Ctrl+] – Summary        Ctrl+B – Boundary",
-                "Ctrl+Shift+N – Notes window (text + pictures)    Ctrl+L – Labels    Ctrl+K – Link",
-                "Click the notes icon – open the notes   Double-click labels – edit them",
-                "Ctrl+Shift+M – Markers  Ctrl+Shift+T – Sticker  Ctrl+Shift+I – Illustration",
-                "Ctrl+Z / Ctrl+Y – Undo / Redo",
-                "Ctrl+wheel – zoom, wheel / drag background – pan",
-                "Drag a topic onto another – move it; far onto empty space – make it floating",
-                "Drop image files onto a topic – import as illustration"), ButtonType.OK));
-        a.setHeaderText("Keyboard & mouse");
+                tr("Enter – Topic (sibling)          Shift+Enter – sibling before"),
+                tr("Tab / Insert – Sub-Topic"),
+                tr("F2 or just start typing – edit title"),
+                tr("Delete – delete topic / relationship / boundary / summary"),
+                tr("Arrows – move selection"),
+                tr("Ctrl+click – multi-select (siblings for Summary / Boundary)"),
+                tr("Ctrl+Shift+R – Relationship (select 2 topics, or click target)"),
+                tr("Ctrl+] – Summary        Ctrl+B – Boundary"),
+                tr("Ctrl+Shift+N – Notes window (text + pictures)    Ctrl+L – Labels    Ctrl+K – Link"),
+                tr("Click the notes icon – open the notes   Double-click labels – edit them"),
+                tr("Ctrl+Shift+M – Markers  Ctrl+Shift+T – Sticker  Ctrl+Shift+I – Illustration"),
+                tr("Ctrl+Z / Ctrl+Y – Undo / Redo"),
+                tr("Ctrl+wheel – zoom, wheel / drag background – pan"),
+                tr("Drag a topic onto another – move it; far onto empty space – make it floating"),
+                tr("Drop image files onto a topic – import as illustration")), ButtonType.OK));
+        a.setHeaderText(tr("Keyboard & mouse"));
         a.initOwner(stage);
         a.showAndWait();
     }

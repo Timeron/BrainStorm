@@ -1,5 +1,8 @@
 package com.timeron.brainstorm.ui;
 
+import static com.timeron.brainstorm.I18n.tr;
+import static com.timeron.brainstorm.I18n.trf;
+
 import com.timeron.brainstorm.model.Topic;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -60,7 +63,15 @@ class TopicView extends VBox {
     private final FontWeight weight;
     private boolean selected, dropTarget;
 
+    /** true: the colour comes from the map's level colours, so the central topic and subtopics show it too. */
+    private final boolean levelColored;
+
     TopicView(Topic topic, Kind kind, Color color, Image illustration, MapTheme theme) {
+        this(topic, kind, color, illustration, theme, false);
+    }
+
+    TopicView(Topic topic, Kind kind, Color color, Image illustration, MapTheme theme, boolean levelColored) {
+        this.levelColored = levelColored;
         this.topic = topic;
         this.kind = kind;
         this.color = color;
@@ -112,7 +123,7 @@ class TopicView extends VBox {
             mv.setSmooth(true);
             mv.setUserData(new Hit(Hit.Kind.MARKER, topic.id + "|" + m));
             mv.setCursor(Cursor.HAND);
-            Tooltip.install(mv, tooltip(Markers.nameOf(m) + "  (click to change)"));
+            Tooltip.install(mv, tooltip(Markers.nameOf(m) + tr("  (click to change)")));
             row.getChildren().add(mv);
         }
 
@@ -132,12 +143,12 @@ class TopicView extends VBox {
         if (topic.hasNoteContent()) {
             String text = topic.hasNotes() ? (topic.notes.length() > 600 ? topic.notes.substring(0, 600) + "…" : topic.notes) : "";
             int pics = topic.noteImages.size();
-            if (pics > 0) text += (text.isEmpty() ? "" : "\n\n") + "+ " + pics + (pics == 1 ? " picture" : " pictures");
-            row.getChildren().add(icon(NOTES_ICON, new Hit(Hit.Kind.NOTES, topic.id), text + "\n(click to open the notes)"));
+            if (pics > 0) text += (text.isEmpty() ? "" : "\n\n") + "+ " + com.timeron.brainstorm.I18n.plural(pics, "%d picture", "%d pictures");
+            row.getChildren().add(icon(NOTES_ICON, new Hit(Hit.Kind.NOTES, topic.id), text + tr("\n(click to open the notes)")));
         }
         if (topic.hasLink()) {
-            String text = topic.link.startsWith("topic:") ? "Go to linked topic" : topic.link;
-            row.getChildren().add(icon(LINK_ICON, new Hit(Hit.Kind.LINK, topic.id), text + "\n(click to open)"));
+            String text = topic.link.startsWith("topic:") ? tr("Go to linked topic") : topic.link;
+            row.getChildren().add(icon(LINK_ICON, new Hit(Hit.Kind.LINK, topic.id), text + tr("\n(click to open)")));
         }
         getChildren().add(row);
 
@@ -178,7 +189,8 @@ class TopicView extends VBox {
 
     private Color textColor() {
         return switch (kind) {
-            case ROOT -> theme.rootText;
+            case ROOT -> levelColored ? theme.textOn(color) : theme.rootText;
+            case SUB -> levelColored && theme.solidMain ? theme.textOn(SpaceTheme.mix(color, theme.background, 0.22)) : theme.text;
             case MAIN -> theme.solidMain ? theme.textOn(color) : theme.text;
             default -> theme.text;
         };
@@ -198,10 +210,17 @@ class TopicView extends VBox {
         Effect fx = null;
         switch (kind) {
             case ROOT -> {
-                fill = theme.rootFill;
-                stroke = theme.rootStroke;
+                if (levelColored) {
+                    fill = new javafx.scene.paint.LinearGradient(0, 0, 1, 1, true, javafx.scene.paint.CycleMethod.NO_CYCLE,
+                            new javafx.scene.paint.Stop(0, SpaceTheme.mix(color, Color.WHITE, 0.82)),
+                            new javafx.scene.paint.Stop(1, SpaceTheme.mix(color, Color.BLACK, 0.78)));
+                    stroke = SpaceTheme.mix(color, Color.WHITE, 0.55);
+                } else {
+                    fill = theme.rootFill;
+                    stroke = theme.rootStroke;
+                }
                 width = 2;
-                if (theme.glow) fx = glow(Color.web("#8f6bff"), 36, 0.3);
+                if (theme.glow) fx = glow(levelColored ? color : Color.web("#8f6bff"), 36, 0.3);
             }
             case MAIN -> {
                 fill = theme.solidMain ? color : SpaceTheme.mix(color, theme.background, 0.30);
@@ -222,8 +241,13 @@ class TopicView extends VBox {
                 width = 1.4;
             }
             default -> {
-                fill = theme.subFill;
-                stroke = theme.subBorder ? SpaceTheme.alpha(color, 0.75) : Color.TRANSPARENT;
+                if (levelColored) { // the level's colour must be visible on every subtopic
+                    fill = SpaceTheme.mix(color, theme.background, 0.22);
+                    stroke = SpaceTheme.alpha(color, 0.85);
+                } else {
+                    fill = theme.subFill;
+                    stroke = theme.subBorder ? SpaceTheme.alpha(color, 0.75) : Color.TRANSPARENT;
+                }
                 width = 1.2;
             }
         }

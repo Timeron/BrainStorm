@@ -1,5 +1,8 @@
 package com.timeron.brainstorm.ui;
 
+import static com.timeron.brainstorm.I18n.tr;
+import static com.timeron.brainstorm.I18n.trf;
+
 import com.timeron.brainstorm.AppInfo;
 import com.timeron.brainstorm.io.ImageUtil;
 import com.timeron.brainstorm.model.Illustration;
@@ -75,13 +78,13 @@ final class NotesWindow {
 
         stage.initOwner(owner);
         stage.initStyle(StageStyle.UNDECORATED);
-        stage.setTitle("Notes – " + (topic.title == null || topic.title.isBlank() ? "(untitled)" : topic.title));
+        stage.setTitle(trf("Notes – %s", topic.title == null || topic.title.isBlank() ? tr("(untitled)") : topic.title));
         if (AppInfo.icon() != null) stage.getIcons().add(AppInfo.icon());
         WindowChrome chrome = new WindowChrome(stage, null, this::close);
 
         text.setText(originalText);
         text.setWrapText(true);
-        text.setPromptText("Write notes for this topic…  (Ctrl+V pastes a copied picture)");
+        text.setPromptText(tr("Write notes for this topic…  (Ctrl+V pastes a copied picture)"));
         text.setStyle("-fx-font-size: 13.5px;");
         VBox.setVgrow(text, Priority.ALWAYS);
 
@@ -95,20 +98,20 @@ final class NotesWindow {
         galleryScroll.setMinHeight(90);
         galleryScroll.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
 
-        Button addImage = new Button("Add picture…");
+        Button addImage = new Button(tr("Add picture…"));
         addImage.setOnAction(e -> chooseImages());
-        addImage.setTooltip(new Tooltip("Add pictures from files (also: drop files here, Ctrl+V)"));
-        Button paste = new Button("Paste picture");
+        addImage.setTooltip(new Tooltip(tr("Add pictures from files (also: drop files here, Ctrl+V)")));
+        Button paste = new Button(tr("Paste picture"));
         paste.setOnAction(e -> pasteImage());
-        paste.setTooltip(new Tooltip("Paste a picture from the clipboard (Ctrl+V)"));
+        paste.setTooltip(new Tooltip(tr("Paste a picture from the clipboard (Ctrl+V)")));
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        Button cancel = new Button("Cancel");
+        Button cancel = new Button(tr("Cancel"));
         cancel.setOnAction(e -> finish(false));
-        Button save = new Button("Save");
+        Button save = new Button(tr("Save"));
         save.getStyleClass().add("primary-button");
         save.setOnAction(e -> finish(true));
-        save.setTooltip(new Tooltip("Save notes (Ctrl+S or Ctrl+Enter); closing the window also saves"));
+        save.setTooltip(new Tooltip(tr("Save notes (Ctrl+S or Ctrl+Enter); closing the window also saves")));
         HBox buttons = new HBox(8, addImage, paste, gap, cancel, save);
         buttons.setAlignment(Pos.CENTER_LEFT);
 
@@ -149,7 +152,7 @@ final class NotesWindow {
                 addFiles(e.getDragboard().getFiles());
                 ok = true;
             } else if (e.getDragboard().hasImage()) {
-                addFxImage(e.getDragboard().getImage(), "Dropped picture");
+                addFxImage(e.getDragboard().getImage(), tr("Dropped picture"));
                 ok = true;
             }
             e.setDropCompleted(ok);
@@ -205,8 +208,8 @@ final class NotesWindow {
 
     private void chooseImages() {
         FileChooser fc = new FileChooser();
-        fc.setTitle("Add pictures to the notes");
-        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp", "*.tif", "*.tiff"));
+        fc.setTitle(tr("Add pictures to the notes"));
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(tr("Images"), "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp", "*.tif", "*.tiff"));
         List<File> files = fc.showOpenMultipleDialog(stage);
         if (files != null) addFiles(files);
     }
@@ -220,17 +223,17 @@ final class NotesWindow {
                 errors.add(f.getName() + ": " + ex.getMessage());
             }
         }
-        if (!errors.isEmpty()) galleryHint.setText("Could not add: " + String.join("; ", errors));
+        if (!errors.isEmpty()) galleryHint.setText(trf("Could not add: %s", String.join("; ", errors)));
     }
 
     private void pasteImage() {
         Clipboard cb = Clipboard.getSystemClipboard();
         if (cb.hasImage()) {
-            addFxImage(cb.getImage(), "Pasted picture");
+            addFxImage(cb.getImage(), tr("Pasted picture"));
         } else if (cb.hasFiles()) {
             addFiles(cb.getFiles());
         } else {
-            galleryHint.setText("The clipboard holds no picture.");
+            galleryHint.setText(tr("The clipboard holds no picture."));
         }
     }
 
@@ -238,7 +241,7 @@ final class NotesWindow {
         try {
             addPng(ImageUtil.toPng(ImageUtil.scaleToFit(ImageUtil.fromFx(img), MAX_SIDE)), name);
         } catch (Exception ex) {
-            galleryHint.setText("Could not add the picture: " + ex.getMessage());
+            galleryHint.setText(trf("Could not add the picture: %s", ex.getMessage()));
         }
     }
 
@@ -280,7 +283,7 @@ final class NotesWindow {
             }
             Button remove = new Button("✕");
             remove.getStyleClass().add("small-button");
-            remove.setTooltip(new Tooltip("Remove this picture from the notes"));
+            remove.setTooltip(new Tooltip(tr("Remove this picture from the notes")));
             remove.setOnAction(e -> {
                 imageIds.remove(id);
                 rebuildGallery();
@@ -290,22 +293,22 @@ final class NotesWindow {
             card.setPadding(new Insets(4));
             card.setStyle("-fx-background-color: #0e1530; -fx-background-radius: 8; -fx-border-color: #2a3570; -fx-border-radius: 8;");
             card.setCursor(Cursor.HAND);
-            Tooltip.install(card, new Tooltip((ill.name == null ? "Picture" : ill.name)
-                    + "  (" + (int) img.getWidth() + "×" + (int) img.getHeight() + ")\nClick to view full size"));
+            Tooltip.install(card, new Tooltip((ill.name == null ? tr("Picture") : ill.name)
+                    + "  (" + (int) img.getWidth() + "×" + (int) img.getHeight() + ")\n" + tr("Click to view full size")));
             card.setOnMouseClicked(e -> {
                 if (e.getButton() == MouseButton.PRIMARY && e.getTarget() != remove) viewFull(img, ill.name);
             });
             gallery.getChildren().add(card);
         }
         galleryHint.setText(imageIds.isEmpty()
-                ? "No pictures yet – use “Add picture…”, drop image files here or paste one (Ctrl+V)."
-                : imageIds.size() + (imageIds.size() == 1 ? " picture" : " pictures") + " – click to view, ✕ to remove");
+                ? tr("No pictures yet – use “Add picture…”, drop image files here or paste one (Ctrl+V).")
+                : trf("%s – click to view, ✕ to remove", com.timeron.brainstorm.I18n.plural(imageIds.size(), "%d picture", "%d pictures")));
     }
 
     private void viewFull(Image img, String name) {
         Stage v = new Stage();
         v.initOwner(stage);
-        v.setTitle(name == null ? "Picture" : name);
+        v.setTitle(name == null ? tr("Picture") : name);
         if (AppInfo.icon() != null) v.getIcons().add(AppInfo.icon());
         ImageView iv = new ImageView(img);
         ScrollPane sp = new ScrollPane(new StackPane(iv));

@@ -56,7 +56,7 @@ public final class Stickers {
     }
 
     public static String nameOf(String id) {
-        return ALL.getOrDefault(id, id);
+        return com.timeron.brainstorm.I18n.tr(ALL.getOrDefault(id, id));
     }
 
     public static Image image(String id) {

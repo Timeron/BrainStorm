@@ -50,7 +50,12 @@ końcu paska włącza opisy przycisków.
 
 ## Widok
 - Ctrl+kółko – zoom, kółko / przeciąganie tła – przesuwanie, Ctrl+9 – dopasuj mapę, Ctrl+H – wyśrodkuj.
+- Język: *View → Language* / *Widok → Język* – English lub Polski; zmiana działa od razu i jest zapamiętywana.
 - Motyw: lista *Theme* na pasku narzędzi lub *View → Theme* (Space / Blue).
+- Tło mapy: *View → Background…* (Ctrl+Shift+B) – tło motywu, kolor z palety albo gradient
+  z ustawieniem kąta osi i przesunięcia; podgląd na żywo, *Apply* zapisuje.
+- Kolory tematów: *View → Topic colors…* (Ctrl+Shift+C) – według gałęzi (motyw), według warstw
+  (kolor dla każdego poziomu drzewa) albo z gradientu dzielonego na 6 kroków (lub na liczbę warstw, gdy jest ich więcej).
 
 ## Pliki
 - **Ctrl+N / Ctrl+O / Ctrl+S** – nowa mapa / otwórz / zapisz (format `.bstorm`).

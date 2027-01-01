@@ -1,5 +1,8 @@
 package com.timeron.brainstorm.ui;
 
+import static com.timeron.brainstorm.I18n.tr;
+import static com.timeron.brainstorm.I18n.trf;
+
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Cursor;
@@ -74,9 +77,10 @@ public final class WindowChrome {
         left.setMinWidth(12);
         right.setMinWidth(12);
 
-        Button minimize = windowButton(glyph("M1.5 6h9"), "Minimize", () -> stage.setIconified(true));
-        Button maximize = windowButton(maximizeGlyph, "Maximize", this::toggleMaximize);
-        Button close = windowButton(glyph("M2 2l8 8 M10 2l-8 8"), "Close", onClose);
+        minimize = windowButton(glyph("M1.5 6h9"), tr("Minimize"), () -> stage.setIconified(true));
+        maximize = windowButton(maximizeGlyph, tr("Maximize"), this::toggleMaximize);
+        close = windowButton(glyph("M2 2l8 8 M10 2l-8 8"), tr("Close"), onClose);
+        this.menu = menu;
         close.getStyleClass().add("close");
 
         bar.getChildren().addAll(iconBox);
@@ -91,6 +95,23 @@ public final class WindowChrome {
         bar.setOnMouseClicked(e -> {
             if (e.getButton() == MouseButton.PRIMARY && e.getClickCount() == 2 && isBarBackground(e)) toggleMaximize();
         });
+    }
+
+    private final Button minimize, maximize, close;
+    private MenuBar menu;
+
+    /** Replaces the menu (after a change of language) and translates the window buttons again. */
+    public void setMenu(MenuBar newMenu) {
+        int i = menu == null ? 1 : bar.getChildren().indexOf(menu);
+        if (menu != null) bar.getChildren().remove(menu);
+        if (newMenu != null) {
+            newMenu.getStyleClass().add("title-menu");
+            bar.getChildren().add(Math.max(1, i), newMenu);
+        }
+        menu = newMenu;
+        minimize.setTooltip(new javafx.scene.control.Tooltip(tr("Minimize")));
+        maximize.setTooltip(new javafx.scene.control.Tooltip(tr("Maximize")));
+        close.setTooltip(new javafx.scene.control.Tooltip(tr("Close")));
     }
 
     /** The title bar node, to be placed at the top of the window. */

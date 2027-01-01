@@ -128,6 +128,60 @@ public final class XMindFormat {
      * @param thumbnail  optional preview image shown by XMind's file browser
      */
     private static final String OPACITY_PROP = "brainstorm-line-opacity";
+    private static final String BACKGROUND_PROP = "brainstorm-background";
+    private static final String LEVEL_COLORS_PROP = "brainstorm-level-colors";
+
+    private static String mixHex(String a, String b) {
+        try {
+            int x = Integer.parseInt(a.substring(1, 7), 16), y = Integer.parseInt(b.substring(1, 7), 16);
+            int r = (((x >> 16) & 255) + ((y >> 16) & 255)) / 2, g = (((x >> 8) & 255) + ((y >> 8) & 255)) / 2,
+                    bl = ((x & 255) + (y & 255)) / 2;
+            return String.format("#%02x%02x%02x", r, g, bl);
+        } catch (RuntimeException e) {
+            return a;
+        }
+    }
+
+    /** Sheet background: BrainStorm's own (exact) or XMind's sheet fill colour. */
+    private static void readSheetBackground(MindMap map, JsonObject sheet) {
+        if (!sheet.has("style") || !sheet.get("style").isJsonObject()) return;
+        JsonObject st = sheet.getAsJsonObject("style");
+        JsonObject p = st.has("properties") && st.get("properties").isJsonObject() ? st.getAsJsonObject("properties") : null;
+        if (p == null) return;
+        String levels = str(p, LEVEL_COLORS_PROP);
+        if (levels != null) {
+            try {
+                com.timeron.brainstorm.model.LevelColors lc =
+                        new com.google.gson.Gson().fromJson(levels, com.timeron.brainstorm.model.LevelColors.class);
+                if (lc != null) {
+                    lc.repair();
+                    map.levelColors = lc;
+                }
+            } catch (RuntimeException ignored) {
+                // keep the colours by branch
+            }
+        }
+        String own = str(p, BACKGROUND_PROP);
+        if (own != null) {
+            try {
+                com.timeron.brainstorm.model.MapBackground b =
+                        new com.google.gson.Gson().fromJson(own, com.timeron.brainstorm.model.MapBackground.class);
+                if (b != null) {
+                    b.repair();
+                    map.background = b;
+                    return;
+                }
+            } catch (RuntimeException ignored) {
+                // fall back to the fill colour
+            }
+        }
+        String fill = str(p, "svg:fill");
+        if (fill != null && fill.matches("#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")) {
+            com.timeron.brainstorm.model.MapBackground b = new com.timeron.brainstorm.model.MapBackground();
+            b.color1 = fill.substring(0, 7).toLowerCase();
+            map.background = b;
+        }
+    }
 
     /** XMind style of a relationship (only the properties that differ from the default), or null. */
     private static JsonObject relationshipStyle(Relationship r) {
@@ -218,7 +272,22 @@ public final class XMindFormat {
             rels.add(o);
         }
         if (!rels.isEmpty()) sheet.add("relationships", rels);
-        sheet.add("theme", "blue".equals(map.theme) ? blueTheme() : spaceTheme());
+        JsonObject theme = "blue".equals(map.theme) ? blueTheme() : spaceTheme();
+        JsonObject sp = new JsonObject();
+        if (map.background != null) { // XMind shows one colour; BrainStorm keeps the whole background
+            String fill = map.background.isGradient() ? mixHex(map.background.color1, map.background.color2) : map.background.color1;
+            theme.getAsJsonObject("map").getAsJsonObject("properties").addProperty("svg:fill", fill.toUpperCase());
+            sp.addProperty("svg:fill", fill.toUpperCase());
+            sp.addProperty(BACKGROUND_PROP, new com.google.gson.Gson().toJson(map.background));
+        }
+        if (map.levelColors != null) sp.addProperty(LEVEL_COLORS_PROP, new com.google.gson.Gson().toJson(map.levelColors));
+        if (sp.size() > 0) {
+            JsonObject style = new JsonObject();
+            style.addProperty("id", "style-sheet-" + map.root.id);
+            style.add("properties", sp);
+            sheet.add("style", style);
+        }
+        sheet.add("theme", theme);
         JsonArray content = new JsonArray();
         content.add(sheet);
 
@@ -266,8 +335,11 @@ public final class XMindFormat {
         final Map<String, List<Summary>> summariesByParent = new HashMap<>();
         final Map<String, List<Boundary>> floatingBoundaries = new HashMap<>();
 
+        private final int levelCount;
+
         Exporter(MindMap map, Function<String, byte[]> stickerPng) {
             this.map = map;
+            this.levelCount = map.levelCount();
             this.stickerPng = stickerPng;
             Map<String, Topic> idx = map.index();
             for (Boundary b : map.boundaries) {
@@ -288,6 +360,15 @@ public final class XMindFormat {
             o.addProperty("class", "topic");
             o.addProperty("title", t.title == null ? "" : t.title);
             if (root) o.addProperty("structureClass", "org.xmind.ui.map.unbalanced");
+            if (map.levelColors != null) { // colours by level: XMind gets each topic's colour
+                int level = 0;
+                for (Topic p = t.parent; p != null; p = p.parent) level++;
+                String c = map.levelColors.colorOf(level, levelCount).toUpperCase();
+                JsonObject st = new JsonObject();
+                st.addProperty("id", "style-" + t.id);
+                st.add("properties", props("svg:fill", c, "border-line-color", c, "line-color", c).getAsJsonObject("properties"));
+                o.add("style", st);
+            }
 
             if (t.hasNoteContent()) {
                 String text = t.notes == null ? "" : t.notes;
@@ -550,6 +631,7 @@ public final class XMindFormat {
                     : rootEl.isJsonObject() ? rootEl.getAsJsonObject() : null;
             if (sheet == null || !sheet.has("rootTopic")) throw new IOException("The XMind file has no sheet.");
             map.root = jsonTopic(sheet.getAsJsonObject("rootTopic"), null, true);
+            readSheetBackground(map, sheet);
             if (sheet.has("theme") && sheet.get("theme").isJsonObject()) {
                 String themeId = str(sheet.getAsJsonObject("theme"), "id");
                 if ("brainstorm-blue".equals(themeId)) map.theme = "blue";

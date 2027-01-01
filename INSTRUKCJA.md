@@ -305,6 +305,70 @@ Wybór: lista **Theme** na pasku narzędzi lub **View → Theme**. Motyw jest za
 - **Blue** – płaskie, granatowo-morskie tło, temat centralny z cyjanową obwódką, niebieskie tematy
   główne, ciemnoniebieskie podtematy połączone łamanymi liniami, niebieskie relacje.
 
+### Język interfejsu
+**View → Language** (po polsku: **Widok → Język**) – *English* lub *Polski*. Zmiana działa od razu:
+menu, pasek narzędzi, panel boczny, okna i podpowiedzi przechodzą na wybrany język; otwarta mapa
+i historia cofania zostają bez zmian. Wybór jest zapamiętywany (`~/.brainstorm/settings.properties`);
+przy pierwszym uruchomieniu program wybiera polski, jeśli system Windows jest po polsku, w innym
+wypadku angielski.
+
+Tytuły tematów to treść mapy, więc zmiana języka ich nie tłumaczy; nowa mapa (*File → New*) dostaje
+tytuły w bieżącym języku („Temat centralny”, „Temat główny 1”…).
+
+> Ta instrukcja podaje nazwy poleceń po angielsku (jak w wersji angielskiej), np. *Insert → Boundary*.
+> W wersji polskiej są to odpowiednio: *File* = *Plik*, *Edit* = *Edycja*, *Insert* = *Wstaw*,
+> *View* = *Widok*, *Help* = *Pomoc*; *Topic* = *Temat*, *Sub-Topic* = *Podtemat*, *Relationship* = *Relacja*,
+> *Summary* = *Podsumowanie*, *Boundary* = *Ramka*, *Notes* = *Notatki*, *Labels* = *Etykiety*,
+> *Markers* = *Markery*, *Stickers* = *Naklejki*, *Illustrations* = *Ilustracje*.
+
+### Tło mapy
+**View → Background…** (**Ctrl+Shift+B**) lub *Background…* w menu prawego przycisku na pustym tle.
+Każda zmiana w oknie jest od razu widoczna na mapie; **Apply** zapisuje tło (jeden krok cofania),
+**Cancel** lub ✕ przywraca poprzedni wygląd.
+
+- **Theme** – tło motywu (gwiaździste niebo w *Space*, jednolity kolor w *Blue*).
+- **Solid color** – jeden kolor: kliknij próbkę z **palety** (20 kolorów: ciemne, akcentowe i jasne)
+  albo wybierz dowolny kolor w polu **Custom**.
+- **Gradient** – przejście między dwoma kolorami:
+  - przyciski **From** / **To** wybierają, który koniec gradientu ustawiasz; kolor bierzesz z palety
+    lub z pola *Custom*, **⇄** zamienia kolory miejscami,
+  - **Presets** – gotowe gradienty (Nebula, Ocean, Aurora, Dusk, Sunset, Steel, Sky, Paper),
+  - **Angle of the axis** – kąt pochylenia osi gradientu: 0° = od lewej do prawej, 90° = z góry na dół,
+    180° = od prawej do lewej itd. Ustawiasz go suwakiem, wpisując wartość w stopniach albo przeciągając
+    **pokrętło** (z **Shift** co 15°),
+  - **Offset** – przesunięcie miejsca, w którym kolory się spotykają, wzdłuż osi (−100…+100 %):
+    wartości ujemne dają więcej koloru *To*, dodatnie więcej koloru *From*; przycisk **0** wraca na środek.
+  Podgląd w oknie pokazuje oś gradientu (linia przerywana) i punkt spotkania kolorów (kropka).
+- **Stars over the background** – gwiazdy motywu *Space* rysowane na kolorze lub gradiencie.
+
+Tło zapisuje się w pliku `.bstorm`, trafia do eksportu PNG, a w eksporcie XMind XMind pokazuje jeden kolor
+(przy gradiencie: kolor pośredni) – BrainStorm odczytuje z własnego pliku `.xmind` pełne ustawienia.
+Zmiana motywu nie zmienia własnego tła; aby wrócić do tła motywu, wybierz **Theme**.
+
+### Kolory tematów według warstw
+**View → Topic colors…** (**Ctrl+Shift+C**) lub *Topic colors…* w menu prawego przycisku na pustym tle.
+Warstwa (poziom) to głębokość tematu w drzewie: **warstwa 1** – temat centralny (i tematy swobodne),
+**warstwa 2** – tematy główne, **warstwa 3** – podtematy itd. Kolor warstwy dostaje wypełnienie i ramka
+tematu oraz linia, która do niego prowadzi.
+
+- **By branch** – domyślnie: każda gałąź (temat główny z podtematami) ma jeden kolor motywu.
+- **By level** – każda warstwa ma własny kolor: kliknij warstwę na liście, potem kolor z palety
+  lub z pola *Custom*. Lista ma co najmniej 6 warstw (albo tyle, ile ma mapa); warstwy, których mapa
+  jeszcze nie ma, są oznaczone *(no topics yet)*. Głębsze warstwy dodane później dostają kolor ostatniej.
+  **Theme colors** wypełnia listę kolorami motywu.
+- **Gradient** – kolory warstw są wybierane **skokowo z gradientu** między kolorami **From** i **To**
+  (paleta, *Custom*, **⇄** zamiana, gotowe *Presets*):
+  - zakres gradientu jest dzielony na **6 kolorów**: warstwa 1 dostaje kolor 1 (*From*), warstwa 2 – kolor 2
+    … warstwa 6 – kolor 6 (*To*),
+  - gdy mapa ma **więcej niż 6 warstw**, zakres jest dzielony na **tyle kolorów, ile jest warstw**,
+    i kolory są przeliczane dla wszystkich warstw – ostatnia warstwa zawsze dostaje kolor *To*,
+  - pasek pod przyciskami *From* / *To* pokazuje kolejne kroki z numerami, a lista warstw –
+    kolor każdej warstwy.
+
+Zmiany są od razu widoczne na mapie; **Apply** zapisuje (jeden krok cofania), **Cancel** przywraca poprzedni wygląd.
+Ustawienie zapisuje się w pliku `.bstorm`; w eksporcie XMind każdy temat dostaje swój kolor, a BrainStorm
+odczytuje z własnego pliku `.xmind` pełne ustawienia.
+
 ---
 
 ## 13. Pliki: zapis, PNG, XMind
@@ -315,7 +379,7 @@ Wybór: lista **Theme** na pasku narzędzi lub **View → Theme**. Motyw jest za
 | Otwórz | **Ctrl+O** | pliki `.bstorm` |
 | Zapisz | **Ctrl+S** | |
 | Zapisz jako | **Ctrl+Shift+S** | |
-| Eksport PNG | **Ctrl+E** | obraz całej mapy (dłuższy bok do 7600 px), z tłem motywu |
+| Eksport PNG | **Ctrl+E** | obraz całej mapy (dłuższy bok do 7600 px), z tłem mapy |
 | Import z XMind | **Ctrl+Shift+O** | pliki `.xmind` |
 | Eksport do XMind | **Ctrl+Shift+E** | |
 | Zamknij | **Alt+F4** | |
@@ -351,7 +415,7 @@ Prawy przycisk myszy otwiera menu zależne od miejsca kliknięcia:
 
 | Miejsce | Pozycje |
 |---|---|
-| Puste tło | New floating topic, Fit map, Center central topic |
+| Puste tło | New floating topic, Fit map, Center central topic, Background…, Topic colors… |
 | Temat | Topic (sibling) / Add main topic, Sub-Topic, Edit title, Notes…, Labels…, Link…, Open link, Markers…, Sticker…, Illustration…, Remove image, Relationship, Boundary, Summary, Delete |
 | Relacja | Edit label, Reverse direction, Reset curve, Color, Opacity, Line style, Arrows, Reset style, Delete |
 | Ramka | Edit description, Relationship from here, Markers…, Sticker…, Illustration…, Clear markers, Remove image, Delete boundary |
@@ -374,6 +438,8 @@ Prawy przycisk myszy otwiera menu zależne od miejsca kliknięcia:
 | Ctrl+Shift+R | Relationship |
 | Ctrl+] | Summary |
 | Ctrl+B | Boundary |
+| Ctrl+Shift+B | tło mapy (kolor / gradient) |
+| Ctrl+Shift+C | kolory tematów według warstw (kolory / gradient) |
 | Ctrl+Shift+N | okno notatek (tekst i grafiki) |
 | Ctrl+L | edycja etykiet zaznaczonego tematu |
 | Ctrl+K | Link |

@@ -313,3 +313,32 @@
     -fx-padding: 7;
 }
 .slider .thumb:hover { -fx-background-color: #9b7bff, white; }
+
+/* ---------- map background dialog ---------- */
+.bg-dialog .toggle-button {
+    -fx-background-color: #121a3d;
+    -fx-background-radius: 8;
+    -fx-border-color: #2a3570;
+    -fx-border-radius: 8;
+    -fx-text-fill: #dfe6ff;
+    -fx-padding: 5 12 5 12;
+}
+.bg-dialog .toggle-button:hover { -fx-background-color: #1b2450; }
+.bg-dialog .toggle-button:selected {
+    -fx-background-color: #2f2a80;
+    -fx-border-color: #ffd166;
+    -fx-text-fill: white;
+}
+.bg-dialog .bg-stop { -fx-graphic-text-gap: 8; -fx-padding: 4 10 4 6; }
+.bg-preview {
+    -fx-border-color: #2a3570;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 1;
+    -fx-max-width: 364;
+}
+.bg-preset { -fx-padding: 3; }
+.bg-dialog .check-box { -fx-text-fill: #dfe6ff; }
+.bg-dialog .check-box .box { -fx-background-color: #121a3d; -fx-border-color: #3a4690; -fx-border-radius: 3; }
+.bg-dialog .check-box:selected .mark { -fx-background-color: #ffd166; }
+.bg-dialog .text-field { -fx-background-color: #121a3d; -fx-text-fill: #e6ebff; -fx-border-color: #2a3570; -fx-border-radius: 6; -fx-background-radius: 6; }

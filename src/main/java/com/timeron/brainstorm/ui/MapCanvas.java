@@ -1,5 +1,8 @@
 package com.timeron.brainstorm.ui;
 
+import static com.timeron.brainstorm.I18n.tr;
+import static com.timeron.brainstorm.I18n.trf;
+
 import com.timeron.brainstorm.io.IllustrationLibrary;
 import com.timeron.brainstorm.io.ImageUtil;
 import com.timeron.brainstorm.io.MapStorage;
@@ -210,7 +213,7 @@ public class MapCanvas extends Pane {
         checkpoint();
         map.theme = t.id;
         changed();
-        status("Theme: " + t.name);
+        status(trf("Theme: %s", t.name));
     }
 
     public void setMap(MindMap newMap) {
@@ -256,13 +259,13 @@ public class MapCanvas extends Pane {
     public void undo() {
         cancelEditor(true);
         String prev = history.undo(MapStorage.toJson(map));
-        if (prev != null) restore(prev, "Undo");
+        if (prev != null) restore(prev, tr("Undo"));
     }
 
     public void redo() {
         cancelEditor(true);
         String next = history.redo(MapStorage.toJson(map));
-        if (next != null) restore(next, "Redo");
+        if (next != null) restore(next, tr("Redo"));
     }
 
     /** Applies a change to one topic (by id) as a single undoable step. */
@@ -278,7 +281,7 @@ public class MapCanvas extends Pane {
     public void modifySelected(Consumer<Topic> change) {
         List<Topic> topics = getSelectedTopics();
         if (topics.isEmpty()) {
-            status("Select a topic first.");
+            status(tr("Select a topic first."));
             return;
         }
         checkpoint();
@@ -351,7 +354,7 @@ public class MapCanvas extends Pane {
         }
         Topic primary = getPrimaryTopic();
         if (primary == null) {
-            status("Select a topic to add a marker.");
+            status(tr("Select a topic to add a marker."));
             return;
         }
         boolean remove = primary.markers.contains(markerId);
@@ -380,14 +383,14 @@ public class MapCanvas extends Pane {
     public void applyIllustration(IllustrationLibrary.Entry entry) {
         if (entry == null) return;
         if (getSelectedBoundary() == null && getSelectedTopics().isEmpty()) {
-            status("Select a topic, then pick the illustration.");
+            status(tr("Select a topic, then pick the illustration."));
             return;
         }
         String png;
         try {
             png = Base64.getEncoder().encodeToString(library.bytes(entry));
         } catch (IOException ex) {
-            status("Cannot read illustration: " + ex.getMessage());
+            status(trf("Cannot read illustration: %s", ex.getMessage()));
             return;
         }
         if (getSelectedBoundary() != null) {
@@ -441,8 +444,8 @@ public class MapCanvas extends Pane {
         if (last != null) {
             int ok = files.size() - errors.size();
             if (apply && (getSelectedBoundary() != null || !getSelectedTopics().isEmpty())) applyIllustration(last);
-            status(ok + (ok == 1 ? " illustration" : " illustrations") + " imported (scaled to max "
-                    + IllustrationLibrary.MAX_SIZE + " px).");
+            status(trf("%s imported (scaled to max %d px).",
+                    com.timeron.brainstorm.I18n.plural(ok, "%d illustration", "%d illustrations"), IllustrationLibrary.MAX_SIZE));
         }
         return errors;
     }
@@ -462,19 +465,19 @@ public class MapCanvas extends Pane {
             return;
         }
         if (map.isSummaryTopic(t)) {
-            status("Summary topics cannot have siblings.");
+            status(tr("Summary topics cannot have siblings."));
             return;
         }
         checkpoint();
         Topic n;
         if (t.parent == null) { // floating: create another floating topic just below
             Bounds b = rects.get(t.id);
-            n = new Topic("Floating Topic");
+            n = new Topic(tr("Floating Topic"));
             n.x = t.x;
             n.y = (t.y == null ? 0 : t.y) + (b == null ? 40 : b.getHeight()) + 30;
             map.floating.add(n);
         } else {
-            n = new Topic(t.parent == map.root ? "Main Topic" : "Subtopic");
+            n = new Topic(t.parent == map.root ? tr("Main Topic") : tr("Subtopic"));
             int i = t.parent.children.indexOf(t);
             t.parent.addChild(before ? i : i + 1, n);
         }
@@ -488,11 +491,11 @@ public class MapCanvas extends Pane {
         Topic t = primaryOrRoot();
         if (t == null) return;
         if (map.isSummaryTopic(t)) {
-            status("Summary topics cannot have subtopics.");
+            status(tr("Summary topics cannot have subtopics."));
             return;
         }
         checkpoint();
-        Topic n = t.addChild(new Topic(t == map.root ? "Main Topic" : "Subtopic"));
+        Topic n = t.addChild(new Topic(t == map.root ? tr("Main Topic") : tr("Subtopic")));
         selectOnly(n.id);
         changed();
         editTopic(n, null, true, false);
@@ -505,7 +508,7 @@ public class MapCanvas extends Pane {
 
     private void addFloatingTopicAt(double x, double y) {
         checkpoint();
-        Topic n = new Topic("Floating Topic");
+        Topic n = new Topic(tr("Floating Topic"));
         n.x = x;
         n.y = y;
         map.floating.add(n);
@@ -526,7 +529,7 @@ public class MapCanvas extends Pane {
         String srcId = sb != null ? sb.id : src != null ? src.id : null;
         Bounds b = srcId == null ? null : endBounds(srcId);
         if (b == null) {
-            status("Select the topic or boundary the relationship should start from.");
+            status(tr("Select the topic or boundary the relationship should start from."));
             return;
         }
         relationSourceId = srcId;
@@ -537,7 +540,7 @@ public class MapCanvas extends Pane {
         rubberBand.setStrokeWidth(1.8);
         rubberBand.setMouseTransparent(true);
         overlayLayer.getChildren().add(rubberBand);
-        status("Relationship: click the target topic or boundary (Esc to cancel).");
+        status(tr("Relationship: click the target topic or boundary (Esc to cancel)."));
     }
 
     /** Area a relationship end attaches to: a topic box or a boundary frame. */
@@ -553,7 +556,7 @@ public class MapCanvas extends Pane {
         map.relationships.add(r);
         selectObject(r.id);
         changed();
-        status("Relationship created – type its description (Enter to confirm, Esc to skip). Select it and drag the two vector handles to shape the curve.");
+        status(tr("Relationship created – type its description (Enter to confirm, Esc to skip). Select it and drag the two vector handles to shape the curve."));
         editObjectTitle(r.id);
     }
 
@@ -574,7 +577,7 @@ public class MapCanvas extends Pane {
         selectObject(b.id);
         changed();
         editObjectTitle(b.id);
-        status("Boundary added – type its description (Enter to confirm). Markers, stickers and illustrations can be added from the side panel.");
+        status(tr("Boundary added – type its description (Enter to confirm). Markers, stickers and illustrations can be added from the side panel."));
     }
 
     /** "Summary": adds a brace and a summary topic for the selected sibling topics. */
@@ -593,18 +596,18 @@ public class MapCanvas extends Pane {
         List<Topic> sel = getSelectedTopics();
         sel.removeIf(t -> t == map.root || map.isSummaryTopic(t));
         if (sel.isEmpty()) {
-            status("Select one or more sibling topics (not the central topic) first.");
+            status(tr("Select one or more sibling topics (not the central topic) first."));
             return null;
         }
         Topic parent = sel.get(0).parent;
         for (Topic t : sel) {
             if (t.parent != parent) {
-                status("Selected topics must share the same parent (Ctrl+click to multi-select siblings).");
+                status(tr("Selected topics must share the same parent (Ctrl+click to multi-select siblings)."));
                 return null;
             }
         }
         if (parent == null && (!allowFloating || sel.size() > 1)) {
-            status(allowFloating ? "A boundary can frame only one floating topic." : "A summary needs topics that have a parent.");
+            status(allowFloating ? tr("A boundary can frame only one floating topic.") : tr("A summary needs topics that have a parent."));
             return null;
         }
         Set<String> summaryIds = new HashSet<>();
@@ -628,7 +631,7 @@ public class MapCanvas extends Pane {
         List<Topic> sel = getSelectedTopics();
         sel.removeIf(t -> t == map.root);
         if (sel.isEmpty()) {
-            if (getPrimaryTopic() == map.root) status("The central topic cannot be deleted.");
+            if (getPrimaryTopic() == map.root) status(tr("The central topic cannot be deleted."));
             return;
         }
         checkpoint();
@@ -664,7 +667,7 @@ public class MapCanvas extends Pane {
         if (link.startsWith("topic:")) {
             String id = link.substring("topic:".length());
             if (map.find(id) == null) {
-                status("The linked topic no longer exists.");
+                status(tr("The linked topic no longer exists."));
                 return;
             }
             selectOnly(id);
@@ -730,7 +733,7 @@ public class MapCanvas extends Pane {
             double pad = 40 * s;
             Canvas c = new Canvas(img.getWidth() + 2 * pad, img.getHeight() + 2 * pad);
             GraphicsContext g = c.getGraphicsContext2D();
-            theme.paintBackground(starfield, g, c.getWidth(), c.getHeight(), 0, 0);
+            paintBackground(g, c.getWidth(), c.getHeight(), 0, 0);
             g.drawImage(img, pad, pad);
             return ImageUtil.fromFx(c.snapshot(null, null));
         } finally {
@@ -801,8 +804,10 @@ public class MapCanvas extends Pane {
         }
         map.cleanup();
         MapTheme newTheme = MapTheme.byId(map.theme);
-        if (newTheme != theme) {
+        String bgKey = newTheme.id + "|" + (map.background == null ? "" : BG_JSON.toJson(map.background));
+        if (newTheme != theme || !bgKey.equals(backgroundKey)) { // theme, background, undo/redo or another map
             theme = newTheme;
+            backgroundKey = bgKey;
             drawBackground();
         }
         branchLayer.setEffect(theme.glow ? new DropShadow(BlurType.GAUSSIAN, Color.rgb(140, 120, 255, 0.45), 6, 0.1, 0, 0) : null);
@@ -874,10 +879,88 @@ public class MapCanvas extends Pane {
 
     private void buildView(Topic t, TopicView.Kind kind) {
         Image ill = t.illustration == null ? null : Images.illustration(t.illustration, map.illustrations.get(t.illustration));
-        views.put(t.id, new TopicView(t, kind, colors.getOrDefault(t.id, theme.rootLine), ill, theme));
+        views.put(t.id, new TopicView(t, kind, colors.getOrDefault(t.id, theme.rootLine), ill, theme, activeLevelColors() != null));
+    }
+
+    /** Level colours in effect: the ones being edited (preview) or the map's; null = colours by branch. */
+    private com.timeron.brainstorm.model.LevelColors activeLevelColors() {
+        return previewingLevels ? previewLevels : map == null ? null : map.levelColors;
+    }
+
+    private com.timeron.brainstorm.model.LevelColors previewLevels;
+    private boolean previewingLevels;
+
+    private void assignLevelColors(Topic t, int level, int levelCount, com.timeron.brainstorm.model.LevelColors lc) {
+        colors.put(t.id, BackgroundPainter.color(lc.colorOf(level, levelCount), theme.rootLine));
+        for (Topic c : t.children) assignLevelColors(c, level + 1, levelCount, lc);
+    }
+
+    /** The map's level colours (a copy), or null when topics are coloured by branch. */
+    public com.timeron.brainstorm.model.LevelColors getLevelColors() {
+        return map == null || map.levelColors == null ? null : map.levelColors.copy();
+    }
+
+    /** Number of levels of the current map (central topic = 1). */
+    public int levelCount() {
+        return map == null ? 1 : map.levelCount();
+    }
+
+    /** Shows level colours on the map without changing the model (live preview). */
+    public void previewLevelColors(com.timeron.brainstorm.model.LevelColors lc) {
+        previewingLevels = true;
+        previewLevels = lc == null ? null : lc.copy();
+        refresh();
+    }
+
+    /** Ends the preview and stores the level colours (one undo step); null = colours by branch. */
+    public void setLevelColors(com.timeron.brainstorm.model.LevelColors lc) {
+        previewingLevels = false;
+        previewLevels = null;
+        if (map == null) return;
+        String before = map.levelColors == null ? null : BG_JSON.toJson(map.levelColors);
+        String after = lc == null ? null : BG_JSON.toJson(lc);
+        if (java.util.Objects.equals(before, after)) {
+            refresh();
+            return;
+        }
+        checkpoint();
+        map.levelColors = lc == null ? null : lc.copy();
+        changed();
+        status(lc == null ? tr("Topic colors: by branch.") : tr("Topic colors: by level."));
+    }
+
+    public void cancelLevelColorsPreview() {
+        previewingLevels = false;
+        previewLevels = null;
+        refresh();
+    }
+
+    /** "Topic colors…": opens the level colours dialog. */
+    public void editLevelColors() {
+        cancelEditor(true);
+        if (getScene() != null) LevelColorsDialog.show(this, getScene().getWindow());
+    }
+
+    /** Default colour of each level in the current theme (central topic, then the branch colours). */
+    public List<String> themeLevelColors(int count) {
+        List<String> out = new ArrayList<>();
+        out.add(SpaceTheme.hex(theme.rootLine));
+        for (int i = 1; i < count; i++) out.add(SpaceTheme.hex(theme.branches[(i - 1) % theme.branches.length]));
+        return out;
     }
 
     private void assignColors() {
+        com.timeron.brainstorm.model.LevelColors lc = activeLevelColors();
+        if (lc != null) {
+            int n = map.levelCount();
+            assignLevelColors(map.root, 0, n, lc);
+            for (Topic f : map.floating) assignLevelColors(f, 0, n, lc);
+            for (Summary s : map.summaries) {
+                Color c = s.topicIds.isEmpty() ? theme.rootLine : colors.getOrDefault(s.topicIds.get(0), theme.rootLine);
+                colors.put(s.topic.id, c);
+            }
+            return;
+        }
         colors.put(map.root.id, theme.rootLine);
         List<Topic> mains = map.root.children;
         for (int i = 0; i < mains.size(); i++) {
@@ -993,7 +1076,7 @@ public class MapCanvas extends Pane {
         }
         box.setUserData(new Hit(Hit.Kind.LABELS, t.id));
         box.setCursor(Cursor.HAND);
-        javafx.scene.control.Tooltip.install(box, new javafx.scene.control.Tooltip("Labels – double-click to edit"));
+        javafx.scene.control.Tooltip.install(box, new javafx.scene.control.Tooltip(tr("Labels – double-click to edit")));
         return box;
     }
 
@@ -1321,8 +1404,8 @@ public class MapCanvas extends Pane {
             if (sel) { // control vectors: a line from each end of the arrow to its draggable handle
                 relationshipLayer.getChildren().addAll(
                         vectorLine(s, c1), vectorLine(e, c2),
-                        vectorHandle(c1, r.id + "|1", "Start vector – drag to shape the curve"),
-                        vectorHandle(c2, r.id + "|2", "End vector – drag to shape the curve"));
+                        vectorHandle(c1, r.id + "|1", tr("Start vector – drag to shape the curve")),
+                        vectorHandle(c2, r.id + "|2", tr("End vector – drag to shape the curve")));
             }
         }
     }
@@ -1443,7 +1526,63 @@ public class MapCanvas extends Pane {
     }
 
     private void drawBackground() {
-        theme.paintBackground(starfield, background.getGraphicsContext2D(), getWidth(), getHeight(), pan.getX(), pan.getY());
+        paintBackground(background.getGraphicsContext2D(), getWidth(), getHeight(), pan.getX(), pan.getY());
+    }
+
+    private static final com.google.gson.Gson BG_JSON = new com.google.gson.Gson();
+    private String backgroundKey;
+
+    /** Background being edited (shown live, not yet in the model); null = none. */
+    private com.timeron.brainstorm.model.MapBackground previewBackground;
+    private boolean previewing;
+
+    private void paintBackground(GraphicsContext g, double w, double h, double panX, double panY) {
+        com.timeron.brainstorm.model.MapBackground b = previewing ? previewBackground : map == null ? null : map.background;
+        if (b == null) theme.paintBackground(starfield, g, w, h, panX, panY);
+        else BackgroundPainter.paint(b, starfield, g, w, h, panX, panY);
+    }
+
+    /** "Background…": opens the map background dialog. */
+    public void editBackground() {
+        cancelEditor(true);
+        if (getScene() != null) BackgroundDialog.show(this, getScene().getWindow());
+    }
+
+    /** The map's custom background (a copy), or null when the theme's background is used. */
+    public com.timeron.brainstorm.model.MapBackground getMapBackground() {
+        return map == null || map.background == null ? null : map.background.copy();
+    }
+
+    /** Shows a background on the map without changing the model (live preview while editing). */
+    public void previewMapBackground(com.timeron.brainstorm.model.MapBackground b) {
+        previewing = true;
+        previewBackground = b == null ? null : b.copy();
+        drawBackground();
+    }
+
+    /** Ends the preview and stores the background in the map (one undo step); null = theme background. */
+    public void setMapBackground(com.timeron.brainstorm.model.MapBackground b) {
+        previewing = false;
+        previewBackground = null;
+        if (map == null) return;
+        String before = map.background == null ? null : BG_JSON.toJson(map.background);
+        String after = b == null ? null : BG_JSON.toJson(b);
+        if (java.util.Objects.equals(before, after)) {
+            drawBackground();
+            return;
+        }
+        checkpoint();
+        map.background = b == null ? null : b.copy();
+        changed();
+        drawBackground();
+        status(b == null ? tr("Background: theme default.") : tr("Background changed."));
+    }
+
+    /** Ends a preview without changes. */
+    public void cancelBackgroundPreview() {
+        previewing = false;
+        previewBackground = null;
+        drawBackground();
     }
 
     private void onResize() {
@@ -1543,7 +1682,7 @@ public class MapCanvas extends Pane {
                 if (endBounds(src) != null && !src.equals(dst)) createRelationship(src, dst);
             } else {
                 cancelRelationshipMode();
-                status("Relationship cancelled.");
+                status(tr("Relationship cancelled."));
             }
             e.consume();
             return;
@@ -1752,7 +1891,7 @@ public class MapCanvas extends Pane {
                 t.y = w.getY();
                 map.floating.add(t);
                 changed();
-                status("Topic detached as a floating topic. Drag it onto another topic to attach it again.");
+                status(tr("Topic detached as a floating topic. Drag it onto another topic to attach it again."));
             }
         }
         dragId = null;
@@ -1823,7 +1962,7 @@ public class MapCanvas extends Pane {
                 applySelection();
             }
             List<String> errors = importIllustrations(files, true);
-            if (!errors.isEmpty()) status("Not imported: " + String.join("; ", errors));
+            if (!errors.isEmpty()) status(trf("Not imported: %s", String.join("; ", errors)));
         }
         e.setDropCompleted(!files.isEmpty());
         e.consume();
@@ -1842,7 +1981,7 @@ public class MapCanvas extends Pane {
             case ESCAPE -> {
                 if (relationSourceId != null) {
                     cancelRelationshipMode();
-                    status("Relationship cancelled.");
+                    status(tr("Relationship cancelled."));
                 } else {
                     clearSelection();
                 }
@@ -1958,10 +2097,10 @@ public class MapCanvas extends Pane {
                     changed();
                 });
         if (editor instanceof TextField tf) {
-            tf.setPromptText("labels, comma separated");
+            tf.setPromptText(tr("labels, comma separated"));
             LabelSuggest.attach(tf, this::allLabels).showNow();
         }
-        status("Labels of “" + (t.title.isBlank() ? "(untitled)" : t.title) + "” – comma separated, Enter to confirm, Esc to cancel.");
+        status(trf("Labels of “%s” – comma separated, Enter to confirm, Esc to cancel.", t.title.isBlank() ? tr("(untitled)") : t.title));
     }
 
     /** Labels used anywhere in the map, most used first (for suggestions while typing). */
@@ -1982,7 +2121,7 @@ public class MapCanvas extends Pane {
     public void editSelectedLabels() {
         Topic t = getPrimaryTopic();
         if (t == null) {
-            status("Select a topic to add labels.");
+            status(tr("Select a topic to add labels."));
             return;
         }
         editLabels(t.id);
@@ -2000,7 +2139,7 @@ public class MapCanvas extends Pane {
         NotesWindow w = new NotesWindow(getScene().getWindow(), t, id -> map.illustrations.get(id), r -> {
             Topic tt = map.find(topicId);
             if (tt == null) {
-                status("The topic of these notes no longer exists – notes not saved.");
+                status(tr("The topic of these notes no longer exists – notes not saved."));
                 return;
             }
             checkpoint();
@@ -2008,7 +2147,7 @@ public class MapCanvas extends Pane {
             tt.notes = r.text();
             tt.noteImages = new ArrayList<>(r.imageIds());
             changed();
-            status("Notes saved.");
+            status(tr("Notes saved."));
         });
         notesWindows.put(topicId, w);
         w.setOnHidden(() -> notesWindows.remove(topicId, w));
@@ -2019,7 +2158,7 @@ public class MapCanvas extends Pane {
     public void openSelectedNotes() {
         Topic t = getPrimaryTopic();
         if (t == null) {
-            status("Select a topic to write notes.");
+            status(tr("Select a topic to write notes."));
             return;
         }
         openNotes(t.id);
@@ -2067,25 +2206,25 @@ public class MapCanvas extends Pane {
     private List<MenuItem> relationshipStyleMenus(String id) {
         Relationship rel = findRelationship(id).orElse(null);
         if (rel == null) return List.of();
-        javafx.scene.control.Menu color = new javafx.scene.control.Menu("Color");
-        color.getItems().add(check("Theme default", rel.color == null, () -> styleRelationship(id, r -> r.color = null)));
+        javafx.scene.control.Menu color = new javafx.scene.control.Menu(tr("Color"));
+        color.getItems().add(check(tr("Theme default"), rel.color == null, () -> styleRelationship(id, r -> r.color = null)));
         for (String[] c : RELATIONSHIP_COLORS) {
-            MenuItem mi = check(c[0], c[1].equalsIgnoreCase(rel.color), () -> styleRelationship(id, r -> r.color = c[1]));
+            MenuItem mi = check(tr(c[0]), c[1].equalsIgnoreCase(rel.color), () -> styleRelationship(id, r -> r.color = c[1]));
             Rectangle sw = new Rectangle(14, 10, Color.web(c[1]));
             sw.setArcWidth(4);
             sw.setArcHeight(4);
             mi.setGraphic(sw);
             color.getItems().add(mi);
         }
-        color.getItems().addAll(new SeparatorMenuItem(), item("Custom… (side panel)", () -> panelRequest.accept("relationship")));
+        color.getItems().addAll(new SeparatorMenuItem(), item(tr("Custom… (side panel)"), () -> panelRequest.accept("relationship")));
 
-        javafx.scene.control.Menu opacity = new javafx.scene.control.Menu("Opacity");
+        javafx.scene.control.Menu opacity = new javafx.scene.control.Menu(tr("Opacity"));
         for (int pct : new int[]{100, 80, 60, 40, 20}) {
             opacity.getItems().add(check(pct + " %", Math.round(rel.opacityOrDefault() * 100) == pct,
                     () -> styleRelationship(id, r -> r.opacity = pct == 100 ? null : pct / 100.0)));
         }
 
-        javafx.scene.control.Menu line = new javafx.scene.control.Menu("Line style");
+        javafx.scene.control.Menu line = new javafx.scene.control.Menu(tr("Line style"));
         for (String p : Relationship.PATTERNS) {
             line.getItems().add(check(patternName(p), p.equals(rel.patternOrDefault()),
                     () -> styleRelationship(id, r -> r.pattern = Relationship.DASHED.equals(p) ? null : p)));
@@ -2093,16 +2232,16 @@ public class MapCanvas extends Pane {
         line.getItems().add(new SeparatorMenuItem());
         for (int i = 0; i < RELATIONSHIP_WIDTHS.length; i++) {
             double w = RELATIONSHIP_WIDTHS[i];
-            line.getItems().add(check(RELATIONSHIP_WIDTH_NAMES[i], Math.abs(rel.widthOrDefault() - w) < 0.01,
+            line.getItems().add(check(tr(RELATIONSHIP_WIDTH_NAMES[i]), Math.abs(rel.widthOrDefault() - w) < 0.01,
                     () -> styleRelationship(id, r -> r.width = w == Relationship.DEFAULT_WIDTH ? null : w)));
         }
 
-        javafx.scene.control.Menu arrows = new javafx.scene.control.Menu("Arrows");
+        javafx.scene.control.Menu arrows = new javafx.scene.control.Menu(tr("Arrows"));
         for (String a : Relationship.ARROWS) {
             arrows.getItems().add(check(arrowName(a), a.equals(rel.arrowsOrDefault()),
                     () -> styleRelationship(id, r -> r.arrows = Relationship.ARROW_END.equals(a) ? null : a)));
         }
-        MenuItem reset = item("Reset style", () -> styleRelationship(id, MapCanvas::resetStyle));
+        MenuItem reset = item(tr("Reset style"), () -> styleRelationship(id, MapCanvas::resetStyle));
         return List.of(color, opacity, line, arrows, reset);
     }
 
@@ -2126,19 +2265,19 @@ public class MapCanvas extends Pane {
 
     public static String patternName(String p) {
         return switch (p) {
-            case Relationship.SOLID -> "Solid";
-            case Relationship.DOTTED -> "Dotted";
-            case Relationship.DASH_DOT -> "Dash-dot";
-            default -> "Dashed";
+            case Relationship.SOLID -> tr("Solid");
+            case Relationship.DOTTED -> tr("Dotted");
+            case Relationship.DASH_DOT -> tr("Dash-dot");
+            default -> tr("Dashed");
         };
     }
 
     public static String arrowName(String a) {
         return switch (a) {
-            case Relationship.ARROW_START -> "← Start only";
-            case Relationship.ARROW_BOTH -> "↔ Both ends";
-            case Relationship.ARROW_NONE -> "— None";
-            default -> "→ End only";
+            case Relationship.ARROW_START -> tr("← Start only");
+            case Relationship.ARROW_BOTH -> tr("↔ Both ends");
+            case Relationship.ARROW_NONE -> tr("— None");
+            default -> tr("→ End only");
         };
     }
 
@@ -2200,41 +2339,44 @@ public class MapCanvas extends Pane {
         menu = new ContextMenu();
         List<MenuItem> items = new ArrayList<>();
         if (h == null) {
-            items.add(item("New floating topic", () -> addFloatingTopicAt(world.getX(), world.getY())));
+            items.add(item(tr("New floating topic"), () -> addFloatingTopicAt(world.getX(), world.getY())));
             items.add(new SeparatorMenuItem());
-            items.add(item("Fit map", this::fitToView));
-            items.add(item("Center central topic", this::centerOnRoot));
+            items.add(item(tr("Fit map"), this::fitToView));
+            items.add(item(tr("Center central topic"), this::centerOnRoot));
+            items.add(new SeparatorMenuItem());
+            items.add(item(tr("Background…"), this::editBackground));
+            items.add(item(tr("Topic colors…"), this::editLevelColors));
         } else if (isTopicHit(h)) {
             Topic t = map.find(topicIdOf(h));
             if (t == null) return;
             boolean root = t == map.root, summary = map.isSummaryTopic(t);
             if (!summary) {
-                items.add(item(root ? "Add main topic" : "Topic (sibling)", this::addTopic));
-                items.add(item("Sub-Topic", this::addSubTopic));
+                items.add(item(root ? tr("Add main topic") : tr("Topic (sibling)"), this::addTopic));
+                items.add(item(tr("Sub-Topic"), this::addSubTopic));
                 items.add(new SeparatorMenuItem());
             }
-            items.add(item("Edit title", this::editSelected));
-            items.add(item("Notes…", () -> openNotes(t.id)));
-            items.add(item("Labels…", () -> editLabels(t.id)));
-            items.add(item("Link…", () -> panelRequest.accept("link")));
-            if (t != null && t.hasLink()) items.add(item("Open link", () -> openLink(t)));
-            items.add(item("Markers…", () -> panelRequest.accept("markers")));
-            items.add(item("Sticker…", () -> panelRequest.accept("stickers")));
-            items.add(item("Illustration…", () -> panelRequest.accept("illustrations")));
-            if (t != null && (t.sticker != null || t.illustration != null)) items.add(item("Remove image", this::removeImage));
+            items.add(item(tr("Edit title"), this::editSelected));
+            items.add(item(tr("Notes…"), () -> openNotes(t.id)));
+            items.add(item(tr("Labels…"), () -> editLabels(t.id)));
+            items.add(item(tr("Link…"), () -> panelRequest.accept("link")));
+            if (t != null && t.hasLink()) items.add(item(tr("Open link"), () -> openLink(t)));
+            items.add(item(tr("Markers…"), () -> panelRequest.accept("markers")));
+            items.add(item(tr("Sticker…"), () -> panelRequest.accept("stickers")));
+            items.add(item(tr("Illustration…"), () -> panelRequest.accept("illustrations")));
+            if (t != null && (t.sticker != null || t.illustration != null)) items.add(item(tr("Remove image"), this::removeImage));
             items.add(new SeparatorMenuItem());
-            items.add(item("Relationship", this::startRelationship));
+            items.add(item(tr("Relationship"), this::startRelationship));
             if (!root && !summary) {
-                items.add(item("Boundary", this::addBoundary));
-                if (t.parent != null) items.add(item("Summary", this::addSummary));
+                items.add(item(tr("Boundary"), this::addBoundary));
+                if (t.parent != null) items.add(item(tr("Summary"), this::addSummary));
             }
             if (!root) {
                 items.add(new SeparatorMenuItem());
-                items.add(item("Delete", this::deleteSelection));
+                items.add(item(tr("Delete"), this::deleteSelection));
             }
         } else if (h.kind() == Hit.Kind.RELATIONSHIP) {
-            items.add(item("Edit label", () -> editObjectTitle(h.id())));
-            items.add(item("Reverse direction", () -> findRelationship(h.id()).ifPresent(r -> {
+            items.add(item(tr("Edit label"), () -> editObjectTitle(h.id())));
+            items.add(item(tr("Reverse direction"), () -> findRelationship(h.id()).ifPresent(r -> {
                 checkpoint();
                 String a = r.fromId;
                 r.fromId = r.toId;
@@ -2249,7 +2391,7 @@ public class MapCanvas extends Pane {
                 }
                 changed();
             })));
-            items.add(item("Reset curve", () -> findRelationship(h.id()).ifPresent(r -> {
+            items.add(item(tr("Reset curve"), () -> findRelationship(h.id()).ifPresent(r -> {
                 checkpoint();
                 r.clearControls();
                 changed();
@@ -2257,21 +2399,21 @@ public class MapCanvas extends Pane {
             items.add(new SeparatorMenuItem());
             items.addAll(relationshipStyleMenus(h.id()));
             items.add(new SeparatorMenuItem());
-            items.add(item("Delete", this::deleteSelection));
+            items.add(item(tr("Delete"), this::deleteSelection));
         } else if (h.kind() == Hit.Kind.BOUNDARY) {
-            items.add(item("Edit description", () -> editObjectTitle(h.id())));
-            items.add(item("Relationship from here", this::startRelationship));
-            items.add(item("Markers…", () -> requestPanel("markers")));
-            items.add(item("Sticker…", () -> requestPanel("stickers")));
-            items.add(item("Illustration…", () -> requestPanel("illustrations")));
+            items.add(item(tr("Edit description"), () -> editObjectTitle(h.id())));
+            items.add(item(tr("Relationship from here"), this::startRelationship));
+            items.add(item(tr("Markers…"), () -> requestPanel("markers")));
+            items.add(item(tr("Sticker…"), () -> requestPanel("stickers")));
+            items.add(item(tr("Illustration…"), () -> requestPanel("illustrations")));
             Boundary cb = getSelectedBoundary();
-            if (cb != null && !cb.markers.isEmpty()) items.add(item("Clear markers", this::clearMarkers));
-            if (cb != null && (cb.sticker != null || cb.illustration != null)) items.add(item("Remove image", this::removeImage));
+            if (cb != null && !cb.markers.isEmpty()) items.add(item(tr("Clear markers"), this::clearMarkers));
+            if (cb != null && (cb.sticker != null || cb.illustration != null)) items.add(item(tr("Remove image"), this::removeImage));
             items.add(new SeparatorMenuItem());
-            items.add(item("Delete boundary", this::deleteSelection));
+            items.add(item(tr("Delete boundary"), this::deleteSelection));
         } else if (h.kind() == Hit.Kind.SUMMARY) {
-            items.add(item("Edit summary", () -> editObjectTitle(h.id())));
-            items.add(item("Delete summary", this::deleteSelection));
+            items.add(item(tr("Edit summary"), () -> editObjectTitle(h.id())));
+            items.add(item(tr("Delete summary"), this::deleteSelection));
         }
         if (items.isEmpty()) return;
         menu.getItems().addAll(items);
@@ -2297,7 +2439,7 @@ public class MapCanvas extends Pane {
             }
             menu.getItems().add(new SeparatorMenuItem());
         }
-        menu.getItems().add(item("Remove marker", () -> modifyTopic(topicId, t -> t.markers.remove(marker))));
+        menu.getItems().add(item(tr("Remove marker"), () -> modifyTopic(topicId, t -> t.markers.remove(marker))));
         menu.show(this, sx, sy);
     }
 
