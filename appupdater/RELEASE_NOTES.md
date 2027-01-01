@@ -6,6 +6,8 @@ i dołącza ten plik do archiwum zip.
 
 ## [Unreleased]
 
+## [1.0.7] – 2027-01-01
+
 ### Nowe
 - **Import innej mapy (projektu)** – *Insert → Import map…* (Ctrl+Shift+P) dołącza wybrany plik `.bstorm`
   pod zaznaczony temat, razem z notatkami, obrazami, relacjami, ramkami i podsumowaniami. Zaimportowane tematy są
