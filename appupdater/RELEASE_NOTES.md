@@ -6,6 +6,25 @@ i dołącza ten plik do archiwum zip.
 
 ## [Unreleased]
 
+### Nowe
+- **Import innej mapy (projektu)** – *Insert → Import map…* (Ctrl+Shift+P) dołącza wybrany plik `.bstorm`
+  pod zaznaczony temat, razem z notatkami, obrazami, relacjami, ramkami i podsumowaniami. Zaimportowane tematy są
+  **tylko do odczytu** i **aktualizują się z pliku przy każdym otwarciu** mapy głównej (także importy
+  zagnieżdżone). Gdy pliku nie ma, pojawia się okno z nazwą pliku i folderem oraz przyciskiem *Find the file…*
+  do wskazania go na dysku. Menu prawego przycisku na imporcie: *Open the imported map* (w nowym oknie),
+  *Reload the imported map*, *Change the imported file…*, *Remove the import*. Przeniesienie całego folderu
+  z mapami nie psuje importów (zapamiętywana jest też ścieżka względna).
+- **Kopiowanie, wycinanie i wklejanie tematów z podtematami** (Ctrl+C / Ctrl+X / Ctrl+V, menu *Edit* i menu
+  prawego przycisku) – także **między mapami otwartymi w różnych oknach**. Kopia zawiera notatki z grafikami,
+  etykiety, linki, markery, naklejki i ilustracje oraz relacje, ramki i podsumowania leżące w całości w gałęzi.
+  Wkleja się jako podtemat zaznaczonego tematu albo – *Paste here* na tle – jako temat swobodny.
+- **File → New window** (Ctrl+Shift+W) otwiera kolejne okno BrainStorm.
+- Tematy w schowku są też zwykłym tekstem (konspekt z wcięciami) dla innych programów, a tekst z innych
+  programów wkleja się jako tematy (każda linia to temat, wcięcie = podtemat).
+- **Wyszukiwanie naklejek po nazwie** – pole nad naklejkami w zakładce *Stickers* pokazuje tylko pasujące
+  (nazwa polska lub angielska, albo temat, np. „zwierzęta”); polskie znaki nie są wymagane („zolw” → żółw),
+  obejmuje też własne naklejki, Esc czyści pole.
+
 ## [1.0.6] – 2027-01-01
 
 ### Nowe

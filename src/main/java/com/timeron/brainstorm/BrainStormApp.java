@@ -4,6 +4,7 @@ import static com.timeron.brainstorm.I18n.tr;
 import static com.timeron.brainstorm.I18n.trf;
 
 import com.timeron.brainstorm.io.IllustrationLibrary;
+import com.timeron.brainstorm.io.MapImports;
 import com.timeron.brainstorm.io.MapStorage;
 import com.timeron.brainstorm.io.XMindFormat;
 import com.timeron.brainstorm.model.Illustration;
@@ -124,6 +125,13 @@ public class BrainStormApp extends Application {
         stage.show();
         canvas.requestFocus();
         updateTitle();
+        for (String a : getParameters() == null ? java.util.List.<String>of() : getParameters().getRaw()) { // a map given on the command line (e.g. "Open the imported map")
+            if (!a.startsWith("--") && a.toLowerCase(java.util.Locale.ROOT).endsWith("." + MapStorage.EXTENSION)) {
+                Path p = Path.of(a);
+                Platform.runLater(() -> openFile(p));
+                break;
+            }
+        }
     }
 
     /** View → Language: English / Polski (the names are shown in their own language). */
@@ -143,6 +151,7 @@ public class BrainStormApp extends Application {
     private void wireSidePanel() {
         canvas.setOnSelectionChanged(side::update);
         canvas.setPanelRequest(side::focus);
+        canvas.setOpenWindowRequest(this::openNewWindow);
     }
 
     /** Switches the language of the user interface at once: menus, toolbar, side panel and the map's texts. */
@@ -188,10 +197,50 @@ public class BrainStormApp extends Application {
         double yy = saved != null && screen != null ? Math.min(Math.max(y, vb.getMinY()), vb.getMaxY() - hh) : vb.getMinY() + (vb.getHeight() - hh) / 2;
         stage.setWidth(ww);
         stage.setHeight(hh);
-        stage.setX(xx);
-        stage.setY(yy);
+        double shift = getParameters() != null && getParameters().getRaw().contains(NEW_WINDOW_ARG) ? 40 : 0; // do not cover the first window
+        stage.setX(Math.min(xx + shift, vb.getMaxX() - ww));
+        stage.setY(Math.min(yy + shift, vb.getMaxY() - hh));
         if (AppSettings.getBoolean("window.maximized", false)) {
             stage.setOnShown(e -> chrome.maximize(new Rectangle2D(xx, yy, ww, hh)));
+        }
+    }
+
+    private static final String NEW_WINDOW_ARG = "--new-window";
+
+    /**
+     * Starts another BrainStorm window (a second instance of the program) – e.g. to copy topics between two maps
+     * with Ctrl+C / Ctrl+V.
+     */
+    private void setCurrentFile(Path file) {
+        currentFile = file;
+        canvas.setMapFile(file);
+    }
+
+    private void openNewWindow() {
+        openNewWindow(null);
+    }
+
+    /** Starts another BrainStorm window, optionally opening {@code file} in it. */
+    private void openNewWindow(Path file) {
+        try {
+            String cmd = ProcessHandle.current().info().command().orElseThrow(() -> new java.io.IOException("unknown program path"));
+            java.util.List<String> args = new java.util.ArrayList<>();
+            args.add(cmd);
+            String exe = java.nio.file.Path.of(cmd).getFileName().toString().toLowerCase(java.util.Locale.ROOT);
+            if (exe.startsWith("java")) { // started from the development environment
+                String modulePath = System.getProperty("jdk.module.path");
+                if (modulePath != null && !modulePath.isBlank()) {
+                    args.addAll(java.util.List.of("--module-path", modulePath, "-m", "com.timeron.brainstorm/" + BrainStormApp.class.getName()));
+                } else {
+                    args.addAll(java.util.List.of("-cp", System.getProperty("java.class.path"), BrainStormApp.class.getName()));
+                }
+            }
+            args.add(NEW_WINDOW_ARG);
+            if (file != null) args.add(file.toAbsolutePath().toString());
+            new ProcessBuilder(args).redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start();
+            showStatus(tr("Opening a new window…"));
+        } catch (Exception ex) {
+            error(tr("Cannot open a new window"), ex.getMessage());
         }
     }
 
@@ -214,6 +263,7 @@ public class BrainStormApp extends Application {
         Menu file = new Menu(tr("File"));
         file.getItems().addAll(
                 mi(tr("New"), "Shortcut+N", this::newMap),
+                mi(tr("New window"), "Shortcut+Shift+W", this::openNewWindow),
                 mi(tr("Open…"), "Shortcut+O", this::openMap),
                 new SeparatorMenuItem(),
                 mi(tr("Save"), "Shortcut+S", this::save),
@@ -229,6 +279,10 @@ public class BrainStormApp extends Application {
         edit.getItems().addAll(
                 mi(tr("Undo"), "Shortcut+Z", canvas::undo),
                 mi(tr("Redo"), "Shortcut+Y", canvas::redo),
+                new SeparatorMenuItem(),
+                mi(tr("Copy\tCtrl+C"), null, canvas::copySelection),
+                mi(tr("Cut\tCtrl+X"), null, canvas::cutSelection),
+                mi(tr("Paste\tCtrl+V"), null, canvas::paste),
                 new SeparatorMenuItem(),
                 mi(tr("Edit title\tF2"), null, canvas::editSelected),
                 mi(tr("Delete\tDel"), null, canvas::deleteSelection));
@@ -248,7 +302,9 @@ public class BrainStormApp extends Application {
                 mi(tr("Link"), "Shortcut+K", () -> canvas.requestPanel("link")),
                 mi(tr("Markers"), "Shortcut+Shift+M", () -> canvas.requestPanel("markers")),
                 mi(tr("Sticker"), "Shortcut+Shift+T", () -> canvas.requestPanel("stickers")),
-                mi(tr("Illustration…"), "Shortcut+Shift+I", side::importIllustrations));
+                mi(tr("Illustration…"), "Shortcut+Shift+I", side::importIllustrations),
+                new SeparatorMenuItem(),
+                mi(tr("Import map…"), "Shortcut+Shift+P", canvas::importProject));
 
         Menu theme = new Menu(tr("Theme"));
         for (MapTheme t : MapTheme.ALL) {
@@ -274,7 +330,7 @@ public class BrainStormApp extends Application {
         help.getItems().addAll(
                 mi(tr("Open demo map"), null, () -> {
                     if (!confirmDiscard()) return;
-                    currentFile = null;
+                    setCurrentFile(null);
                     canvas.setMap(DemoMap.create());
                     canvas.fitToView();
                 }),
@@ -454,7 +510,7 @@ public class BrainStormApp extends Application {
 
     private void newMap() {
         if (!confirmDiscard()) return;
-        currentFile = null;
+        setCurrentFile(null);
         canvas.setMap(MindMap.createDefault());
         showStatus(help());
     }
@@ -464,14 +520,21 @@ public class BrainStormApp extends Application {
         FileChooser fc = chooser(tr("Open map"));
         File f = fc.showOpenDialog(stage);
         if (f == null) return;
+        openFile(f.toPath());
+    }
+
+    /** Opens a map file; imported maps in it are read again from their files. */
+    private void openFile(Path file) {
         try {
-            MindMap m = MapStorage.load(f.toPath());
+            MindMap m = MapStorage.load(file);
             registerIllustrations(m);
-            currentFile = f.toPath();
+            MapImports.Result imports = MapImports.refreshAll(m, file);
+            setCurrentFile(file);
             canvas.setMap(m);
-            showStatus(trf("Opened %s", f.getName()));
+            showStatus(trf("Opened %s", file.getFileName()));
+            canvas.reportImports(imports);
         } catch (IOException ex) {
-            error(trf("Cannot open %s", f.getName()), ex.getMessage());
+            error(trf("Cannot open %s", file.getFileName()), ex.getMessage());
         }
     }
 
@@ -505,7 +568,7 @@ public class BrainStormApp extends Application {
         try {
             MindMap m = XMindFormat.importFile(f.toPath(), IllustrationLibrary.MAX_SIZE, Stickers.ALL.keySet());
             registerIllustrations(m);
-            currentFile = null;
+            setCurrentFile(null);
             canvas.setMap(m);
             canvas.fitToView();
             updateTitle();
@@ -558,8 +621,9 @@ public class BrainStormApp extends Application {
         canvas.cancelEditor(true);
         side.commitPending();
         try {
+            MapImports.updateRelativePaths(canvas.getMap(), p);
             MapStorage.save(canvas.getMap(), p);
-            currentFile = p;
+            setCurrentFile(p);
             canvas.markSaved();
             showStatus(trf("Saved %s", p.getFileName()));
             return true;
@@ -645,6 +709,8 @@ public class BrainStormApp extends Application {
                 tr("Ctrl+Shift+N – Notes window (text + pictures)    Ctrl+L – Labels    Ctrl+K – Link"),
                 tr("Click the notes icon – open the notes   Double-click labels – edit them"),
                 tr("Ctrl+Shift+M – Markers  Ctrl+Shift+T – Sticker  Ctrl+Shift+I – Illustration"),
+                tr("Ctrl+C / Ctrl+X / Ctrl+V – copy / cut / paste a topic with its subtopics (also between windows)"),
+                tr("Ctrl+Shift+P – import another map into the selected topic (read-only, updated on opening)"),
                 tr("Ctrl+Z / Ctrl+Y – Undo / Redo"),
                 tr("Ctrl+wheel – zoom, wheel / drag background – pan"),
                 tr("Drag a topic onto another – move it; far onto empty space – make it floating"),

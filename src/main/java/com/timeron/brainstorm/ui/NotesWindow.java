@@ -98,17 +98,17 @@ final class NotesWindow {
         galleryScroll.setMinHeight(90);
         galleryScroll.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
 
-        Button addImage = new Button(tr("Add picture…"));
+        addImage = new Button(tr("Add picture…"));
         addImage.setOnAction(e -> chooseImages());
         addImage.setTooltip(new Tooltip(tr("Add pictures from files (also: drop files here, Ctrl+V)")));
-        Button paste = new Button(tr("Paste picture"));
+        paste = new Button(tr("Paste picture"));
         paste.setOnAction(e -> pasteImage());
         paste.setTooltip(new Tooltip(tr("Paste a picture from the clipboard (Ctrl+V)")));
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        Button cancel = new Button(tr("Cancel"));
+        cancel = new Button(tr("Cancel"));
         cancel.setOnAction(e -> finish(false));
-        Button save = new Button(tr("Save"));
+        save = new Button(tr("Save"));
         save.getStyleClass().add("primary-button");
         save.setOnAction(e -> finish(true));
         save.setTooltip(new Tooltip(tr("Save notes (Ctrl+S or Ctrl+Enter); closing the window also saves")));
@@ -133,7 +133,7 @@ final class NotesWindow {
             if (e.isShortcutDown() && (e.getCode() == KeyCode.S || e.getCode() == KeyCode.ENTER)) {
                 finish(true);
                 e.consume();
-            } else if (e.isShortcutDown() && e.getCode() == KeyCode.V
+            } else if (e.isShortcutDown() && e.getCode() == KeyCode.V && !readOnly
                     && Clipboard.getSystemClipboard().hasImage() && !Clipboard.getSystemClipboard().hasString()) {
                 pasteImage();
                 e.consume();
@@ -143,7 +143,7 @@ final class NotesWindow {
             }
         });
         scene.setOnDragOver(e -> {
-            if (e.getDragboard().hasFiles() || e.getDragboard().hasImage()) e.acceptTransferModes(TransferMode.COPY);
+            if (!readOnly && (e.getDragboard().hasFiles() || e.getDragboard().hasImage())) e.acceptTransferModes(TransferMode.COPY);
             e.consume();
         });
         scene.setOnDragDropped(e -> {
@@ -186,6 +186,22 @@ final class NotesWindow {
     }
 
     /** Closing the window saves the notes. */
+    private Button addImage, paste, cancel, save;
+    private boolean readOnly;
+
+    /** For topics of an imported map: the notes can be read, not changed. */
+    void setReadOnly(String why) {
+        readOnly = true;
+        text.setEditable(false);
+        for (Button b : new Button[]{addImage, paste, cancel}) {
+            b.setVisible(false);
+            b.setManaged(false);
+        }
+        save.setText(tr("Close"));
+        save.setTooltip(new Tooltip(why));
+        rebuildGallery();
+    }
+
     private void close() {
         finish(true);
     }
@@ -197,7 +213,7 @@ final class NotesWindow {
     private void finish(boolean save) {
         if (finished) return;
         finished = true;
-        if (save && changed()) {
+        if (save && !readOnly && changed()) {
             String t = text.getText();
             onSave.accept(new Result(t == null || t.isBlank() ? null : t, List.copyOf(imageIds), Map.copyOf(added)));
         }
@@ -282,6 +298,7 @@ final class NotesWindow {
                 else iv.setFitHeight(THUMB);
             }
             Button remove = new Button("✕");
+            remove.setVisible(!readOnly);
             remove.getStyleClass().add("small-button");
             remove.setTooltip(new Tooltip(tr("Remove this picture from the notes")));
             remove.setOnAction(e -> {

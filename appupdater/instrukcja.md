@@ -31,7 +31,7 @@ końcu paska włącza opisy przycisków.
   w mapie: ↓/↑ wybór, Enter lub Tab wstawia, Esc zamyka listę.
 - **Link** (Ctrl+K) – adres www, plik lub inny temat mapy; kliknięcie ikony otwiera link.
 - **Markers** (Ctrl+Shift+M) – priorytet, postęp, flagi, gwiazdki itp.
-- **Stickers** (Ctrl+Shift+T) – 83 naklejki w tematach (kosmos, emocje, zwierzęta, rośliny, budynki, pojazdy, przedmioty, pogoda) oraz **własne naklejki** (*My stickers → Add stickers…* lub upuszczenie plików; obraz do 128 px, zapisywany w mapie i dostępny we wszystkich mapach).
+- **Stickers** (Ctrl+Shift+T) – 83 naklejki w tematach (kosmos, emocje, zwierzęta, rośliny, budynki, pojazdy, przedmioty, pogoda) z wyszukiwaniem po nazwie oraz **własne naklejki** (*My stickers → Add stickers…* lub upuszczenie plików; obraz do 128 px, zapisywany w mapie i dostępny we wszystkich mapach).
 - **Illustration** (Ctrl+Shift+I) – import dowolnego obrazu; zmniejszany do 50 px na dłuższym boku
   i dostępny potem z listy w zakładce *Illustrations*. Obrazy można też upuścić na temat.
 
@@ -62,6 +62,13 @@ końcu paska włącza opisy przycisków.
 - **Ctrl+E** – eksport mapy do obrazu PNG.
 - **Ctrl+Shift+O / Ctrl+Shift+E** – import / eksport formatu **XMind** (`.xmind`).
 - **Ctrl+Z / Ctrl+Y** – cofnij / ponów.
+- **Ctrl+C / Ctrl+X / Ctrl+V** – kopiuj / wytnij / wklej temat ze wszystkimi podtematami (z notatkami, naklejkami,
+  relacjami i ramkami wewnątrz gałęzi) – także do innej mapy w innym oknie. **File → New window** (Ctrl+Shift+W)
+  otwiera drugie okno. Tekst z innych programów wkleja się jako tematy (wcięcia = podtematy).
+- **Insert → Import map…** (Ctrl+Shift+P) – dołącza inną mapę `.bstorm` pod zaznaczony temat. Zaimportowane
+  tematy są tylko do odczytu i aktualizują się z pliku przy każdym otwarciu mapy; gdy pliku brak, program pokazuje
+  jego nazwę i folder oraz pozwala wskazać go na dysku (*Find the file…*). Prawy przycisk na imporcie:
+  *Open the imported map* (edycja w nowym oknie), *Reload*, *Change the imported file…*, *Remove the import*.
 
 Pełna lista skrótów: *Help → Keyboard shortcuts*. Wersja programu: *Help → About*.
 

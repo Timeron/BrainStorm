@@ -54,6 +54,12 @@ public class SidePanel extends VBox {
     private final IllustrationLibrary stickerLibrary;
     private final TilePane ownStickers = new TilePane(8, 8);
     private final Label noOwnStickers = new Label();
+    private final Label lockedInfo = new Label();
+    private final Label ownStickersTitle = new Label();
+    private final TextField stickerSearch = new TextField();
+    private final Label noStickerMatch = new Label();
+    /** Section title → its tiles, for hiding sections without matches. */
+    private final Map<Label, TilePane> stickerSections = new java.util.LinkedHashMap<>();
 
     private final TabPane tabs = new TabPane();
     private final Tab topicTab = new Tab(tr("Topic"));
@@ -255,7 +261,14 @@ public class SidePanel extends VBox {
         HBox imageRow = new HBox(12, imagePreview, imageSide);
         imageRow.setAlignment(Pos.CENTER_LEFT);
 
+        lockedInfo.getStyleClass().add("hint");
+        lockedInfo.setStyle("-fx-text-fill: #ffd166;");
+        lockedInfo.setWrapText(true);
+        lockedInfo.setMinHeight(Region.USE_PREF_SIZE);
+        lockedInfo.setVisible(false);
+        lockedInfo.setManaged(false);
         topicForm.getChildren().addAll(
+                lockedInfo,
                 section(tr("Title")), titleField,
                 section(tr("Notes")), notesArea, notesRow(),
                 section(tr("Labels")), labelChips, labelField,
@@ -510,7 +523,10 @@ public class SidePanel extends VBox {
         for (Map.Entry<String, List<String>> cat : Stickers.CATEGORIES.entrySet()) {
             TilePane tiles = new TilePane(8, 8);
             tiles.setPrefColumns(4);
-            grid.getChildren().addAll(section(tr(cat.getKey())), tiles);
+            Label title = section(tr(cat.getKey()));
+            stickerSections.put(title, tiles);
+            grid.getChildren().addAll(title, tiles);
+            String categoryWords = tr(cat.getKey()) + " " + cat.getKey();
             for (String sid : cat.getValue()) {
                 Map.Entry<String, String> s = Map.entry(sid, Stickers.ALL.get(sid));
             ImageView iv = new ImageView(Stickers.image(s.getKey()));
@@ -520,6 +536,7 @@ public class SidePanel extends VBox {
             Button b = new Button(null, iv);
             b.getStyleClass().add("sticker-btn");
             b.setTooltip(new Tooltip(tr(s.getValue())));
+            b.setUserData(searchKey(tr(s.getValue()) + " " + s.getValue() + " " + categoryWords));
             b.setOnAction(e -> canvas.applySticker(s.getKey()));
             stickerButtons.put(s.getKey(), b);
             tiles.getChildren().add(b);
@@ -528,6 +545,21 @@ public class SidePanel extends VBox {
         Label hint = new Label(tr("Click a sticker to put it on the selected topics or boundary."));
         hint.getStyleClass().add("hint");
         hint.setWrapText(true);
+        stickerSearch.setPromptText(tr("Search stickers by name…"));
+        stickerSearch.setTooltip(new Tooltip(tr("Type a name (e.g. cat, rain) or a theme (e.g. animals); Esc clears the search.")));
+        stickerSearch.textProperty().addListener((o, a, q) -> filterStickers());
+        stickerSearch.setOnKeyPressed(e -> {
+            if (e.getCode() == javafx.scene.input.KeyCode.ESCAPE && !stickerSearch.getText().isEmpty()) {
+                stickerSearch.clear();
+                e.consume();
+            }
+        });
+        noStickerMatch.getStyleClass().add("hint");
+        noStickerMatch.setWrapText(true);
+        noStickerMatch.setVisible(false);
+        noStickerMatch.setManaged(false);
+        ownStickersTitle.setText(tr("My stickers").toUpperCase());
+        ownStickersTitle.getStyleClass().add("section-title");
 
         // the user's own stickers
         ownStickers.setPrefColumns(4);
@@ -543,7 +575,7 @@ public class SidePanel extends VBox {
 
         Button remove = new Button(tr("Remove sticker / image"));
         remove.setOnAction(e -> canvas.removeImage());
-        VBox box = new VBox(10, hint, grid, section(tr("My stickers")), noOwnStickers, ownStickers, add, remove);
+        VBox box = new VBox(10, hint, stickerSearch, noStickerMatch, grid, ownStickersTitle, noOwnStickers, ownStickers, add, remove);
         box.setPadding(new Insets(12));
         box.setOnDragOver(e -> {
             if (e.getDragboard().hasFiles()) e.acceptTransferModes(TransferMode.COPY);
@@ -574,6 +606,7 @@ public class SidePanel extends VBox {
             Button b = new Button(null, cell);
             b.getStyleClass().add("sticker-btn");
             b.setTooltip(new Tooltip(en.name));
+            b.setUserData(searchKey(en.name + " " + tr("My stickers") + " my stickers"));
             b.setOnAction(e -> canvas.applyCustomSticker(en));
             MenuItem rename = new MenuItem(tr("Rename…"));
             rename.setOnAction(e -> renameSticker(en));
@@ -583,12 +616,55 @@ public class SidePanel extends VBox {
             stickerButtons.put(id, b);
             ownStickers.getChildren().add(b);
         }
-        boolean empty = stickerLibrary.entries().isEmpty();
-        noOwnStickers.setVisible(empty);
-        noOwnStickers.setManaged(empty);
-        ownStickers.setVisible(!empty);
-        ownStickers.setManaged(!empty);
+        filterStickers();
         if (canvas.getMap() != null) update();
+    }
+
+    /** Shows only the stickers whose name (or theme) contains the search text; hides sections left empty. */
+    private void filterStickers() {
+        String q = searchKey(stickerSearch.getText()).strip();
+        boolean searching = !q.isEmpty();
+        int shown = 0;
+        for (Map.Entry<Label, TilePane> sec : stickerSections.entrySet()) {
+            int n = filterTiles(sec.getValue(), q);
+            shown += n;
+            show(sec.getKey(), n > 0);
+            show(sec.getValue(), n > 0);
+        }
+        int own = filterTiles(ownStickers, q);
+        shown += own;
+        boolean noOwn = stickerLibrary.entries().isEmpty();
+        show(ownStickersTitle, !searching || own > 0);
+        show(noOwnStickers, noOwn && !searching);
+        show(ownStickers, own > 0);
+        noStickerMatch.setText(trf("No sticker matches “%s”.", stickerSearch.getText().strip()));
+        show(noStickerMatch, searching && shown == 0);
+    }
+
+    private static int filterTiles(TilePane tiles, String q) {
+        int n = 0;
+        for (Node b : tiles.getChildren()) {
+            boolean match = q.isEmpty();
+            if (!match && b.getUserData() instanceof String key) {
+                match = true;
+                for (String word : q.split("\\s+")) match &= key.contains(word);
+            }
+            show(b, match);
+            if (match) n++;
+        }
+        return n;
+    }
+
+    private static void show(Node n, boolean visible) {
+        n.setVisible(visible);
+        n.setManaged(visible);
+    }
+
+    /** Lower case without diacritics, so "zolw" finds "Żółw". */
+    private static String searchKey(String s) {
+        if (s == null) return "";
+        String d = java.text.Normalizer.normalize(s.toLowerCase(java.util.Locale.ROOT), java.text.Normalizer.Form.NFD);
+        return d.replaceAll("\\p{M}", "").replace('ł', 'l');
     }
 
     private void addStickers() {
@@ -793,6 +869,20 @@ public class SidePanel extends VBox {
             setActive(e.getValue(), e.getKey().equals(sticker));
             e.getValue().setDisable(!enabled);
         }
+        boolean locked = has && canvas.isLocked(t);
+        if (locked) {
+            for (Map.Entry<String, Button> e : markerButtons.entrySet()) e.getValue().setDisable(true);
+            for (Map.Entry<String, Button> e : stickerButtons.entrySet()) e.getValue().setDisable(true);
+        }
+        Topic importRoot = locked ? canvas.importRootOf(t.id) : null;
+        lockedInfo.setText(!locked ? "" : trf("Imported from %s – read-only. Right-click the topic → Open the imported map to change it.",
+                importRoot == null ? "?" : com.timeron.brainstorm.io.MapImports.fileName(importRoot)));
+        lockedInfo.setVisible(locked);
+        lockedInfo.setManaged(locked);
+        titleField.setEditable(!locked);
+        notesArea.setEditable(!locked);
+        for (Node n : topicForm.lookupAll(".button")) n.setDisable(locked);
+        for (Node n : topicForm.lookupAll(".text-field")) if (n != titleField) n.setDisable(locked);
         if (!has) return;
 
         titleField.setText(t.title);
@@ -805,6 +895,7 @@ public class SidePanel extends VBox {
             Label text = new Label(l);
             Button x = new Button("✕");
             x.setOnAction(e -> canvas.modifyTopic(currentId, tt -> tt.labels.remove(l)));
+            x.setDisable(locked);
             HBox chip = new HBox(2, text, x);
             chip.setAlignment(Pos.CENTER_LEFT);
             chip.getStyleClass().add("chip");

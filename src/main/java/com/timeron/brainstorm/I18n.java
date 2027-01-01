@@ -62,7 +62,15 @@ public final class I18n {
      * pattern may hold two forms separated by "|": for 2–4 (22–24…) and for 5+ ("%d obrazy|%d obrazów").
      */
     public static String plural(int n, String one, String many) {
-        if (n == 1) return trf(one, n);
+        return plural(n, one, many, new Object[0]);
+    }
+
+    /** As {@link #plural(int, String, String)} with more arguments after the count ({@code %2$s}…). */
+    public static String plural(int n, String one, String many, Object... more) {
+        Object[] args = new Object[more.length + 1];
+        args[0] = n;
+        System.arraycopy(more, 0, args, 1, more.length);
+        if (n == 1) return trf(one, args);
         String t = tr(many);
         int bar = t.indexOf('|');
         if (bar >= 0) {
@@ -70,7 +78,7 @@ public final class I18n {
             boolean few = u >= 2 && u <= 4 && (t100 < 12 || t100 > 14);
             t = few ? t.substring(0, bar) : t.substring(bar + 1);
         }
-        return String.format(Locale.ROOT, t, n);
+        return String.format(Locale.ROOT, t, args);
     }
 
     private static void load(String language) {

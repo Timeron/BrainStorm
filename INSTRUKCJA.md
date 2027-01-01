@@ -98,6 +98,72 @@ Nowy temat od razu otwiera pole edycji tytułu.
 **Delete** lub **Backspace** usuwa zaznaczone tematy wraz z podtematami.
 Usuwane są też relacje, podsumowania i ramki, które ich dotyczyły.
 
+### Kopiowanie, wycinanie i wklejanie
+Cały temat razem ze wszystkimi podtematami można skopiować i wkleić w tej samej albo **w innej mapie**,
+także otwartej w innym oknie BrainStorm.
+
+- **Ctrl+C** (*Edit → Copy*, lub *Copy* w menu prawego przycisku) – kopiuje zaznaczone tematy z podtematami.
+  Przy kilku zaznaczonych tematach kopiowany jest każdy z nich (temat leżący wewnątrz innej kopiowanej gałęzi
+  nie jest dublowany).
+- **Ctrl+X** (*Cut*) – to samo, a potem usuwa tematy z mapy (tematu centralnego nie da się wyciąć, można go skopiować).
+- **Ctrl+V** lub **Shift+Insert** (*Paste*, *Paste as subtopic*) – wkleja jako podtematy zaznaczonego tematu
+  (bez zaznaczenia – pod temat centralny). Wklejone tematy zostają zaznaczone.
+- *Paste here* w menu prawego przycisku na **pustym tle** wkleja skopiowane gałęzie jako tematy swobodne w miejscu kliknięcia.
+
+Razem z tematami kopiowane są: notatki z grafikami, etykiety, linki, markery, naklejki (także własne)
+i ilustracje, a także relacje, ramki i podsumowania leżące **w całości** wewnątrz kopiowanych gałęzi
+(relacja do tematu spoza kopii jest pomijana). Link do tematu wewnątrz kopii wskazuje po wklejeniu na jego
+nową kopię. Tę samą gałąź można wkleić wiele razy; całe wklejenie cofa się jednym **Ctrl+Z**.
+
+**Drugie okno**: *File → New window* (**Ctrl+Shift+W**) otwiera kolejne okno BrainStorm (lekko przesunięte),
+w którym możesz otworzyć inną mapę i przenosić między nimi tematy przez Ctrl+C / Ctrl+V. Każde okno to
+osobny program z własną historią cofania. Tematy trafiają do systemowego schowka, więc działa to też
+z BrainStorm uruchomionym drugi raz w zwykły sposób.
+
+**Inne programy**: skopiowane tematy są w schowku także jako zwykły tekst (konspekt z wcięciami tabulatorem),
+więc można je wkleić np. do Notatnika lub e-maila. Działa to też w drugą stronę: tekst skopiowany z innego
+programu wkleja się jako tematy – każda niepusta linia to temat, linia wcięta głębiej (tabulatorem lub
+spacjami) jest podtematem poprzedniej, a punktory `-`, `*`, `•`, `1.` są pomijane.
+
+> Skróty Ctrl+C / Ctrl+X / Ctrl+V działają na mapie. W polu tekstowym (edycja tytułu, panel boczny, notatki)
+> kopiują i wklejają tekst, jak zwykle.
+
+### Import innej mapy (projektu)
+Do dowolnego tematu możesz dołączyć **inną mapę** (plik `.bstorm`) – np. mapę modułu do mapy całego projektu.
+
+1. Zaznacz temat, pod którym ma się pojawić importowana mapa.
+2. **Insert → Import map…** (*Wstaw → Importuj mapę…*, **Ctrl+Shift+P**) i wybierz plik.
+3. Temat centralny importowanej mapy staje się podtematem zaznaczonego tematu, a pod nim pojawia się całe jej
+   drzewo – z notatkami, etykietami, markerami, naklejkami, ilustracjami oraz relacjami, ramkami i podsumowaniami
+   leżącymi wewnątrz. Temat importu ma ikonę ⤓ (podpowiedź pokazuje ścieżkę pliku).
+
+**Aktualizacja**: przy każdym otwarciu mapy głównej importy są wczytywane ponownie z ich plików. Jeśli
+importowana mapa się zmieniła, zobaczysz jej nową wersję (pasek stanu: „Zaktualizowano z plików: …”).
+Ręcznie: prawy przycisk na temacie importu → **Reload the imported map**. Importy zagnieżdżone (importowana
+mapa sama importuje inne) też są aktualizowane; mapa nie może zaimportować samej siebie (także pośrednio).
+
+**Tylko do odczytu**: zaimportowanych tematów nie można zmieniać – tytułu, notatek, etykiet, linku, markerów,
+naklejek, obrazów, nie można dodawać do nich podtematów, usuwać ich, przeciągać, wycinać ani wklejać do nich.
+Panel boczny pokazuje wtedy informację „tylko do odczytu”, a okno notatek otwiera się tylko do czytania.
+Aby coś zmienić, użyj **Open the imported map** (prawy przycisk) – importowana mapa otworzy się w nowym oknie;
+po zapisaniu jej zmiany pojawią się w mapie głównej przy następnym otwarciu (lub po *Reload the imported map*).
+
+Co **można** zrobić z importem: przenieść go jako całość (przeciągając temat importu), usunąć go
+(**Remove the import** / Delete na temacie importu), dodać obok niego temat, ramkę czy podsumowanie, narysować
+relację do zaimportowanego tematu, skopiować zaimportowane tematy (**Ctrl+C**) – kopia wklejona gdzie indziej
+jest już zwykłą, edytowalną kopią.
+
+**Brakujący plik**: jeśli przy otwieraniu mapy nie da się znaleźć importowanego pliku, pojawia się okno
+*Imported map not found* z **nazwą pliku i folderem**, z którego był wczytywany, oraz przyciskiem
+**Find the file…** (*Wskaż plik…*) – wybierasz plik na dysku i import zostaje połączony na nowo (zapisz mapę,
+aby zachować nowe położenie). *Not now* zostawia ostatnio wczytaną treść; temat importu ma wtedy czerwony znak
+ostrzegawczy, a w menu prawego przycisku jest **Find the imported file…**. Ścieżka pliku zmienia się też przez
+**Change the imported file…**.
+
+Mapa zapamiętuje ścieżkę importu bezwzględną i względną (względem swojego folderu), więc gdy przeniesiesz
+cały folder z mapami w inne miejsce, importy zostaną znalezione bez pytania. Ostatnio wczytana treść importu
+jest też zapisana w pliku mapy głównej, więc mapa otworzy się nawet bez importowanych plików.
+
 ---
 
 ## 4. Zaznaczanie i nawigacja
@@ -178,6 +244,10 @@ Naklejki to kolorowe obrazki wyświetlane nad tytułem tematu.
 
 - **Ctrl+Shift+T**, przycisk *Stickers* lub zakładka **Stickers**.
 - Kliknij naklejkę, aby umieścić ją na zaznaczonych tematach (lub zaznaczonej ramce).
+- **Wyszukiwanie**: pole *Search stickers by name…* (*Szukaj naklejki po nazwie…*) nad naklejkami pokazuje
+  tylko pasujące – po nazwie polskiej lub angielskiej albo po temacie (np. „zwierzęta” pokaże wszystkie
+  zwierzęta). Wielkość liter i polskie znaki nie mają znaczenia („zolw” znajdzie żółwia); kilka słów zawęża
+  wynik. Obejmuje też Twoje własne naklejki. **Esc** czyści wyszukiwanie.
 - Naklejki są podzielone na tematy (nazwa naklejki pojawia się po najechaniu myszą):
 
 | Temat | Naklejki |
@@ -440,11 +510,12 @@ Prawy przycisk myszy otwiera menu zależne od miejsca kliknięcia:
 
 | Miejsce | Pozycje |
 |---|---|
-| Puste tło | New floating topic, Fit map, Center central topic, Background…, Topic colors… |
-| Temat | Topic (sibling) / Add main topic, Sub-Topic, Edit title, Notes…, Labels…, Link…, Open link, Markers…, Sticker…, Illustration…, Remove image, Relationship, Boundary, Summary, Delete |
+| Puste tło | New floating topic, Paste here, Fit map, Center central topic, Background…, Topic colors… |
+| Temat | Topic (sibling) / Add main topic, Sub-Topic, Copy, Cut, Paste as subtopic, Edit title, Notes…, Labels…, Link…, Open link, Markers…, Sticker…, Illustration…, Remove image, Relationship, Boundary, Summary, Delete |
 | Relacja | Edit label, Reverse direction, Reset curve, Color, Opacity, Line style, Arrows, Reset style, Delete |
 | Ramka | Edit description, Relationship from here, Markers…, Sticker…, Illustration…, Clear markers, Remove image, Delete boundary |
 | Podsumowanie | Edit summary, Delete summary |
+| Zaimportowany temat | Imported from … (informacja), Find the imported file…, Open the imported map, Reload the imported map, Change the imported file…, Topic (sibling), Copy, Cut, Notes…, Relationship, Boundary, Summary, Remove the import |
 | Marker na temacie (lewy klik) | zamiana na inny marker z kategorii, Remove marker |
 
 ---
@@ -472,6 +543,10 @@ Prawy przycisk myszy otwiera menu zależne od miejsca kliknięcia:
 | Ctrl+Shift+T | Stickers |
 | Ctrl+Shift+I | Illustration (import) |
 | Ctrl+Z / Ctrl+Y | cofnij / ponów |
+| Ctrl+C / Ctrl+X / Ctrl+V | kopiuj / wytnij / wklej temat z podtematami (także między oknami i mapami) |
+| Shift+Insert | wklej |
+| Ctrl+Shift+W | nowe okno BrainStorm |
+| Ctrl+Shift+P | importuj inną mapę do zaznaczonego tematu |
 | Ctrl+= / Ctrl+- / Ctrl+0 | powiększ / pomniejsz / 100% |
 | Ctrl+9 | dopasuj mapę |
 | Ctrl+H | wyśrodkuj temat centralny |

@@ -27,6 +27,18 @@ public class Topic {
     /** Centre position, used only for floating topics. */
     public Double x, y;
 
+    /**
+     * Set on the topic that imports another map ("import root"): the absolute path of the imported .bstorm file.
+     * Its subtree is a read-only copy of that map, refreshed from the file whenever the map is opened.
+     */
+    public String importFile;
+    /** The import's path relative to the folder of the importing map (found again when both are moved together). */
+    public String importRelative;
+    /** Fingerprint of the imported content last applied, to tell whether the file has changed. */
+    public String importHash;
+    /** True when the imported file could not be found at the last refresh (the last known content is shown). */
+    public transient boolean importMissing;
+
     public transient Topic parent;
 
     public Topic() {

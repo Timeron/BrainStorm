@@ -3,8 +3,11 @@
 Tab: sub-topic · Enter: topic · F2 / type: edit · Del: delete · Ctrl+click: multi-select · drag topic: move · drag background: pan · Ctrl+wheel: zoom · double-click background: floating topic	Tab: podtemat · Enter: temat · F2 / pisanie: edycja · Del: usuń · Ctrl+klik: wiele · przeciągnij temat: przenieś · przeciągnij tło: przesuń widok · Ctrl+kółko: powiększenie · dwuklik w tło: temat swobodny
 Theme	Motyw
 Language	Język
+Opening a new window…	Otwieranie nowego okna…
+Cannot open a new window	Nie można otworzyć nowego okna
 File	Plik
 New	Nowa
+New window	Nowe okno
 Open…	Otwórz…
 Save	Zapisz
 Save As…	Zapisz jako…
@@ -15,6 +18,9 @@ Exit	Zakończ
 Edit	Edycja
 Undo	Cofnij
 Redo	Ponów
+Copy\tCtrl+C	Kopiuj\tCtrl+C
+Cut\tCtrl+X	Wytnij\tCtrl+X
+Paste\tCtrl+V	Wklej\tCtrl+V
 Edit title\tF2	Edytuj tytuł\tF2
 Delete\tDel	Usuń\tDel
 Insert	Wstaw
@@ -30,6 +36,7 @@ Link	Link
 Markers	Markery
 Sticker	Naklejka
 Illustration…	Ilustracja…
+Import map…	Importuj mapę…
 View	Widok
 Background…	Tło…
 Topic colors…	Kolory tematów…
@@ -98,6 +105,8 @@ Ctrl+] – Summary        Ctrl+B – Boundary	Ctrl+] – podsumowanie        Ctr
 Ctrl+Shift+N – Notes window (text + pictures)    Ctrl+L – Labels    Ctrl+K – Link	Ctrl+Shift+N – okno notatek (tekst + grafiki)    Ctrl+L – etykiety    Ctrl+K – link
 Click the notes icon – open the notes   Double-click labels – edit them	Klik w ikonę notatki – otwórz notatkę   Dwuklik na etykietach – edytuj je
 Ctrl+Shift+M – Markers  Ctrl+Shift+T – Sticker  Ctrl+Shift+I – Illustration	Ctrl+Shift+M – markery  Ctrl+Shift+T – naklejka  Ctrl+Shift+I – ilustracja
+Ctrl+C / Ctrl+X / Ctrl+V – copy / cut / paste a topic with its subtopics (also between windows)	Ctrl+C / Ctrl+X / Ctrl+V – kopiuj / wytnij / wklej temat z podtematami (także między oknami)
+Ctrl+Shift+P – import another map into the selected topic (read-only, updated on opening)	Ctrl+Shift+P – importuj inną mapę do zaznaczonego tematu (tylko do odczytu, aktualizowana przy otwarciu)
 Ctrl+Z / Ctrl+Y – Undo / Redo	Ctrl+Z / Ctrl+Y – cofnij / ponów
 Ctrl+wheel – zoom, wheel / drag background – pan	Ctrl+kółko – powiększenie, kółko / przeciąganie tła – przesuwanie widoku
 Drag a topic onto another – move it; far onto empty space – make it floating	Przeciągnij temat na inny – przeniesiesz go; daleko na puste miejsce – stanie się swobodny
@@ -172,6 +181,30 @@ Selected topics must share the same parent (Ctrl+click to multi-select siblings)
 A boundary can frame only one floating topic.	Ramka może obejmować tylko jeden temat swobodny.
 A summary needs topics that have a parent.	Podsumowanie wymaga tematów, które mają rodzica.
 The central topic cannot be deleted.	Tematu centralnego nie można usunąć.
+Imported topics are read-only – change them in their own map (right-click → Open the imported map).	Zaimportowane tematy są tylko do odczytu – zmień je w ich własnej mapie (prawy przycisk → Otwórz zaimportowaną mapę).
+Import a map into “%s”	Importuj mapę do „%s”
+(untitled)	(bez tytułu)
+“%s” updated from the file.	„%s” – zaktualizowano z pliku.
+“%s” is up to date.	„%s” jest aktualna.
+Where is “%s”?	Gdzie jest „%s”?
+The import now reads “%s”. Save the map to keep the new location.	Import wczytuje teraz „%s”. Zapisz mapę, aby zachować nowe położenie pliku.
+Updated from their files: %s	Zaktualizowano z plików: %s
+Find the file…	Wskaż plik…
+Not now	Nie teraz
+The topic “%s” imports the map from the file:\n\n%s\n\nin the folder:\n%s\n\nThe file was moved, renamed or deleted. The map shows the content last read from it. Choose the file on disk to connect the import again.	Temat „%s” importuje mapę z pliku:\n\n%s\n\nz folderu:\n%s\n\nPlik został przeniesiony, zmienił nazwę albo został usunięty. Mapa pokazuje treść wczytaną z niego ostatnio. Wskaż plik na dysku, aby ponownie połączyć import.
+Imported map not found	Nie znaleziono zaimportowanej mapy
+Cannot find “%s”	Nie można znaleźć „%s”
+Imported from %s – read-only	Zaimportowane z %s – tylko do odczytu
+Find the imported file…	Wskaż zaimportowany plik…
+Reload the imported map	Wczytaj ponownie zaimportowaną mapę
+Change the imported file…	Zmień importowany plik…
+Topic (sibling)	Temat (ten sam poziom)
+Copy	Kopiuj
+Cut	Wytnij
+Remove the import	Usuń import
+Open the imported map	Otwórz zaimportowaną mapę
+The central topic cannot be cut – use Copy.	Tematu centralnego nie można wyciąć – użyj Kopiuj.
+The clipboard holds no topics or text.	W schowku nie ma tematów ani tekstu.
 The linked topic no longer exists.	Połączony temat już nie istnieje.
 Topic colors: by branch.	Kolory tematów: według gałęzi.
 Topic colors: by level.	Kolory tematów: według warstw.
@@ -185,7 +218,6 @@ Topic detached as a floating topic. Drag it onto another topic to attach it agai
 Not imported: %s	Nie zaimportowano: %s
 labels, comma separated	etykiety, po przecinku
 Labels of “%s” – comma separated, Enter to confirm, Esc to cancel.	Etykiety tematu „%s” – po przecinku, Enter zatwierdza, Esc anuluje.
-(untitled)	(bez tytułu)
 Select a topic to add labels.	Zaznacz temat, aby dodać etykiety.
 The topic of these notes no longer exists – notes not saved.	Temat tych notatek już nie istnieje – notatki nie zostały zapisane.
 Notes saved.	Notatki zapisane.
@@ -205,8 +237,10 @@ Dashed	Przerywana
 — None	— Bez grotów
 → End only	→ Tylko na końcu
 New floating topic	Nowy temat swobodny
+Paste here	Wklej tutaj
+Imported – read-only	Zaimportowane – tylko do odczytu
 Add main topic	Dodaj temat główny
-Topic (sibling)	Temat (ten sam poziom)
+Paste as subtopic	Wklej jako podtemat
 Edit title	Edytuj tytuł
 Link…	Link…
 Open link	Otwórz link
@@ -226,6 +260,14 @@ Delete summary	Usuń podsumowanie
 Remove marker	Usuń marker
 %d illustration	%d ilustracja
 %d illustrations	%d ilustracje|%d ilustracji
+Imported “%2$s” with %1$d topic. It is read-only and is updated from the file whenever this map is opened.	Zaimportowano „%2$s” (%1$d temat). Import jest tylko do odczytu i aktualizuje się z pliku przy każdym otwarciu tej mapy.
+Imported “%2$s” with %1$d topics. It is read-only and is updated from the file whenever this map is opened.	Zaimportowano „%2$s” (%1$d tematy). Import jest tylko do odczytu i aktualizuje się z pliku przy każdym otwarciu tej mapy.|Zaimportowano „%2$s” (%1$d tematów). Import jest tylko do odczytu i aktualizuje się z pliku przy każdym otwarciu tej mapy.
+Copied %d topic with its subtopics – paste it with Ctrl+V, also in another BrainStorm window.	Skopiowano %d temat z podtematami – wklej go przez Ctrl+V, także w innym oknie BrainStorm.
+Copied %d topics with their subtopics – paste them with Ctrl+V, also in another BrainStorm window.	Skopiowano %d tematy z podtematami – wklej je przez Ctrl+V, także w innym oknie BrainStorm.|Skopiowano %d tematów z podtematami – wklej je przez Ctrl+V, także w innym oknie BrainStorm.
+Cut %d topic – paste it with Ctrl+V.	Wycięto %d temat – wklej go przez Ctrl+V.
+Cut %d topics – paste them with Ctrl+V.	Wycięto %d tematy – wklej je przez Ctrl+V.|Wycięto %d tematów – wklej je przez Ctrl+V.
+Pasted %d topic.	Wklejono %d temat.
+Pasted %d topics.	Wklejono %d tematy.|Wklejono %d tematów.
 Priority %s	Priorytet %s
 Progress %s%%	Postęp %s%%
 Done	Zrobione
@@ -243,6 +285,7 @@ Paste a picture from the clipboard (Ctrl+V)	Wklej grafikę ze schowka (Ctrl+V)
 Cancel	Anuluj
 Save notes (Ctrl+S or Ctrl+Enter); closing the window also saves	Zapisz notatki (Ctrl+S lub Ctrl+Enter); zamknięcie okna też zapisuje
 Dropped picture	Upuszczona grafika
+Close	Zamknij
 Add pictures to the notes	Dodaj grafiki do notatek
 Images	Obrazy
 Could not add: %s	Nie udało się dodać: %s
@@ -290,13 +333,16 @@ Choose the topic to link to	Wybierz temat, do którego prowadzi link
 Click to add or remove. One marker per group; picking another replaces it. Click a marker on the map to change it quickly.	Kliknij, aby dodać lub usunąć. Jeden marker z grupy; wybranie innego zastępuje poprzedni. Kliknij marker na mapie, aby szybko go zmienić.
 Remove all markers	Usuń wszystkie markery
 Click a sticker to put it on the selected topics or boundary.	Kliknij naklejkę, aby dodać ją do zaznaczonych tematów lub ramki.
+Search stickers by name…	Szukaj naklejki po nazwie…
+Type a name (e.g. cat, rain) or a theme (e.g. animals); Esc clears the search.	Wpisz nazwę (np. kot, deszcz) lub temat (np. zwierzęta); Esc czyści wyszukiwanie.
+My stickers	Moje naklejki
 No stickers of your own yet. Add pictures – a PNG with a transparent background looks best – or drop image files here.	Nie masz jeszcze własnych naklejek. Dodaj obrazy – najlepiej wygląda PNG z przezroczystym tłem – albo upuść tu pliki obrazów.
 Add stickers…	Dodaj naklejki…
 Pictures are scaled down to max %d px and kept for all your maps. Right-click a sticker to rename or delete it.	Obrazy są zmniejszane do maks. %d px i dostępne we wszystkich Twoich mapach. Prawy przycisk na naklejce – zmiana nazwy lub usunięcie.
 Remove sticker / image	Usuń naklejkę / obraz
-My stickers	Moje naklejki
 Rename…	Zmień nazwę…
 Delete from list	Usuń z listy
+No sticker matches “%s”.	Żadna naklejka nie pasuje do „%s”.
 Add stickers	Dodaj naklejki
 Rename sticker	Zmiana nazwy naklejki
 Name:	Nazwa:
@@ -312,6 +358,7 @@ Rename illustration	Zmiana nazwy ilustracji
 Remove “%s” from the illustration list?\nTopics that already use it keep their picture.	Usunąć „%s” z listy ilustracji?\nTematy, które już jej używają, zachowają obraz.
 Nothing selected	Nic nie zaznaczono
 Boundary selected: double-click it to edit its description; use the Markers, Stickers and Illustrations tabs to decorate its tag.	Zaznaczono ramkę: dwuklik edytuje jej opis; zakładki Markery, Naklejki i Ilustracje ozdabiają jej etykietę.
+Imported from %s – read-only. Right-click the topic → Open the imported map to change it.	Zaimportowane z %s – tylko do odczytu. Aby to zmienić: prawy przycisk na temacie → Otwórz zaimportowaną mapę.
 Linked to topic: %s	Link do tematu: %s
 (missing)	(brak)
 Click the link icon on the topic to open it.	Kliknij ikonę linku na temacie, aby go otworzyć.
@@ -322,11 +369,12 @@ No image	Brak obrazu
 %d topics selected	Zaznaczono %d tematy|Zaznaczono %d tematów
 %d picture in the notes	%d grafika w notatkach
 %d pictures in the notes	%d grafiki w notatkach|%d grafik w notatkach
-Close	Zamknij
   (click to change)	  (kliknij, aby zmienić)
 \n(click to open the notes)	\n(kliknij, aby otworzyć notatki)
 Go to linked topic	Przejdź do połączonego tematu
 \n(click to open)	\n(kliknij, aby otworzyć)
+Imported from %s – the file cannot be found. Right-click → Find the imported file…	Zaimportowane z %s – nie można znaleźć pliku. Prawy przycisk → Wskaż zaimportowany plik…
+Imported from %s – read-only, updated whenever this map is opened.	Zaimportowane z %s – tylko do odczytu, aktualizowane przy każdym otwarciu tej mapy.
 Minimize	Minimalizuj
 Maximize	Maksymalizuj
 Cyan	Cyjan

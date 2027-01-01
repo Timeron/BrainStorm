@@ -5,6 +5,7 @@ import static com.timeron.brainstorm.I18n.trf;
 
 import com.timeron.brainstorm.io.IllustrationLibrary;
 import com.timeron.brainstorm.io.ImageUtil;
+import com.timeron.brainstorm.io.MapImports;
 import com.timeron.brainstorm.io.MapStorage;
 import com.timeron.brainstorm.model.Boundary;
 import com.timeron.brainstorm.model.Illustration;
@@ -272,6 +273,10 @@ public class MapCanvas extends Pane {
     public void modifyTopic(String id, Consumer<Topic> change) {
         Topic t = map.find(id);
         if (t == null) return;
+        if (isLocked(t)) {
+            lockedMessage();
+            return;
+        }
         checkpoint();
         change.accept(t);
         changed();
@@ -282,6 +287,10 @@ public class MapCanvas extends Pane {
         List<Topic> topics = getSelectedTopics();
         if (topics.isEmpty()) {
             status(tr("Select a topic first."));
+            return;
+        }
+        if (topics.removeIf(this::isLocked) && topics.isEmpty()) {
+            lockedMessage();
             return;
         }
         checkpoint();
@@ -301,6 +310,10 @@ public class MapCanvas extends Pane {
      * being dragged passes false after its first change so the whole drag is undone at once.
      */
     public void modifyRelationship(Consumer<Relationship> change, boolean newStep) {
+        if (getSelectedRelationship() != null && MapImports.isImported(getSelectedRelationship().id)) {
+            lockedMessage();
+            return;
+        }
         Relationship r = getSelectedRelationship();
         if (r == null) return;
         if (newStep) checkpoint();
@@ -333,6 +346,10 @@ public class MapCanvas extends Pane {
 
     /** Applies a change to the selected boundary as a single undoable step. */
     public void modifyBoundary(Consumer<Boundary> change) {
+        if (getSelectedBoundary() != null && MapImports.isImported(getSelectedBoundary().id)) {
+            lockedMessage();
+            return;
+        }
         Boundary b = getSelectedBoundary();
         if (b == null) return;
         checkpoint();
@@ -518,6 +535,10 @@ public class MapCanvas extends Pane {
             status(tr("Summary topics cannot have siblings."));
             return;
         }
+        if (MapImports.isImported(t.id)) {
+            lockedMessage();
+            return;
+        }
         checkpoint();
         Topic n;
         if (t.parent == null) { // floating: create another floating topic just below
@@ -542,6 +563,10 @@ public class MapCanvas extends Pane {
         if (t == null) return;
         if (map.isSummaryTopic(t)) {
             status(tr("Summary topics cannot have subtopics."));
+            return;
+        }
+        if (isLocked(t)) {
+            lockedMessage();
             return;
         }
         checkpoint();
@@ -644,6 +669,10 @@ public class MapCanvas extends Pane {
 
     private List<String> selectedRange(boolean allowFloating) {
         List<Topic> sel = getSelectedTopics();
+        if (sel.stream().anyMatch(t -> MapImports.isImported(t.id))) {
+            lockedMessage();
+            return null;
+        }
         sel.removeIf(t -> t == map.root || map.isSummaryTopic(t));
         if (sel.isEmpty()) {
             status(tr("Select one or more sibling topics (not the central topic) first."));
@@ -668,6 +697,16 @@ public class MapCanvas extends Pane {
     }
 
     public void deleteSelection() {
+        if (selectedObject != null && MapImports.isImported(selectedObject)) {
+            lockedMessage();
+            return;
+        }
+        List<Topic> chosen = getSelectedTopics();
+        if (selectedObject == null && !chosen.isEmpty() && chosen.stream().allMatch(t -> MapImports.isImported(t.id))) {
+            lockedMessage();
+            return;
+        }
+        if (selectedObject == null) selection.removeIf(MapImports::isImported); // an import is removed as a whole, by its top topic
         if (selectedObject != null) {
             String id = selectedObject;
             checkpoint();
@@ -690,6 +729,313 @@ public class MapCanvas extends Pane {
         selection.clear();
         if (focus != null && map.find(focus.id) != null) selection.add(focus.id);
         changed();
+    }
+
+    // =====================================================================================  imported maps
+
+    private java.nio.file.Path mapFile;
+    private Consumer<java.nio.file.Path> openWindowRequest = p -> { };
+
+    /** The file of the open map (for imports: relative paths and "a map cannot import itself"). */
+    public void setMapFile(java.nio.file.Path file) {
+        this.mapFile = file;
+    }
+
+    /** How to open another map in a new window ("Open the imported map"). */
+    public void setOpenWindowRequest(Consumer<java.nio.file.Path> request) {
+        this.openWindowRequest = request == null ? p -> { } : request;
+    }
+
+    /** Part of an imported map (the import root included): its content comes from the file and cannot be changed here. */
+    public boolean isLocked(Topic t) {
+        return t != null && (MapImports.isImportRoot(t) || MapImports.isImported(t.id));
+    }
+
+    private String lockedText() {
+        return tr("Imported topics are read-only – change them in their own map (right-click → Open the imported map).");
+    }
+
+    private void lockedMessage() {
+        status(lockedText());
+    }
+
+    /** The import root an imported element (topic, relationship, boundary, summary) belongs to. */
+    public Topic importRootOf(String id) {
+        if (id == null) return null;
+        if (!MapImports.isImported(id)) {
+            Topic t = map.find(id);
+            return MapImports.isImportRoot(t) ? t : null;
+        }
+        return map.find(id.substring(0, id.indexOf(MapImports.SEP)));
+    }
+
+    /** "Import map…": the chosen .bstorm file becomes a read-only subtopic of the selected topic. */
+    public void importProject() {
+        Topic target = primaryOrRoot();
+        if (target == null) return;
+        if (map.isSummaryTopic(target)) {
+            status(tr("Summary topics cannot have subtopics."));
+            return;
+        }
+        if (isLocked(target)) {
+            lockedMessage();
+            return;
+        }
+        javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+        fc.setTitle(trf("Import a map into “%s”", target.title.isBlank() ? tr("(untitled)") : target.title));
+        fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter(trf("BrainStorm map (*.%s)", MapStorage.EXTENSION), "*." + MapStorage.EXTENSION));
+        if (mapFile != null && mapFile.toAbsolutePath().getParent() != null) fc.setInitialDirectory(mapFile.toAbsolutePath().getParent().toFile());
+        java.io.File f = fc.showOpenDialog(getScene() == null ? null : getScene().getWindow());
+        if (f != null) importProjectFile(target, f.toPath());
+    }
+
+    /** Imports {@code file} as a new read-only subtopic of {@code target}. */
+    public void importProjectFile(Topic target, java.nio.file.Path file) {
+        String before = MapStorage.toJson(map);
+        Topic imp = new Topic();
+        target.addChild(imp);
+        try {
+            MapImports.load(map, imp, file, mapFile);
+        } catch (Exception ex) {
+            map = MapStorage.fromJson(before); // nothing changed
+            refresh();
+            errorDialog(trf("Cannot import %s", file.getFileName()), ex.getMessage());
+            return;
+        }
+        history.push(before);
+        map.repair();
+        selectOnly(imp.id);
+        changed();
+        applySelection();
+        status(com.timeron.brainstorm.I18n.plural(MapImports.size(imp),
+                "Imported “%2$s” with %1$d topic. It is read-only and is updated from the file whenever this map is opened.",
+                "Imported “%2$s” with %1$d topics. It is read-only and is updated from the file whenever this map is opened.",
+                MapImports.fileName(imp)));
+    }
+
+    /** Reads the imported file again now. */
+    public void reloadImport(String rootId) {
+        Topic root = map.find(rootId);
+        if (root == null || !MapImports.isImportRoot(root)) return;
+        java.nio.file.Path file = MapImports.locate(root, mapFile);
+        if (file == null) {
+            root.importMissing = true;
+            refresh();
+            askForMissingImports(List.of(root));
+            return;
+        }
+        String before = MapStorage.toJson(map);
+        try {
+            boolean changedNow = MapImports.load(map, root, file, mapFile);
+            map.repair();
+            if (changedNow) {
+                history.push(before);
+                changed();
+            } else {
+                refresh();
+            }
+            status(changedNow ? trf("“%s” updated from the file.", MapImports.fileName(root)) : trf("“%s” is up to date.", MapImports.fileName(root)));
+        } catch (Exception ex) {
+            errorDialog(trf("Cannot import %s", file.getFileName()), ex.getMessage());
+        }
+    }
+
+    /** Lets the user pick the imported file on disk (when it was moved or renamed) and loads it. */
+    public void locateImport(String rootId) {
+        Topic root = map.find(rootId);
+        if (root == null || !MapImports.isImportRoot(root)) return;
+        javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+        fc.setTitle(trf("Where is “%s”?", MapImports.fileName(root)));
+        fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter(trf("BrainStorm map (*.%s)", MapStorage.EXTENSION), "*." + MapStorage.EXTENSION));
+        fc.setInitialFileName(MapImports.fileName(root));
+        java.nio.file.Path old = root.importFile == null ? null : java.nio.file.Path.of(root.importFile).getParent();
+        java.nio.file.Path dir = old;
+        while (dir != null && !java.nio.file.Files.isDirectory(dir)) dir = dir.getParent(); // nearest folder that still exists
+        if (dir == null && mapFile != null) dir = mapFile.toAbsolutePath().getParent();
+        if (dir != null) fc.setInitialDirectory(dir.toFile());
+        java.io.File f = fc.showOpenDialog(getScene() == null ? null : getScene().getWindow());
+        if (f == null) return;
+        String before = MapStorage.toJson(map);
+        try {
+            MapImports.load(map, root, f.toPath(), mapFile);
+        } catch (Exception ex) {
+            map = MapStorage.fromJson(before);
+            refresh();
+            errorDialog(trf("Cannot import %s", f.getName()), ex.getMessage());
+            return;
+        }
+        history.push(before);
+        map.repair();
+        changed();
+        status(trf("The import now reads “%s”. Save the map to keep the new location.", f.getAbsolutePath()));
+    }
+
+    /** After opening: tells which imported maps were updated and asks for the ones that could not be found. */
+    public void reportImports(MapImports.Result r) {
+        if (r == null || r.isEmpty()) return;
+        if (!r.updated().isEmpty()) {
+            List<String> names = new ArrayList<>();
+            for (Topic t : r.updated()) names.add(MapImports.fileName(t));
+            status(trf("Updated from their files: %s", String.join(", ", names)));
+        }
+        if (!r.missing().isEmpty()) javafx.application.Platform.runLater(() -> askForMissingImports(r.missing()));
+    }
+
+    private void askForMissingImports(List<Topic> missing) {
+        for (Topic root : missing) {
+            if (map.find(root.id) == null) continue;
+            javafx.scene.control.ButtonType find = new javafx.scene.control.ButtonType(tr("Find the file…"), javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
+            javafx.scene.control.ButtonType keep = new javafx.scene.control.ButtonType(tr("Not now"), javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE);
+            javafx.scene.control.Alert a = SpaceTheme.style(new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.WARNING,
+                    trf("The topic “%s” imports the map from the file:\n\n%s\n\nin the folder:\n%s\n\nThe file was moved, renamed or deleted. The map shows the content last read from it. Choose the file on disk to connect the import again.",
+                            root.title, MapImports.fileName(root), root.importFile == null ? "" : String.valueOf(java.nio.file.Path.of(root.importFile).getParent())),
+                    find, keep));
+            a.setTitle(tr("Imported map not found"));
+            a.setHeaderText(trf("Cannot find “%s”", MapImports.fileName(root)));
+            if (getScene() != null) a.initOwner(getScene().getWindow());
+            if (a.showAndWait().orElse(keep) == find) locateImport(root.id);
+        }
+    }
+
+    private void importMenu(Topic t, List<MenuItem> items) {
+        boolean inner = MapImports.isImported(t.id);
+        Topic ir = inner ? importRootOf(t.id) : t;
+        if (ir == null) ir = t;
+        final Topic root = ir;
+        MenuItem info = new MenuItem(trf("Imported from %s – read-only", MapImports.fileName(root)));
+        info.setDisable(true);
+        items.add(info);
+        if (root.importMissing) items.add(item(tr("Find the imported file…"), () -> locateImport(root.id)));
+        items.add(openSourceItem(root));
+        items.add(item(tr("Reload the imported map"), () -> reloadImport(root.id)));
+        if (!inner) items.add(item(tr("Change the imported file…"), () -> locateImport(root.id)));
+        items.add(new SeparatorMenuItem());
+        boolean ownParent = !inner && t.parent != null && !isLocked(t.parent);
+        if (ownParent) items.add(item(tr("Topic (sibling)"), this::addTopic));
+        items.add(item(tr("Copy"), this::copySelection));
+        if (!inner) items.add(item(tr("Cut"), this::cutSelection));
+        items.add(item(tr("Notes…"), () -> openNotes(t.id)));
+        items.add(item(tr("Relationship"), this::startRelationship));
+        if (ownParent) {
+            items.add(item(tr("Boundary"), this::addBoundary));
+            items.add(item(tr("Summary"), this::addSummary));
+        }
+        if (!inner) {
+            items.add(new SeparatorMenuItem());
+            items.add(item(tr("Remove the import"), this::deleteSelection));
+        }
+    }
+
+    private MenuItem openSourceItem(Topic root) {
+        MenuItem open = item(tr("Open the imported map"), () -> openWindowRequest.accept(java.nio.file.Path.of(root.importFile)));
+        open.setDisable(!MapImports.exists(root));
+        return open;
+    }
+
+    private void errorDialog(String header, String text) {
+        javafx.scene.control.Alert a = SpaceTheme.style(new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.ERROR,
+                text == null ? "" : text, javafx.scene.control.ButtonType.OK));
+        a.setHeaderText(header);
+        if (getScene() != null) a.initOwner(getScene().getWindow());
+        a.showAndWait();
+    }
+
+    // =====================================================================================  clipboard
+
+    /** Copies the selected topics with all their subtopics (and notes, pictures, relationships inside) to the clipboard. */
+    public void copySelection() {
+        List<Topic> sel = getSelectedTopics();
+        if (sel.isEmpty()) {
+            status(tr("Select a topic first."));
+            return;
+        }
+        int n = TopicClipboard.copy(map, sel);
+        status(com.timeron.brainstorm.I18n.plural(n, "Copied %d topic with its subtopics – paste it with Ctrl+V, also in another BrainStorm window.",
+                "Copied %d topics with their subtopics – paste them with Ctrl+V, also in another BrainStorm window."));
+    }
+
+    /** Copies the selected topics (as {@link #copySelection()}) and removes them from the map. */
+    public void cutSelection() {
+        List<Topic> sel = getSelectedTopics();
+        sel.removeIf(t -> t == map.root);
+        if (!sel.isEmpty() && sel.stream().allMatch(t -> MapImports.isImported(t.id))) {
+            lockedMessage();
+            return;
+        }
+        sel.removeIf(t -> MapImports.isImported(t.id));
+        if (sel.isEmpty()) {
+            status(getPrimaryTopic() == map.root ? tr("The central topic cannot be cut – use Copy.") : tr("Select a topic first."));
+            return;
+        }
+        selection.removeIf(MapImports::isImported);
+        int n = TopicClipboard.copy(map, sel);
+        selectedObject = null;
+        deleteSelection();
+        status(com.timeron.brainstorm.I18n.plural(n, "Cut %d topic – paste it with Ctrl+V.", "Cut %d topics – paste them with Ctrl+V."));
+    }
+
+    /** Pastes the clipboard as subtopics of the selected topic (the central topic when nothing is selected). */
+    public void paste() {
+        Topic target = primaryOrRoot();
+        if (target == null) return;
+        if (map.isSummaryTopic(target)) {
+            status(tr("Summary topics cannot have subtopics."));
+            return;
+        }
+        if (isLocked(target)) {
+            lockedMessage();
+            return;
+        }
+        pasteInto(target, null);
+    }
+
+    /** Pastes the clipboard as floating topics at a point of the map. */
+    private void pasteAt(Point2D world) {
+        pasteInto(null, world);
+    }
+
+    private void pasteInto(Topic target, Point2D world) {
+        TopicClipboard.Clip clip = TopicClipboard.read();
+        if (clip == null) {
+            status(tr("The clipboard holds no topics or text."));
+            return;
+        }
+        checkpoint();
+        double y = world == null ? 0 : world.getY();
+        for (Topic t : clip.topics()) {
+            if (target != null) {
+                t.x = null;
+                t.y = null;
+                target.addChild(t);
+            } else {
+                t.parent = null;
+                t.x = world.getX();
+                t.y = y;
+                y += 70 + 34 * countTopics(t);
+                map.floating.add(t);
+            }
+        }
+        map.summaries.addAll(clip.summaries());
+        map.boundaries.addAll(clip.boundaries());
+        map.relationships.addAll(clip.relationships());
+        clip.illustrations().forEach(map.illustrations::putIfAbsent);
+        clip.stickers().forEach(map.stickers::putIfAbsent);
+        map.repair();
+        map.cleanup();
+        selection.clear();
+        for (Topic t : clip.topics()) selection.add(t.id);
+        selectedObject = null;
+        changed();
+        applySelection();
+        int all = 0;
+        for (Topic t : clip.topics()) all += countTopics(t);
+        status(com.timeron.brainstorm.I18n.plural(all, "Pasted %d topic.", "Pasted %d topics."));
+    }
+
+    private static int countTopics(Topic t) {
+        int[] n = {0};
+        t.forEach(x -> n[0]++);
+        return n[0];
     }
 
     public void editSelected() {
@@ -1775,7 +2121,7 @@ public class MapCanvas extends Pane {
                 }
                 applySelection();
                 Topic t = index.get(id);
-                if (t != null && t != map.root && !map.isSummaryTopic(t)) dragId = id;
+                if (t != null && t != map.root && !map.isSummaryTopic(t) && !MapImports.isImported(t.id)) dragId = id;
                 if (h.kind() == Hit.Kind.MARKER) {
                     showMarkerMenu(h, e.getScreenX(), e.getScreenY());
                     dragId = null;
@@ -1786,7 +2132,7 @@ public class MapCanvas extends Pane {
                 String relId = h.id().substring(0, bar);
                 handleIndex = Integer.parseInt(h.id().substring(bar + 1));
                 handleSnapshot = MapStorage.toJson(map);
-                handleDrag = findRelationship(relId).orElse(null);
+                handleDrag = MapImports.isImported(relId) ? null : findRelationship(relId).orElse(null);
             }
             case RELATIONSHIP, SUMMARY, BOUNDARY -> {
                 // double-click handled on press: the first click redraws (replaces) these shapes,
@@ -1953,6 +2299,11 @@ public class MapCanvas extends Pane {
             refresh();
             return;
         }
+        if (isLocked(newParent)) {
+            refresh();
+            lockedMessage();
+            return;
+        }
         checkpoint();
         map.detach(t);
         t.x = null;
@@ -2023,6 +2374,23 @@ public class MapCanvas extends Pane {
 
     private void onKeyPressed(KeyEvent e) {
         if (editor != null || map == null) return;
+        if (e.isShortcutDown() && !e.isAltDown() && !e.isShiftDown()) { // here, not as menu accelerators: text fields keep their own
+            switch (e.getCode()) {
+                case C, INSERT -> copySelection();
+                case X -> cutSelection();
+                case V -> paste();
+                default -> {
+                    return;
+                }
+            }
+            e.consume();
+            return;
+        }
+        if (e.isShiftDown() && !e.isShortcutDown() && e.getCode() == KeyCode.INSERT) { // Shift+Insert: paste
+            paste();
+            e.consume();
+            return;
+        }
         if (e.isShortcutDown() || e.isAltDown()) return; // leave to menu accelerators
         switch (e.getCode()) {
             case TAB, INSERT -> addSubTopic();
@@ -2110,6 +2478,10 @@ public class MapCanvas extends Pane {
     // =====================================================================================  inline editing
 
     private void editTopic(Topic t, String initial, boolean selectAll, boolean undoable) {
+        if (isLocked(t)) {
+            lockedMessage();
+            return;
+        }
         Bounds b = rects.get(t.id);
         TopicView v = views.get(t.id);
         if (b == null || v == null) return;
@@ -2130,6 +2502,10 @@ public class MapCanvas extends Pane {
         Topic t = map.find(topicId);
         Bounds b = rects.get(topicId);
         if (t == null || b == null) return;
+        if (isLocked(t)) {
+            lockedMessage();
+            return;
+        }
         ensureVisible(topicId);
         double w = Math.max(b.getWidth(), 220);
         String initial = t.labels.isEmpty() ? "" : String.join(", ", t.labels) + ", "; // caret ready for a new label
@@ -2202,6 +2578,7 @@ public class MapCanvas extends Pane {
         });
         notesWindows.put(topicId, w);
         w.setOnHidden(() -> notesWindows.remove(topicId, w));
+        if (isLocked(t)) w.setReadOnly(lockedText());
         w.show();
     }
 
@@ -2216,6 +2593,10 @@ public class MapCanvas extends Pane {
     }
 
     private void editObjectTitle(String objectId) {
+        if (MapImports.isImported(objectId)) {
+            lockedMessage();
+            return;
+        }
         for (Relationship r : map.relationships) {
             if (r.id.equals(objectId)) {
                 Point2D m = relationshipMids.get(r.id);
@@ -2391,12 +2772,24 @@ public class MapCanvas extends Pane {
         List<MenuItem> items = new ArrayList<>();
         if (h == null) {
             items.add(item(tr("New floating topic"), () -> addFloatingTopicAt(world.getX(), world.getY())));
+            MenuItem pasteHere = item(tr("Paste here"), () -> pasteAt(world));
+            pasteHere.setDisable(!TopicClipboard.hasContent());
+            items.add(pasteHere);
             items.add(new SeparatorMenuItem());
             items.add(item(tr("Fit map"), this::fitToView));
             items.add(item(tr("Center central topic"), this::centerOnRoot));
             items.add(new SeparatorMenuItem());
             items.add(item(tr("Background…"), this::editBackground));
             items.add(item(tr("Topic colors…"), this::editLevelColors));
+        } else if (isTopicHit(h) && map.find(topicIdOf(h)) != null
+                && (MapImports.isImported(topicIdOf(h)) || MapImports.isImportRoot(map.find(topicIdOf(h))))) {
+            importMenu(map.find(topicIdOf(h)), items);
+        } else if (h.kind() != Hit.Kind.TOPIC && h.kind() != Hit.Kind.MARKER && MapImports.isImported(h.id())) {
+            Topic ir = importRootOf(h.id());
+            MenuItem info = new MenuItem(ir == null ? tr("Imported – read-only") : trf("Imported from %s – read-only", MapImports.fileName(ir)));
+            info.setDisable(true);
+            items.add(info);
+            if (ir != null) items.add(openSourceItem(ir));
         } else if (isTopicHit(h)) {
             Topic t = map.find(topicIdOf(h));
             if (t == null) return;
@@ -2406,6 +2799,14 @@ public class MapCanvas extends Pane {
                 items.add(item(tr("Sub-Topic"), this::addSubTopic));
                 items.add(new SeparatorMenuItem());
             }
+            items.add(item(tr("Copy"), this::copySelection));
+            if (!root) items.add(item(tr("Cut"), this::cutSelection));
+            if (!summary) {
+                MenuItem pasteInto = item(tr("Paste as subtopic"), this::paste);
+                pasteInto.setDisable(!TopicClipboard.hasContent());
+                items.add(pasteInto);
+            }
+            items.add(new SeparatorMenuItem());
             items.add(item(tr("Edit title"), this::editSelected));
             items.add(item(tr("Notes…"), () -> openNotes(t.id)));
             items.add(item(tr("Labels…"), () -> editLabels(t.id)));
@@ -2473,6 +2874,10 @@ public class MapCanvas extends Pane {
 
     private void showMarkerMenu(Hit h, double sx, double sy) {
         String topicId = topicIdOf(h);
+        if (map.find(topicId) != null && isLocked(map.find(topicId))) {
+            lockedMessage();
+            return;
+        }
         String marker = h.id().substring(h.id().indexOf('|') + 1);
         Markers.Category cat = Markers.category(Markers.categoryOf(marker));
         menu = new ContextMenu();

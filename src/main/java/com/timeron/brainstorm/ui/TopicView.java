@@ -50,6 +50,8 @@ class TopicView extends VBox {
     enum Kind { ROOT, MAIN, SUB, FLOATING, SUMMARY }
 
     static final String NOTES_ICON = "M4 1.5h6l3 3v10H4z M10 1.5v3h3 M6 7.5h5 M6 10h5 M6 12.5h3";
+    static final String IMPORT_ICON = "M2.5 9.5v4h11v-4 M8 1.5v8 M5 6.5l3 3 3-3";
+    static final String MISSING_ICON = "M8 1.8L14.6 13.7H1.4Z M8 6v3.6 M8 11.6v.2";
     static final String LINK_ICON = "M6.5 9.5l3-3 M8 4.5l1.5-1.5a2.5 2.5 0 0 1 3.5 3.5L11.5 8 M8 11.5L6.5 13a2.5 2.5 0 0 1-3.5-3.5L4.5 8";
 
     private static final BorderStrokeStyle DASHED = new BorderStrokeStyle(StrokeType.INSIDE, StrokeLineJoin.MITER,
@@ -150,6 +152,14 @@ class TopicView extends VBox {
         if (topic.hasLink()) {
             String text = topic.link.startsWith("topic:") ? tr("Go to linked topic") : topic.link;
             row.getChildren().add(icon(LINK_ICON, new Hit(Hit.Kind.LINK, topic.id), text + tr("\n(click to open)")));
+        }
+        if (topic.importFile != null) { // this topic shows another map, read-only
+            String file = com.timeron.brainstorm.io.MapImports.fileName(topic);
+            Node badge = topic.importMissing
+                    ? icon(MISSING_ICON, new Hit(Hit.Kind.TOPIC, topic.id), trf("Imported from %s – the file cannot be found. Right-click → Find the imported file…", topic.importFile))
+                    : icon(IMPORT_ICON, new Hit(Hit.Kind.TOPIC, topic.id), trf("Imported from %s – read-only, updated whenever this map is opened.", topic.importFile));
+            if (topic.importMissing && badge instanceof StackPane sp && sp.getChildren().get(0) instanceof SVGPath p) p.setStroke(Color.web("#ff6b6b"));
+            row.getChildren().add(0, badge);
         }
         getChildren().add(row);
 
