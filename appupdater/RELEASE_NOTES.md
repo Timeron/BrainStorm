@@ -6,6 +6,8 @@ i dołącza ten plik do archiwum zip.
 
 ## [Unreleased]
 
+## [1.0.5] – 2027-01-01
+
 ### Nowe
 - **Polska wersja językowa i wybór języka** (*View → Language* / *Widok → Język*: English / Polski).
   Przetłumaczone są menu, pasek narzędzi, panel boczny, okna (notatki, tło, kolory tematów, okna dialogowe
