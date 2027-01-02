@@ -6,6 +6,8 @@ i dołącza ten plik do archiwum zip.
 
 ## [Unreleased]
 
+## [1.0.9] – 2027-01-02
+
 ### Poprawki
 - **Historia cofania zużywa dużo mniej pamięci** – obrazy (ilustracje, obrazki w notatkach, własne naklejki)
   są przechowywane w historii tylko raz, a nie w każdym z 200 kroków. Przy mapie z 30 obrazkami (3,5 MB)
