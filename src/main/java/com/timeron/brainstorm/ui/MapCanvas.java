@@ -300,13 +300,13 @@ public class MapCanvas extends Pane {
 
     public void undo() {
         cancelEditor(true);
-        String prev = history.undo(MapStorage.toJson(map));
+        String prev = history.undo(history.snapshot(map));
         if (prev != null) restore(prev, tr("Undo"));
     }
 
     public void redo() {
         cancelEditor(true);
-        String next = history.redo(MapStorage.toJson(map));
+        String next = history.redo(history.snapshot(map));
         if (next != null) restore(next, tr("Redo"));
     }
 
@@ -847,13 +847,13 @@ public class MapCanvas extends Pane {
 
     /** Imports {@code file} as a new read-only subtopic of {@code target}. */
     public void importProjectFile(Topic target, java.nio.file.Path file) {
-        String before = MapStorage.toJson(map);
+        String before = history.snapshot(map);
         Topic imp = new Topic();
         target.addChild(imp);
         try {
             MapImports.load(map, imp, file, mapFile);
         } catch (Exception ex) {
-            map = MapStorage.fromJson(before); // nothing changed
+            map = history.restore(before); // nothing changed
             refresh();
             errorDialog(trf("Cannot import %s", file.getFileName()), ex.getMessage());
             return;
@@ -880,7 +880,7 @@ public class MapCanvas extends Pane {
             askForMissingImports(List.of(root));
             return;
         }
-        String before = MapStorage.toJson(map);
+        String before = history.snapshot(map);
         try {
             boolean changedNow = MapImports.load(map, root, file, mapFile);
             map.repair();
@@ -911,11 +911,11 @@ public class MapCanvas extends Pane {
         if (dir != null) fc.setInitialDirectory(dir.toFile());
         java.io.File f = fc.showOpenDialog(getScene() == null ? null : getScene().getWindow());
         if (f == null) return;
-        String before = MapStorage.toJson(map);
+        String before = history.snapshot(map);
         try {
             MapImports.load(map, root, f.toPath(), mapFile);
         } catch (Exception ex) {
-            map = MapStorage.fromJson(before);
+            map = history.restore(before);
             refresh();
             errorDialog(trf("Cannot import %s", f.getName()), ex.getMessage());
             return;
@@ -1199,7 +1199,7 @@ public class MapCanvas extends Pane {
     // =====================================================================================  model plumbing
 
     private void checkpoint() {
-        history.push(MapStorage.toJson(map));
+        history.push(history.snapshot(map));
     }
 
     private void changed() {
@@ -1209,7 +1209,7 @@ public class MapCanvas extends Pane {
     }
 
     private void restore(String json, String what) {
-        map = MapStorage.fromJson(json);
+        map = history.restore(json);
         selectedObject = null;
         dirty = true;
         refresh();
@@ -2199,7 +2199,7 @@ public class MapCanvas extends Pane {
                 int bar = h.id().lastIndexOf('|');
                 String relId = h.id().substring(0, bar);
                 handleIndex = Integer.parseInt(h.id().substring(bar + 1));
-                handleSnapshot = MapStorage.toJson(map);
+                handleSnapshot = history.snapshot(map);
                 handleDrag = MapImports.isImported(relId) ? null : findRelationship(relId).orElse(null);
             }
             case RELATIONSHIP, SUMMARY, BOUNDARY -> {
@@ -2363,7 +2363,8 @@ public class MapCanvas extends Pane {
     }
 
     private void moveTopic(Topic t, Topic newParent) {
-        if (newParent == t || t.isAncestorOf(newParent) || map.isSummaryTopic(newParent)) {
+        // dropped on its own parent: nothing changes (no undo step, the map stays unmodified)
+        if (newParent == t || newParent == t.parent || t.isAncestorOf(newParent) || map.isSummaryTopic(newParent)) {
             refresh();
             return;
         }

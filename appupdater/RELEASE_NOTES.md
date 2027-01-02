@@ -6,6 +6,14 @@ i dołącza ten plik do archiwum zip.
 
 ## [Unreleased]
 
+### Poprawki
+- **Historia cofania zużywa dużo mniej pamięci** – obrazy (ilustracje, obrazki w notatkach, własne naklejki)
+  są przechowywane w historii tylko raz, a nie w każdym z 200 kroków. Przy mapie z 30 obrazkami (3,5 MB)
+  historia zajmuje ok. 9 MB zamiast ok. 1,4 GB. Dodatkowo historia ma limit rozmiaru (ok. 50 MB), po którego
+  przekroczeniu najstarsze kroki są usuwane.
+- Upuszczenie przeciąganego tematu na jego własny temat nadrzędny niczego nie zmienia – wcześniej temat
+  przeskakiwał na koniec listy podtematów, a mapa była oznaczana jako zmieniona.
+
 ## [1.0.8] – 2027-01-01
 
 ### Nowe
